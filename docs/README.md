@@ -2,7 +2,7 @@
 
 Agentic Systems composes executable Tools, model-backed agent actors and graph-based agent actuators into inspectable, evaluable Systems. Start with the [progressive README](../README.md): each interaction explains the request, the meaning of its answer, the declarations that produce it and the recorded work behind it.
 
-This documentation targets the prepared **2.1.10** release, which is not yet published. See its [validation scope](VALIDATION_2110.md) for exact-artifact acceptance; historical reports retain their original identities.
+This documentation targets **2.1.10**. Publication identity is recorded in the versioned GitHub release manifest. See its [validation scope](VALIDATION_2110.md) for exact-artifact acceptance; historical reports retain their original identities.
 
 ## Choose the next concept you need
 

@@ -1,6 +1,6 @@
 # Current development status · 2.1.10
 
-Agentic Systems 2.1.10 is prepared for release and is not yet published. Active documentation, tutorial targets, examples and the bundled authoring Skill use this target. Final exact-commit offline quality, mutation and artifact sealing are required before publication.
+Active documentation, tutorial targets, examples and the bundled authoring Skill target Agentic Systems 2.1.10. Publication requires exact-main-commit offline quality, mutation, immutable artifact sealing and TestPyPI-to-PyPI promotion. Consult the versioned GitHub release manifest for the delivered identity.
 
 [Release notes](RELEASE_NOTES_2110.md) · [Migration](MIGRATION_218_TO_219.md) · [Validation](VALIDATION_2110.md).
 

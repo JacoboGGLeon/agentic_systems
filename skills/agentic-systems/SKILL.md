@@ -148,7 +148,7 @@ Eval independently targets Agent/System/Environment; it is not a required layer 
 Read [execution and result types](references/execution-results.md) and use [five Eval recipes](assets/eval_recipes.py) for independent acceptance examples.
 
 
-## Graph retry evidence (2.1.10; prepared release, unpublished)
+## Graph retry evidence (2.1.10)
 Graph.set_node_defaults(retry_policy=...) and per-node retry_policy are supported.
 Node policy overrides defaults; failed attempts remain children of a graph-retry
 result. Recovered failures have retry_attempt metadata and recovered_attempt_ids;

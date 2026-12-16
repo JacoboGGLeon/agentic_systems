@@ -1,6 +1,6 @@
 # Agentic Systems 2.1.10
 
-Prepared release, not yet published. Graph nodes now honor explicit and default
+Graph nodes now honor explicit and default
 retry policies while retaining every attempt as evidence. Recovered failures
 remain visible without failing a later successful result. Exhaustion, deadlines,
 pause/resume and nested Tool usage retain their original evidence boundaries.

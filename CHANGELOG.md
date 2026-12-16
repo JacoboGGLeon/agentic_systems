@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 2.1.10 (prepared, unpublished)
+## 2.1.10
 
 - Apply Graph node/default retry policies and preserve failed and recovered attempts.
 - Retain nested usage and continuation evidence across retries and pause/resume.
