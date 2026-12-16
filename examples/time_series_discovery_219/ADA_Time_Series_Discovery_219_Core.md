@@ -78,9 +78,9 @@ DATA_SHA256 = '59109a8fc4f18b0bf73ab9a19df2357800a303debaa23ceb2f505363f271fab2'
 DATA_PATH = ROOT / 'data' / 'series.json'
 DATA_PATH.parent.mkdir(exist_ok=True)
 if not DATA_PATH.exists():
-    DATA_PATH.write_text(SNAPSHOT_TEXT, encoding='utf-8')
+    DATA_PATH.write_bytes(SNAPSHOT_TEXT.encode('utf-8'))
 assert hashlib.sha256(DATA_PATH.read_bytes()).hexdigest() == DATA_SHA256, 'Snapshot changed; inspect before running.'
-snapshot = json.loads(DATA_PATH.read_text())
+snapshot = json.loads(DATA_PATH.read_text(encoding='utf-8'))
 frame = pd.DataFrame(snapshot['observations'])
 assert frame.year.is_unique and frame.year.is_monotonic_increasing
 assert frame.value.notna().all() and all(math.isfinite(v) for v in frame.value)

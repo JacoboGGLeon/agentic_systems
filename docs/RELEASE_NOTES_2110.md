@@ -8,6 +8,8 @@ Default cache/error-handler policies are rejected explicitly rather than ignored
 
 Release tests use UTF-8 explicitly and portable LF fixture bytes. Real symlink
 tests run on Linux; Windows without symlink privilege reports an explicit skip.
+The standalone time-series notebook writes frozen UTF-8 snapshot bytes without
+platform newline translation and rejects changed existing snapshots.
 The bundled authoring skill, current examples and optional applications target 2.1.10.
 
 The retry candidate was exercised with Wallet using local Ollama, local OpenAI
