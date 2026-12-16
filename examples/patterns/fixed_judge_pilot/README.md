@@ -1,4 +1,4 @@
-# Fixed judge pilot · Agentic Systems 2.1.9
+# Fixed judge pilot · Agentic Systems 2.1.10
 
 Ensure an optimistic fixture judge cannot approve an incorrect exact result.
 

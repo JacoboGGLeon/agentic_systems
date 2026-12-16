@@ -6,6 +6,9 @@ import asyncio
 import inspect
 import json
 import threading
+import random
+import time
+import math
 from typing import Annotated, get_type_hints
 
 from langgraph.graph import StateGraph
@@ -85,6 +88,16 @@ class _NodeFailure(Exception):
     pass
 
 
+def _retry_match(error, policies, attempt):
+    for policy in policies:
+        predicate = policy.retry_on
+        matches = (isinstance(error, tuple(predicate) if isinstance(predicate, list) else predicate) if isinstance(predicate, (type, tuple, list))
+                   else bool(predicate(error)))
+        if matches:
+            return policy if attempt < policy.max_attempts else None
+    return None
+
+
 def _child_roots(scope):
     """Keep recorded calls once when a returned result already contains them."""
     last = (scope.last_result,) if scope.last_result is not None else ()
@@ -117,7 +130,9 @@ def _compile_graph(builder, owner_name, *, owner_kind=None):
     # Pydantic validators are retained explicitly at every execution boundary.
     graph = StateGraph(schema, context_schema=Context, input_schema=schema, output_schema=schema)
 
-    def adapt(name, spec):
+    defaults = getattr(builder, '_node_defaults', None)
+
+    def adapt(name, spec, retry):
         function = getattr(spec.runnable, "func", None) or getattr(spec.runnable, "afunc", None)
         parameters = inspect.signature(function).parameters if function is not None else {}
         if "runtime" in parameters:
@@ -126,13 +141,14 @@ def _compile_graph(builder, owner_name, *, owner_kind=None):
             parameter = parameters["context"]
             if parameter.kind is not inspect.Parameter.KEYWORD_ONLY or get_type_hints(function).get("context") is not Context:
                 raise TypeError("Injected node context must be keyword-only and annotated toolkit.Context")
-        def execute(state, config, runtime):
+        def execute_attempt(state, config, runtime, attempt=1, collected=None):
             from ._grammar import result
             execution = _active_execution.get()
             if execution is None:
                 raise RuntimeError("Execute this graph through its Agent, System or Environment")
             step = config.get("metadata", {}).get("langgraph_step", 0)
-            scope = execution.at(f"{owner_name}/{name}/{step}")
+            suffix = f'/attempt/{attempt}' if retry else ''
+            scope = execution.at(f"{owner_name}/{name}/{step}" + suffix)
             scope.frame = execution.frame
             scope.last_result = None
             scope.child_results = []
@@ -185,30 +201,130 @@ def _compile_graph(builder, owner_name, *, owner_kind=None):
                     raise
                 output = result(name, "node", recorded, _child_roots(scope), exc,
                                 owner_kind=owner_kind, owner_name=owner_name)
+                if retry:
+                    output = replace(output, meta={**output.meta, 'retry_attempt': attempt})
                 ref = scope.evidence.put(output)
-                _append(scope, step, name, ref)
+                collected.append(ref) if collected is not None else _append(scope, step, name, ref)
                 raise _NodeFailure(str(exc)) from exc
             finally:
                 _active_execution.reset(token)
+            if retry:
+                output = replace(output, meta={**output.meta, 'retry_attempt': attempt})
             ref = scope.evidence.put(output)
-            _append(scope, step, name, ref)
+            collected.append(ref) if collected is not None else _append(scope, step, name, ref)
             if not output.ok:
                 raise _NodeFailure("Required node failed: " + name)
             if command is not None:
                 return replace(command, update={**delta, "_lineage": [ref]})
             scope.journal[memo] = (ref, delta)
             return {**delta, "_lineage": [ref]}
+        def execute(state, config, runtime):
+            if not retry:
+                return execute_attempt(state, config, runtime)
+            from ._grammar import result
+            execution = _active_execution.get()
+            step = config.get('metadata', {}).get('langgraph_step', 0)
+            key = execution.memo_key('graph-retry:' + owner_name + '/' + name + '/' + str(step), _strip(state))
+            entry = execution.outputs.setdefault(key, {'attempt': 1, 'refs': []})
+            pending = entry.pop('pending_ref', None)
+            if pending is not None:
+                # The exported paused snapshot remains immutable. Replace only
+                # its process-local aggregation, retaining all attempt records.
+                with execution.evidence.lock:
+                    execution.evidence.records.pop(pending, None)
+            if 'completed' in entry:
+                _append(execution, step, name, entry['completed'])
+                return entry['update']
+            final_error = None
+            update = None
+            while True:
+                try:
+                    execution.check()
+                except TimeoutError as error:
+                    final_error = error
+                    break
+                collected = []
+                try:
+                    update = execute_attempt(state, config, runtime, entry['attempt'], collected)
+                except _NodeFailure as failure:
+                    entry['refs'].extend(collected)
+                    original = failure.__cause__ or failure
+                    try:
+                        policy = _retry_match(original, retry, entry['attempt'])
+                    except Exception as error:
+                        final_error = error
+                        break
+                    if policy is None:
+                        final_error = original
+                        break
+                    delay = min(policy.max_interval, policy.initial_interval * policy.backoff_factor ** (entry['attempt'] - 1))
+                    if policy.jitter:
+                        delay += random.uniform(0, 1)
+                    try:
+                        until = time.monotonic() + delay
+                        while time.monotonic() < until:
+                            execution.check()
+                            time.sleep(min(0.05, max(0, until - time.monotonic())))
+                        execution.check()
+                    except TimeoutError as error:
+                        final_error = error
+                        break
+                    entry['attempt'] += 1
+                except Exception as error:
+                    from langgraph.errors import GraphBubbleUp
+                    if isinstance(error, GraphBubbleUp) and entry['refs']:
+                        attempts = tuple(execution.evidence.get(ref) for ref in entry['refs'])
+                        partial = result(name, 'graph-retry', {}, attempts, retry_pending=True)
+                        partial = replace(partial, ok=True, errors=(), meta={**partial.meta,
+                            'expected_failure_ids': [child.execution_id for child in partial.children if not child.ok]})
+                        entry['pending_ref'] = execution.evidence.put(partial)
+                    raise
+                else:
+                    entry['refs'].extend(collected)
+                    break
+            attempts = tuple(execution.evidence.get(ref) for ref in entry['refs'])
+            group = result(name, 'graph-retry', attempts[-1].data if attempts else {}, attempts,
+                           final_error, attempts=len(attempts), owner_kind=owner_kind, owner_name=owner_name)
+            if final_error is None:
+                failed = [child.execution_id for child in group.children if not child.ok]
+                group = replace(group, ok=True, errors=(), meta={**group.meta,
+                    'expected_failure_ids': failed, 'recovered_attempt_ids': failed})
+            ref = execution.evidence.put(group)
+            _append(execution, step, name, ref)
+            if final_error is not None:
+                raise _NodeFailure(str(final_error)) from final_error
+            if isinstance(update, Command):
+                update = replace(update, update={**(update.update or {}), '_lineage': [ref]})
+            else:
+                update = {**update, '_lineage': [ref]}
+            entry.update(completed=ref, update=update)
+            return update
         execute.__annotations__["runtime"] = Runtime
         return execute
 
     for name, spec in builder.nodes.items():
-        if spec.cache_policy is not None:
+        if spec.cache_policy is not None or getattr(defaults, 'cache_policy', None) is not None:
             raise ValueError("Node caching is not accepted: it would skip per-run evidence and Context")
-        if spec.retry_policy is not None or spec.error_handler_node is not None:
-            raise ValueError("SDK retry/error-handler policies require a separate evidence-aware integration")
-        graph.add_node(name, adapt(name, spec), defer=spec.defer, metadata=spec.metadata,
+        if spec.error_handler_node is not None or getattr(defaults, 'error_handler', None) is not None:
+            raise ValueError("SDK error-handler policies require a separate evidence-aware integration")
+        declared = spec.retry_policy if spec.retry_policy is not None else getattr(defaults, 'retry_policy', None)
+        policies = [] if declared is None else [declared] if hasattr(declared, 'max_attempts') else list(declared)
+        for policy in policies:
+            if type(policy.max_attempts) is not int or policy.max_attempts < 1:
+                raise ValueError('retry max_attempts must be a positive integer')
+            for value in (policy.initial_interval, policy.max_interval, policy.backoff_factor):
+                if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                    raise ValueError('Retry intervals and backoff must be finite and nonnegative')
+            predicate = policy.retry_on
+            if isinstance(predicate, (type, tuple, list)):
+                classes = predicate if isinstance(predicate, (tuple,list)) else (predicate,)
+                if not all(isinstance(cls,type) and issubclass(cls,Exception) for cls in classes):
+                    raise TypeError('retry_on requires exception classes or a predicate')
+            elif not callable(predicate):
+                raise TypeError('retry_on requires exception classes or a predicate')
+        graph.add_node(name, adapt(name, spec, policies), defer=spec.defer, metadata=spec.metadata,
                        input_schema=schema, destinations=spec.ends,
-                       timeout=spec.timeout, trace_policy=spec.trace_policy)
+                       timeout=spec.timeout if spec.timeout is not None else getattr(defaults, 'timeout', None), trace_policy=spec.trace_policy)
     for source, target in builder.edges:
         graph.add_edge(source, target)
     for sources, target in builder.waiting_edges:

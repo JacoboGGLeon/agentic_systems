@@ -1,4 +1,4 @@
-# Introductory README checks · Agentic Systems 2.1.9
+# Introductory README checks · Agentic Systems 2.1.10
 
 The root README teaches a comparison capability, a model actor declaration, System composition, context/history/episodes and independent evaluation. Its Python declarations are visible and use the same sample throughout.
 

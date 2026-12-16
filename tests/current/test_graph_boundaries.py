@@ -5,7 +5,7 @@ import sys
 
 import pydantic
 import pytest
-from langgraph.types import CachePolicy, RetryPolicy
+from langgraph.types import CachePolicy
 from typing_extensions import TypedDict
 
 import agentic_systems as toolkit
@@ -57,7 +57,7 @@ def test_duplicate_capabilities_and_actor_options_on_graph_are_rejected():
         toolkit.System("graph", graph(), contract={"completion": "always_finalize"}).compile()
 
 
-@pytest.mark.parametrize("options", [{"cache_policy": CachePolicy()}, {"retry_policy": RetryPolicy()}])
+@pytest.mark.parametrize("options", [{"cache_policy": CachePolicy()}])
 def test_sdk_execution_policies_cannot_skip_or_duplicate_toolkit_evidence(options):
     with pytest.raises(ValueError):
         toolkit.System("unsupported", graph(**options)).compile()

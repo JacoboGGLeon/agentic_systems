@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 2.1.10 (prepared, unpublished)
+
+- Apply Graph node/default retry policies and preserve failed and recovered attempts.
+- Retain nested usage and continuation evidence across retries and pause/resume.
+- Reject unsupported default cache/error-handler policies explicitly.
+- Fix portable UTF-8, LF hash fixtures and symlink-capability release tests.
+- Align bundled skill, current learning targets and optional apps with 2.1.10.
+
 ## 2.1.9
 
 - Teach the core grammar through five progressive README interactions with code, Mermaid and interpreted outputs.

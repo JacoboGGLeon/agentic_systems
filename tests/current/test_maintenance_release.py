@@ -91,7 +91,9 @@ def test_seal_retains_bound_evidence_without_rebuilding(tmp_path, monkeypatch, c
     for name, text in files.items():
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        # The approved init hash is normalized to LF by verify_logic. Build the
+        # fixture from the same portable bytes, independent of Windows newline IO.
+        path.write_text(text, encoding='utf-8', newline='\n')
     policy_bytes = json.dumps({'mutants_by_file': {'file.py': 3}, 'equivalents': [{}]}).encode()
     (root / 'mutation-equivalents.json').write_bytes(policy_bytes)
     (mutation / 'mutation-equivalents.json').write_bytes(policy_bytes)

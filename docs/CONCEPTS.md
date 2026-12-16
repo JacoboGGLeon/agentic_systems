@@ -1,4 +1,4 @@
-# Concepts and composition · Agentic Systems 2.1.9
+# Concepts and composition · Agentic Systems 2.1.10
 
 Start with an operation you can execute and check. A Tool owns that operation; a runtime Skill groups Tools and capability instructions. Neither needs a language model.
 

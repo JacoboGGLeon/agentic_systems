@@ -1,5 +1,6 @@
 """Authoring-skill installation preserves user files and works without services."""
 import json
+import os
 from pathlib import Path
 import zipfile
 
@@ -8,6 +9,15 @@ import pytest
 import agentic_systems as toolkit
 from agentic_systems import _skill_distribution as distribution
 from agentic_systems.cli import main
+
+
+def symlink_or_skip(path, target):
+    try:
+        path.symlink_to(target)
+    except OSError as error:
+        if os.name == 'nt' and getattr(error, 'winerror', None) == 1314:
+            pytest.skip('Windows requires Developer Mode or symlink privilege; exercised on Linux CI')
+        raise
 
 
 def test_install_contains_complete_executable_skill_and_matches_identity(tmp_path):
@@ -43,7 +53,7 @@ def test_existing_paths_are_never_overwritten(tmp_path, kind, capsys):
     elif kind == 'file':
         path.write_text('original')
     else:
-        path.symlink_to(tmp_path / 'absent')
+        symlink_or_skip(path, tmp_path / 'absent')
     for operation in ('install', 'export'):
         with pytest.raises(SystemExit) as caught:
             main(['skill', operation, str(path)])
@@ -104,7 +114,18 @@ def test_export_failure_removes_incomplete_archive(tmp_path, monkeypatch):
 
 
 def test_symlinked_resources_are_rejected(tmp_path):
-    (tmp_path / 'link').symlink_to(tmp_path / 'absent')
+    symlink_or_skip(tmp_path / 'link', tmp_path / 'absent')
+    with pytest.raises(ValueError, match='symbolic links'):
+        list(distribution._files(tmp_path))
+
+
+def test_symlink_guard_rejects_identified_resource_without_link_privilege(tmp_path, monkeypatch):
+    # Exercise the resource boundary even on Windows without link privilege.
+    # The real filesystem symlink scenarios above still run on Linux CI.
+    link = tmp_path / 'link'
+    link.write_text('untrusted resource', encoding='utf-8')
+    original = Path.is_symlink
+    monkeypatch.setattr(Path, 'is_symlink', lambda path: path == link or original(path))
     with pytest.raises(ValueError, match='symbolic links'):
         list(distribution._files(tmp_path))
 
