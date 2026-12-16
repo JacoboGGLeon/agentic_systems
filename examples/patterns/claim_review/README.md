@@ -1,4 +1,4 @@
-# Claim review · Agentic Systems 2.1.9
+# Claim review · Agentic Systems 2.1.10
 
 Apply explicit checks to structured claims.
 

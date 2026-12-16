@@ -1,4 +1,4 @@
-# Architecture · Agentic Systems 2.1.9
+# Architecture · Agentic Systems 2.1.10
 
 LangGraph orchestrates execution graphs. Agentic Systems supplies capability owners and a shared result model: model-backed agent actors select operations; graph-based agent actuators follow declared routes; Systems coordinate their capabilities.
 

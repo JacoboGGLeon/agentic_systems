@@ -1,4 +1,4 @@
-# Bounded conversation · Agentic Systems 2.1.9
+# Bounded conversation · Agentic Systems 2.1.10
 
 Retain an explicit bounded conversation window.
 

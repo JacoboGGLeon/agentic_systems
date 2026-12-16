@@ -48,7 +48,7 @@ for name, profile in profiles.items():
 ```
 
     Native completed
-
+    
 
 
     [{'kind': 'object',
@@ -74,7 +74,7 @@ for name, profile in profiles.items():
 
 
     OpenAI Agents completed
-
+    
 
 
     [{'data': {'profile': {'count': 10,
@@ -109,7 +109,7 @@ print(native['results']['04_reviewed']['data']['report'])
 ```
 
     2005–2014: difference=+7.390 index points; review=no_candidate; threshold=10.0. Descriptive screening only; no statistical significance or causal claim.
-
+    
 
 ## 5 · Environment and Memory
 
@@ -125,7 +125,7 @@ for name, profile in profiles.items():
 ```
 
     Native completed
-
+    
 
 
 <div>
@@ -195,7 +195,7 @@ for name, profile in profiles.items():
 
 
     OpenAI Agents completed
-
+    
 
 
 <div>
@@ -342,7 +342,7 @@ for name, profile in profiles.items():
 
 
     Native completed
-
+    
 
 
     {'total': 1,
@@ -368,7 +368,7 @@ for name, profile in profiles.items():
 
 
     OpenAI Agents completed
-
+    
 
 
     {'total': 1,
@@ -454,7 +454,7 @@ print(failed_rerun['interpretation'])
 
 
     Separate Native rerun, observed in supplied PDF:
-
+    
 
 
 <div>
@@ -505,4 +505,4 @@ print(failed_rerun['interpretation'])
 
 
     A different failed rerun; this PDF does not establish the root cause. The earlier successful Native run is retained separately in native.json.
-
+    

@@ -1,4 +1,4 @@
-# Contribuir · 2.1.9
+# Contribuir · 2.1.10
 
 - Usa la [API vigente](API_214.md) y conserva una sola gramática.
 - Mantén explícitas las declaraciones enseñadas en tutorials/ y examples/.
@@ -7,4 +7,4 @@
 - Mantén el control de presupuesto activo hasta terminar trabajadores online.
 - Revisa [contratos de ejecución](RUNTIME_SCHEDULER_214.md) y [release](RELEASE_PUBLISHING.md).
 
-[Estado de trabajo](STATUS_214.md) e [validation scope](VALIDATION_219.md).
+[Estado de trabajo](STATUS_214.md) e [validation scope](VALIDATION_2110.md).

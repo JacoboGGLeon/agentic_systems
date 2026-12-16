@@ -33,8 +33,8 @@ def check(root=ROOT):
              'docs/RESULTS.md', 'docs/EVALUATION.md', 'docs/CONTEXT_MEMORY.md',
              'docs/INTEGRATIONS.md', 'docs/MIGRATION_217_TO_218.md',
              'docs/STATUS_214.md', 'docs/RUNRESULT_CONTRACT.md',
-             'docs/MIGRATION_218_TO_219.md', 'docs/RELEASE_NOTES_219.md',
-             'docs/VALIDATION_219.md', 'docs/NARRATIVE_CONTRACT.md', 'ROADMAP.md')]
+             'docs/MIGRATION_218_TO_219.md', 'docs/RELEASE_NOTES_2110.md',
+             'docs/VALIDATION_2110.md', 'docs/NARRATIVE_CONTRACT.md', 'ROADMAP.md')]
     for entry in catalog['entries']:
         assert entry['target_sdk_version'] == version, entry['id']
         path = entry.get('entrypoint')

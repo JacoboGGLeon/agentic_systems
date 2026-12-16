@@ -1,4 +1,4 @@
-# Judge calibration · Agentic Systems 2.1.9
+# Judge calibration · Agentic Systems 2.1.10
 
 Combine exact expectations with a deterministic fixture judge.
 

@@ -1,4 +1,4 @@
-# Ada iam · Agentic Systems 2.1.9
+# Ada iam · Agentic Systems 2.1.10
 
 Inspect a Bedrock configuration for an enterprise workload.
 

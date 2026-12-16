@@ -1,4 +1,4 @@
-# Flow semantics · Agentic Systems 2.1.9
+# Flow semantics · Agentic Systems 2.1.10
 
 Run sequence, disjoint branches and conditional decisions with LangGraph.
 

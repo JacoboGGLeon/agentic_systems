@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_package_readme_uses_absolute_links():
-    readme = (ROOT / 'README.md').read_text()
+    readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     for target in re.findall(r'\]\(([^)]+)\)', readme):
         assert target.startswith(('https://', 'http://', '#', 'mailto:')), target
 
@@ -22,4 +22,4 @@ def test_current_notebooks_have_english_reading_views():
         prose = '\n'.join(c.source for c in notebook.cells)
         prose += '\n' + '\n'.join(o.get('text', '') for c in notebook.cells for o in c.get('outputs', []) if o.get('output_type') == 'stream')
         assert not re.search(r'\b(ejecución|resultados|comisión|contratos|recompensa|aprendizaje|proveedores|capacidad|episodios|linaje)\b', prose, re.I), path
-        assert json.loads(path.read_text())['nbformat'] == 4
+        assert json.loads(path.read_text(encoding='utf-8'))['nbformat'] == 4
