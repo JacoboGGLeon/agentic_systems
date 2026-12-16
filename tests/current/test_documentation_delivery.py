@@ -13,6 +13,14 @@ def test_package_readme_uses_absolute_links():
         assert target.startswith(('https://', 'http://', '#', 'mailto:')), target
 
 
+def test_notebook_markdown_is_portable_without_removing_hard_breaks():
+    from scripts.render_notebook_docs import canonical_markdown
+
+    windows = '    saved output\r\n    \r\n\t\r\nparagraph hard break  \r\nnext\r\n'
+    linux = '    saved output\n\n\nparagraph hard break  \nnext\n'
+    assert canonical_markdown(windows) == canonical_markdown(linux) == linux
+
+
 def test_current_notebooks_have_english_reading_views():
     paths = [*(ROOT / 'tutorials').rglob('*.ipynb'), *(p for p in (ROOT / 'examples').rglob('*.ipynb') if 'history' not in p.parts)]
     for path in paths:
