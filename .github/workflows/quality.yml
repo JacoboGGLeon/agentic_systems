@@ -42,8 +42,20 @@ jobs:
           python-version: '3.14'
       - name: Check release and learning version coherence
         run: python scripts/check_learning_docs.py
-      - run: python -m pip install 'setuptools>=69' wheel twine
+      - run: python -m pip install 'setuptools>=69' wheel twine 'pydantic>=2.7,<3'
       - run: python scripts/build_candidate.py .tmp/current
+      - name: Verify reviewed release payload before matrix execution
+        run: |
+          python - <<'PY'
+          import json, sys, tomllib
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          from seal_release_214 import verify_logic
+          version = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version']
+          policy = json.loads(Path(f'release/policy-{version}.json').read_text(encoding='utf-8'))
+          assert policy['release'] == version and policy['new_live_inference'] is False
+          print({'verified_python_files': verify_logic(Path(f'.tmp/current/dist/agentic_systems-{version}-py3-none-any.whl'), policy)})
+          PY
       - name: Build optional applications
         run: python -m pip wheel --no-deps --no-build-isolation --no-index --wheel-dir .tmp/current/dist ./examples/agentic_systems_studio ./integrations/ada
       - run: python -m twine check --strict .tmp/current/dist/*
