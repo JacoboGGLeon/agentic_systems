@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.11 (prepared, unpublished)
+## 2.1.11
 
 - Preserve target and judge evidence when Eval acceptance callbacks or judge parsers fail.
 - Retain the raw actor response and original parser error without repairing invalid JSON.
