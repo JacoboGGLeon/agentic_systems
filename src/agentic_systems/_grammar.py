@@ -703,6 +703,9 @@ class Eval(_Executable):
             index = state["index"]
             case = cases[index]
             actual = targets[index].run(case.get("input") if not isinstance(self.unit, Environment) else {}, active)
+            # Acceptance callbacks can fail before an eval-case result is built.
+            # Keep completed work attached to the enclosing node in that path too.
+            _record_child(actual)
             checked = []
             for key, expected in case.get("expected", {}).items():
                 observed = actual.ok if key == "ok" else actual.data
@@ -716,6 +719,7 @@ class Eval(_Executable):
             if judge is not None:
                 judged = judge.run({"input": case.get("input"), "expected": case.get("expected", {}),
                                     "result": actual.to_dict(), "rubric": rubric}, active.at("judge"))
+                _record_child(judged)
                 verdict = _judge_verdict(judged, actual, rubric)
             accepted_failure = case.get("expected", {}).get("ok") is False
             ok = (actual.ok or accepted_failure) and all(c["ok"] for c in checked) and (verdict is None or verdict["ok"])

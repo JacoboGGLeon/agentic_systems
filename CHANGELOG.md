@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.11 (prepared, unpublished)
+
+- Preserve target and judge evidence when Eval acceptance callbacks or judge parsers fail.
+- Retain the raw actor response and original parser error without repairing invalid JSON.
+- Update the bundled authoring skill and add sync/async, compiled and persistence regressions.
+
 
 ## 2.1.10
 
@@ -49,7 +55,7 @@
 - Translate all 33 active notebooks and their guides into English; add validated Markdown reading views and complete Python metadata.
 - Fix PyPI description links and expose documentation/tutorial URLs.
 - Refresh the versioned skill and optional application packages.
-- Verify exact release bytes on Python 3.10–3.14 and require the mutation gate before sealing. New live inference and IAM/GPU certification are not claimed.
+- Verify exact release bytes on Python 3.10â€“3.14 and require the mutation gate before sealing. New live inference and IAM/GPU certification are not claimed.
 
 ## 2.1.4
 
@@ -62,62 +68,62 @@
 - Acceptance: offline CI on the stable artifact plus user-approved executable-payload equivalence to the dev8 wheel tested online; no new inference is claimed.
 
 
-## 2.1.4.dev8 · Graph y compilación (sin publicar)
+## 2.1.4.dev8 Â· Graph y compilaciÃ³n (sin publicar)
 
-- Runtime Bedrock acepta una sesión prestada, conserva IAM sin cambiar IMDS
+- Runtime Bedrock acepta una sesiÃ³n prestada, conserva IAM sin cambiar IMDS
   globalmente y serializa sus invocaciones. El complemento ADA independiente
-  ofrece diagnóstico read-only; no acredita acceso real a AWS/ADA.
-- compile reconoce propietarios callable y métodos ligados para validar hijos
+  ofrece diagnÃ³stico read-only; no acredita acceso real a AWS/ADA.
+- compile reconoce propietarios callable y mÃ©todos ligados para validar hijos
   y rechazar ciclos antes de ejecutar.
-- Se unifican suite canónica y CI; una construcción se prueba en las cinco
-  versiones Python. La ejecución remota continúa pendiente.
-- CLI tiene ayuda y errores explícitos; el scaffolder genera tests, ejemplo
-  mínimo y notebook completo. Lineage/Memory cambian decisiones y el notebook
+- Se unifican suite canÃ³nica y CI; una construcciÃ³n se prueba en las cinco
+  versiones Python. La ejecuciÃ³n remota continÃºa pendiente.
+- CLI tiene ayuda y errores explÃ­citos; el scaffolder genera tests, ejemplo
+  mÃ­nimo y notebook completo. Lineage/Memory cambian decisiones y el notebook
   muestra progreso por Environment y aislamiento por caso de Eval.
 - Las capacidades siguientes se incorporaron en dev7 y se conservan en dev8:
-- Graph es el único nombre público del StateGraph original de LangGraph; se
-  retira check público y se conserva compile para preparación estructural.
-- Tools Pydantic validan el binding de su parámetro modelo y funcionan como
-  nodos; el adaptador OpenAI evita envolturas y coerción previa de argumentos.
+- Graph es el Ãºnico nombre pÃºblico del StateGraph original de LangGraph; se
+  retira check pÃºblico y se conserva compile para preparaciÃ³n estructural.
+- Tools Pydantic validan el binding de su parÃ¡metro modelo y funcionan como
+  nodos; el adaptador OpenAI evita envolturas y coerciÃ³n previa de argumentos.
 - Eval usa vistas de Memory aisladas por caso, incluidos accesos desde Tools,
-  nodos y checks; no altera Memory de producción ni clona servicios externos.
-- human_results muestra operaciones y estados reales, con un ID raíz; las
+  nodos y checks; no altera Memory de producciÃ³n ni clona servicios externos.
+- human_results muestra operaciones y estados reales, con un ID raÃ­z; las
   entradas anidadas se conservan. La evidencia detallada permanece disponible.
-- Ejemplo explícito con funciones nombradas, Graph en tres niveles y métrica
-  de recompensa en Environment.update; sin reward= ni entrenamiento implícito.
+- Ejemplo explÃ­cito con funciones nombradas, Graph en tres niveles y mÃ©trica
+  de recompensa en Environment.update; sin reward= ni entrenamiento implÃ­cito.
 
-## 2.1.4.dev6 · gramática y comprobación local (sin publicar)
+## 2.1.4.dev6 Â· gramÃ¡tica y comprobaciÃ³n local (sin publicar)
 
-- check valida construcción de Tools, Skills, Agents, Systems, Environments
-  y Evals; el decorador acepta Tools declaradas o fábricas sync/async.
-- Se retiran Limits, Action y Runtime públicos. Context se inyecta directamente
-  en Tools y nodos; proyecciones de input explícitas conservan evidencia hija.
-- Plazo raíz opcional en run/arun, compartido con scheduler y reintentos;
-  el número de nodos solo se observa y no constituye una cuota.
-- Agent organiza una capacidad y System coordina la aplicación, cada uno
-  con su grafo original LangGraph. Pausa/reanudación conserva trabajo y linaje.
+- check valida construcciÃ³n de Tools, Skills, Agents, Systems, Environments
+  y Evals; el decorador acepta Tools declaradas o fÃ¡bricas sync/async.
+- Se retiran Limits, Action y Runtime pÃºblicos. Context se inyecta directamente
+  en Tools y nodos; proyecciones de input explÃ­citas conservan evidencia hija.
+- Plazo raÃ­z opcional en run/arun, compartido con scheduler y reintentos;
+  el nÃºmero de nodos solo se observa y no constituye una cuota.
+- Agent organiza una capacidad y System coordina la aplicaciÃ³n, cada uno
+  con su grafo original LangGraph. Pausa/reanudaciÃ³n conserva trabajo y linaje.
 - Scaffolder, skill, tutorials/examples y Studio usan la misma API; nueva
-  aceptación offline vinculada al wheel, sin transferir resultados live previos.
+  aceptaciÃ³n offline vinculada al wheel, sin transferir resultados live previos.
 
-## 2.1.4.dev5 · corrección local de Bedrock, build 03 (sin publicar)
+## 2.1.4.dev5 Â· correcciÃ³n local de Bedrock, build 03 (sin publicar)
 
-- Activación de strict tool use para Qwen3 32B cuando el esquema original
-  pertenece al subconjunto soportado; una proyección común para native,
+- ActivaciÃ³n de strict tool use para Qwen3 32B cuando el esquema original
+  pertenece al subconjunto soportado; una proyecciÃ³n comÃºn para native,
   OpenAI Agents y Strands. Se preservan required, null, restricciones y datos.
 - Esquemas no representables y modelos no verificados conservan su esquema
-  original y validación local. No se reparan omisiones ni se imputan valores.
+  original y validaciÃ³n local. No se reparan omisiones ni se imputan valores.
 - Transporte Bedrock con lectura de al menos 120 segundos para compilar el
   esquema; el plazo del scheduler sigue siendo independiente. Dependencias
-  Bedrock elevadas a la versión de Botocore/Boto3 verificada (1.43.38).
-- Strands omite instrucciones ausentes en lugar de enviar texto vacío.
-- Regresiones offline con SDKs y serializador reales; piloto y aceptación
+  Bedrock elevadas a la versiÃ³n de Botocore/Boto3 verificada (1.43.38).
+- Strands omite instrucciones ausentes en lugar de enviar texto vacÃ­o.
+- Regresiones offline con SDKs y serializador reales; piloto y aceptaciÃ³n
   online pendientes. Los PASS de build 02 no certifican este build.
 
-## Después de 2.1.3 · documentación y aprendizaje
+## DespuÃ©s de 2.1.3 Â· documentaciÃ³n y aprendizaje
 
 - Tutorials vuelve a organizarse por core, providers, frameworks y API.
-- README e instalación distinguen el SDK publicado, Studio y el material del repositorio.
-- Nueva campaña de tutorials/examples con presupuesto independiente y evidencia por fuente.
+- README e instalaciÃ³n distinguen el SDK publicado, Studio y el material del repositorio.
+- Nueva campaÃ±a de tutorials/examples con presupuesto independiente y evidencia por fuente.
 - Se conservan los artefactos y la evidencia sellada del release sin modificarlos.
 
 ## 2.1.3 - 2026-10-23: single API revision
@@ -145,7 +151,7 @@
 - Agent/System now propagate textual presentation from their final child.
   OpenAI Agents records native handoff events in normalized results.
 - Published to TestPyPI, PyPI and GitHub with matching SDK hashes after
-  successful Python 3.10–3.14 CI. The final campaign passed 75 scenarios using
+  successful Python 3.10â€“3.14 CI. The final campaign passed 75 scenarios using
   238 transport attempts and USD 9.673028 in conservative reservations.
   vLLM/Colab, AWS IAM, ADA IAM and real GPU serving remain pending.
   Exact release evidence: revisions/2.1.3/closeout-evidence/REPORT.md.

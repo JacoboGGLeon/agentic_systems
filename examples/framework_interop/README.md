@@ -1,4 +1,4 @@
-# Framework interop · Agentic Systems 2.1.10
+# Framework interop · Agentic Systems 2.1.11
 
 Coordinate native, OpenAI Agents and Strands actors through one Graph.
 

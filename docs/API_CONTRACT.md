@@ -1,4 +1,4 @@
-# Contratos de la API · 2.1.10
+# Contratos de la API · 2.1.11
 
 La referencia vigente es [Contratos de la API](CONTRACTS_214.md).
 LangGraph orquesta; Agentic Systems compone operadores y actores con contratos

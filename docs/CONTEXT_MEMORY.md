@@ -1,4 +1,4 @@
-# Information and resource lifetime · 2.1.10
+# Information and resource lifetime · 2.1.11
 
 | Resource | Role | Lifetime |
 |---|---|---|

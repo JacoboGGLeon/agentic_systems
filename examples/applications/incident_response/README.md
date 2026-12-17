@@ -1,4 +1,4 @@
-# Incident response · Agentic Systems 2.1.10
+# Incident response · Agentic Systems 2.1.11
 
 Map supplied events to a reproducible incident decision.
 
