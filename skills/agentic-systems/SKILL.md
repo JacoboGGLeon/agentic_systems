@@ -7,6 +7,8 @@ metadata:
 
 # Agentic Systems 2.1.11
 
+![Agentic Systems](assets/logo_agentic_systems.png)
+
 Use `import agentic_systems as toolkit`. Target version 2.1.11 and verify installed signatures before writing executable examples.
 
 The SDK bundles this authoring skill. Use `agentic-systems skill install`
