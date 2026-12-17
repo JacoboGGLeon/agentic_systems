@@ -166,4 +166,5 @@ for the unchanged model response and original parser error. Failed parsing remai
 failed evaluation; it is not a valid negative verdict. Never strip/repair output merely
 to make acceptance pass, and do not invent scores. Use a simulated malformed response
 to test this path offline before real inference. Wallet 1.4.0 pins Systems 2.1.10;
-use the separately prepared Wallet compatibility update for 2.1.11, not a version bypass.
+use Wallet 1.4.1 for 2.1.11 compatibility, not a version bypass. Its original logo and
+public capture, readback, budget and monitor guidance ship in the Wallet skill ZIP.

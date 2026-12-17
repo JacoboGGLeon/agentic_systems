@@ -4,9 +4,11 @@
 
 # Agentic Systems
 
-**Compose tools, model-backed agent actors, and graph-based agent actuators into systems you can inspect and evaluate.**
+**Build agents that do useful work, then see how they did it.**
 
-Agentic Systems is a Python library for combining executable operations, model-selected actions and explicit workflows. Build reusable capabilities, coordinate their work, and check the operations behind each result.
+Agentic Systems brings Python Tools, model decisions and explicit workflows into one composable API. Start with a calculation, let a model choose an action when the task needs it, and grow the workflow without giving up its execution history. Every run returns structured results and evidence you can inspect and evaluate.
+
+[PyPI · 2.1.11](https://pypi.org/project/agentic-systems/2.1.11/) · **[Download the Codex/ChatGPT skill ZIP · 2.1.11](https://github.com/JacoboGGLeon/agentic_systems/releases/download/v2.1.11/agentic-systems-skill-2.1.11.zip)** · [Documentation](https://github.com/JacoboGGLeon/agentic_systems/tree/main/docs)
 
 ## Why Agentic Systems?
 
@@ -28,13 +30,13 @@ Each interaction shows a request, explains the answer, and then builds the capab
 pip install "agentic-systems==2.1.11"
 ```
 
-This guide targets **2.1.11**. During release preparation, install the candidate wheel; the registry command above applies after publication. Run the local examples in order. The model configuration is optional; the following composition and evaluation examples run without model access.
+This guide targets **2.1.11** on Python 3.10+. Run the local examples in order. The model configuration is optional; the following composition and evaluation examples run without model access.
 
 ## How it works
 
 Start with one operation you can check: comparing two windows of observations.
 
-Define the calculation as a **Tool**, connect it through a **Graph**, and give that graph to an **Agent**. This creates a **graph-based agent actuator**: a capability that follows the execution path you declared.
+Define the calculation as a **Tool**, connect it through a **Graph**, and give that graph to an **Agent**. This Agent follows the path you declared. Later, a runtime-backed Agent can use a model to choose its next action.
 
 **User input**
 
@@ -401,8 +403,6 @@ The version-matched **authoring Skill** gives your coding assistant API guidance
 
 **[Download the authoring Skill ZIP · 2.1.11](https://github.com/JacoboGGLeon/agentic_systems/releases/download/v2.1.11/agentic-systems-skill-2.1.11.zip)**
 
-The 2.1.11 download becomes available when its GitHub release is published. Before publication, export it from the installed candidate.
-
 Use the ZIP as authoring material in a skill-capable ChatGPT workspace. For Codex, install the bundled Skill from your project directory:
 
 ```bash
@@ -419,6 +419,12 @@ agentic-systems skill export agentic-systems-skill-2.1.11.zip
 For example, ask your assistant: “Use the Agentic Systems skill to build a Tool, compose it in a System, and add a result and trajectory evaluation.”
 
 The authoring Skill helps you write applications. Runtime `toolkit.skill(...)` groups the Tools available to an application's actors. Installing or exporting the authoring material does not automatically install it into your ChatGPT account.
+
+## Keep the evidence with Agentic Wallet
+
+Pair Systems with [Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) when runs need to survive a notebook restart. Wallet captures execution evidence to local files or your S3 prefix, lets another kernel retrieve it, and adds persistent request budgets around inference. Systems defines and executes the work; Wallet stores and queries its history.
+
+In **2.1.11**, an Eval retains completed target and judge runs even when acceptance or verdict parsing raises an error. The failed evaluation stays failed, with the model response available for diagnosis. The [release notes](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RELEASE_NOTES_2111.md) describe the regression checks and the remaining strict-JSON limitation observed in ADA.
 
 ## Continue building
 
