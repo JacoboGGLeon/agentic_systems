@@ -27,3 +27,11 @@ mutation, sealing or index smoke tests, and are not relabeled as runs of the
 subsequently published wheel. No further inference is needed for publication.
 
 [Targeted ADA notebook](../release/notebooks/ADA_T047_2111.ipynb) requires the two hash-matched candidate wheels supplied with preparation; it does not fetch a moving branch or reset the parent budget.
+
+## Post-release addendum · 2026-12-17
+
+The preparation and candidate results above are retained as historical evidence.
+The later **published-wheel** enterprise ADA run passed the focused live checks
+and readback after a kernel restart. See the [dated validation record](VALIDATION_ADA_2026-12-17.md)
+for exact scope, hashes, budget accounting, retained failures and remaining work.
+The candidate formatting failure remains failed; it was not replaced by the newer run.

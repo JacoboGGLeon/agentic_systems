@@ -1,0 +1,116 @@
+{
+  "schema": "agentic-ada-published-validation-summary.v1",
+  "date_utc": "2026-12-17",
+  "provenance": "User-executed ADA notebook; returned JSON reviewed locally without re-execution.",
+  "source_report_sha256": "2e35ac862da7aec1ab303d283beb207f20d54999365da9efce86776067ce22a6",
+  "versions": {
+    "agentic-systems": "2.1.11",
+    "agentic-wallet": "1.4.1"
+  },
+  "python": "3.12.9",
+  "wheels": {
+    "agentic-systems": "5f5b8e349ddb94b4c3b6fa3a40981d0e7a6d4af5efa9cd380bebcf58c6d8bdb7",
+    "agentic-wallet": "df6069b9ee597f01c15024269bf32def8d2287f027f8b18a9cbc61b35e7330b8"
+  },
+  "provider": {
+    "provider": "bedrock-runtime",
+    "model": "qwen.qwen3-32b-v1:0",
+    "region": "us-east-1",
+    "endpoint": null
+  },
+  "authentication_observations": [
+    "SigV4",
+    "SigV4",
+    "SigV4",
+    "SigV4"
+  ],
+  "latest_check_status": {
+    "published_wheel_identity": "PASS",
+    "readonly_history_errors_and_budgets": "PASS",
+    "activate_capture": "PASS",
+    "public_deterministic_grammar": "PASS",
+    "malformed_judge_original_error_and_response": "PASS",
+    "bind_existing_parent_and_persistent_route_cap": "PASS",
+    "save_roots_and_preserve_previous_budgets": "PASS",
+    "published_identity_new_kernel": "PASS",
+    "fresh_kernel_readonly_wallet_recovery": "PASS"
+  },
+  "live_cases": [
+    {
+      "case": "live_required_tool",
+      "status": "PASS",
+      "used_before": 0,
+      "used_after": 2,
+      "eval_ok": null,
+      "exact_response_retained": null
+    },
+    {
+      "case": "live_positive_judge",
+      "status": "PASS",
+      "used_before": 2,
+      "used_after": 3,
+      "eval_ok": true,
+      "exact_response_retained": true
+    },
+    {
+      "case": "live_negative_judge",
+      "status": "PASS",
+      "used_before": 3,
+      "used_after": 4,
+      "eval_ok": false,
+      "exact_response_retained": true
+    }
+  ],
+  "new_roots_verified": 22,
+  "verified_new_evidence_set_sha256": "8d22fd1f943e1a4e85ea5b0e6b063f9b4d8f9d6f691c664de8d81e23184ba3b4",
+  "historical_roots_before": 186,
+  "historical_failed_or_incomplete_anchors_verified": 26,
+  "historical_failed_anchors_with_payload": 25,
+  "historical_history_snapshot_sha256": "8459e6068761e185412af9fcfae5536816a9d2b808825801b59f73e414e90aab",
+  "budgets": {
+    "parent_limit": 40,
+    "parent_used_before": 20,
+    "parent_used_after": 24,
+    "parent_remaining": 16,
+    "release_sublimit": 4,
+    "release_sub_used": 4,
+    "other_preexisting_counters_unchanged": true,
+    "reset": false
+  },
+  "readback": {
+    "new_kernel": true,
+    "new_process": true,
+    "new_roots_verified": 22,
+    "historical_failed_anchors_verified": 26,
+    "historical_history_unchanged": true,
+    "budgets_unchanged": true,
+    "inference_calls": 0,
+    "s3_writes": 0
+  },
+  "read_only_s3_operations": {
+    "ListObjectsV2": 11,
+    "GetObject": 698
+  },
+  "historical_reporting_failure_utc": "2026-12-17T07:46:27.974241+00:00",
+  "latest_readback_pass_utc": "2026-12-17T08:05:17.376513+00:00",
+  "source_summary_flags_preserved": {
+    "validation_complete": false,
+    "all_executed_checks_passed": false
+  },
+  "reviewed_summary_rule": "Latest outcome per check; preserve every original attempt in checks.",
+  "reviewed_validation_complete": true,
+  "full_public_api_matrix_repeated": false,
+  "historical_failures_preserved": true,
+  "additional_scope": {
+    "ollama_local": "Focused Tool/judges/capture/persistent budget/fresh-kernel matrix passed with downloaded qwen3:4b-instruct-2507-q4_K_M.",
+    "openai_api_key_local": "Focused matrix passed with gpt-4.1-mini.",
+    "bedrock_iam_personal_space": "Focused matrix passed with qwen.qwen3-32b-v1:0 in us-east-2 and real S3.",
+    "bedrock_api_key_local": "Three expired-token rejections preserved. Refreshed Bearer authentication, response, capture and fresh-kernel readback passed; complete Tool/judge matrix not repeated with refreshed key.",
+    "assistant_attempts": {
+      "authorized": 22,
+      "consumed": 22,
+      "earlier_harness_attempts_included": 6
+    },
+    "enterprise_monitor_browser_access": "Not certified by this notebook; previous Chromium integration used a loopback HTTP/WebSocket proxy with simulated AWS."
+  }
+}

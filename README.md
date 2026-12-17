@@ -8,7 +8,7 @@
 
 Agentic Systems brings Python Tools, model decisions and explicit workflows into one composable API. Start with a calculation, let a model choose an action when the task needs it, and grow the workflow without giving up its execution history. Every run returns structured results and evidence you can inspect and evaluate.
 
-[PyPI · 2.1.11](https://pypi.org/project/agentic-systems/2.1.11/) · **[Download the Codex/ChatGPT skill ZIP · 2.1.11](https://github.com/JacoboGGLeon/agentic_systems/releases/download/v2.1.11/agentic-systems-skill-2.1.11.zip)** · [Documentation](https://github.com/JacoboGGLeon/agentic_systems/tree/main/docs)
+[PyPI · 2.1.11](https://pypi.org/project/agentic-systems/2.1.11/) · **[Download the skill ZIP · 2.1.11 target · ADA notes](https://github.com/JacoboGGLeon/agentic_systems/releases/download/docs-ada-2026-12-17/agentic-systems-skill-2.1.11-ada-20261217.zip)** · [Documentation](https://github.com/JacoboGGLeon/agentic_systems/tree/main/docs)
 
 ## Why Agentic Systems?
 
@@ -399,18 +399,18 @@ Acceptance: True
 
 ## Build with ChatGPT or Codex
 
-The version-matched **authoring Skill** gives your coding assistant API guidance, examples and validation practices for building Agentic Systems applications.
+The **authoring Skill** gives your coding assistant API guidance, examples and validation practices. The ADA documentation revision targets the published 2.1.11 runtime and keeps the original logo.
 
-**[Download the authoring Skill ZIP · 2.1.11](https://github.com/JacoboGGLeon/agentic_systems/releases/download/v2.1.11/agentic-systems-skill-2.1.11.zip)**
+**[Download the authoring Skill ZIP · ADA revision](https://github.com/JacoboGGLeon/agentic_systems/releases/download/docs-ada-2026-12-17/agentic-systems-skill-2.1.11-ada-20261217.zip)**
 
-Use the ZIP as authoring material in a skill-capable ChatGPT workspace. For Codex, install the bundled Skill from your project directory:
+Import the updated ZIP into a skill-capable workspace, or extract its `agentic-systems` directory into `.agents/skills/` for Codex. The commands below install the snapshot bundled in the installed wheel:
 
 ```bash
 agentic-systems skill info
 agentic-systems skill install
 ```
 
-The default installation location is `.agents/skills/agentic-systems`. You can also export the same bundled material:
+The default installation location is `.agents/skills/agentic-systems`. You can export that original bundled snapshot:
 
 ```bash
 agentic-systems skill export agentic-systems-skill-2.1.11.zip
@@ -424,7 +424,19 @@ The authoring Skill helps you write applications. Runtime `toolkit.skill(...)` g
 
 Pair Systems with [Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) when runs need to survive a notebook restart. Wallet captures execution evidence to local files or your S3 prefix, lets another kernel retrieve it, and adds persistent request budgets around inference. Systems defines and executes the work; Wallet stores and queries its history.
 
-In **2.1.11**, an Eval retains completed target and judge runs even when acceptance or verdict parsing raises an error. The failed evaluation stays failed, with the model response available for diagnosis. The [release notes](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RELEASE_NOTES_2111.md) describe the regression checks and the remaining strict-JSON limitation observed in ADA.
+In **2.1.11**, an Eval retains completed target and judge runs even when acceptance or verdict parsing raises an error. The failed evaluation stays failed, with the model response available for diagnosis. The [release notes](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RELEASE_NOTES_2111.md) preserve the earlier strict-JSON failure. The later published-wheel ADA run below passed its positive and negative judges; malformed responses still fail strict parsing.
+
+## Validated in enterprise ADA
+
+The published **Systems 2.1.11 + Wallet 1.4.1** pair passed a focused user-run
+validation in ADA with Bedrock IAM (`qwen.qwen3-32b-v1:0`, `us-east-1`). It verified
+real Tool execution, positive/negative strict judges, S3 capture and recovery of
+**22 new roots plus 26 historical anchors from another kernel**. Four requests used
+the existing parent budget (**20 → 24/40**); readback made zero model calls or S3 writes.
+
+Earlier failed responses and the initial same-kernel readback remain in history.
+This closes the focused published-wheel check; it does not certify every API,
+framework or model. See the [ADA validation record and remaining scope](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/VALIDATION_ADA_2026-12-17.md).
 
 ## Continue building
 
