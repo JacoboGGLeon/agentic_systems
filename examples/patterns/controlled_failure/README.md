@@ -1,4 +1,4 @@
-# Controlled failure · Agentic Systems 2.1.10
+# Controlled failure · Agentic Systems 2.1.11
 
 Inspect the structured error and evidence from an intentionally failed operation.
 

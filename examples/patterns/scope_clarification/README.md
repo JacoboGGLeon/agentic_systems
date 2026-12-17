@@ -1,4 +1,4 @@
-# Scope clarification · Agentic Systems 2.1.10
+# Scope clarification · Agentic Systems 2.1.11
 
 Return an explicit outside-scope decision for an undeclared operation.
 

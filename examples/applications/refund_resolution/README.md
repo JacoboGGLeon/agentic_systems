@@ -1,4 +1,4 @@
-# Refund resolution · Agentic Systems 2.1.10
+# Refund resolution · Agentic Systems 2.1.11
 
 Decide refund eligibility from amount, currency and account age.
 

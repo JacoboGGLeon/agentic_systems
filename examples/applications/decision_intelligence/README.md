@@ -1,4 +1,4 @@
-# Decision intelligence · Agentic Systems 2.1.10
+# Decision intelligence · Agentic Systems 2.1.11
 
 Apply an explicit scoring rule to supplied facts.
 

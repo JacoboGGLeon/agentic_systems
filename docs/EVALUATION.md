@@ -1,4 +1,4 @@
-# Independent evaluation · 2.1.10
+# Independent evaluation · 2.1.11
 
 Eval targets an Agent, System or Environment. It does not require an Environment. Environment can also be used without Eval.
 

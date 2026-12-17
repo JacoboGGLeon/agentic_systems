@@ -1,4 +1,4 @@
-# Data quality · Agentic Systems 2.1.10
+# Data quality · Agentic Systems 2.1.11
 
 Count duplicate identifiers and missing amounts in supplied records.
 

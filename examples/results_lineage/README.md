@@ -1,4 +1,4 @@
-# Results lineage · Agentic Systems 2.1.10
+# Results lineage · Agentic Systems 2.1.11
 
 Check result serialization, invariants, execution hierarchy and lineage.
 

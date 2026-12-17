@@ -1,4 +1,4 @@
-# Semantic calculation · Agentic Systems 2.1.10
+# Semantic calculation · Agentic Systems 2.1.11
 
 Separate verified multiplication from presentation of its result.
 

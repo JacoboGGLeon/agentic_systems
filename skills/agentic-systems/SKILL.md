@@ -1,13 +1,15 @@
 ---
 name: agentic-systems
-description: Design, implement or audit applications using the Agentic Systems 2.1.10 API, LangGraph orchestration, deterministic Tools and portable agent actors.
+description: Design, implement or audit applications using the Agentic Systems 2.1.11 API, LangGraph orchestration, deterministic Tools and portable agent actors.
 metadata:
-  short-description: Build and validate Agentic Systems 2.1.10 apps
+  short-description: Build and validate Agentic Systems 2.1.11 apps
 ---
 
-# Agentic Systems 2.1.10
+# Agentic Systems 2.1.11
 
-Use `import agentic_systems as toolkit`. Target version 2.1.10 and verify installed signatures before writing executable examples.
+![Agentic Systems](assets/logo_agentic_systems.png)
+
+Use `import agentic_systems as toolkit`. Target version 2.1.11 and verify installed signatures before writing executable examples.
 
 The SDK bundles this authoring skill. Use `agentic-systems skill install`
 to copy it into `.agents/skills/agentic-systems`, or `agentic-systems skill export skill.zip`
@@ -108,8 +110,8 @@ it is not installed by all and does not certify AWS/ADA access or repair variabl
 
 ## Workflow and evidence
 
-Start with one small declaration and a deterministic input → process → output.
-For the 2.1.10 core lesson, use Tool validation, external Evals, negative controls and a bounded root deadline before external providers. Explicit Agent contracts and policies are advanced choices, not mandatory onboarding steps. Do not imply blanket provider/framework acceptance; the expanded matrix is pending separate validation beyond this retry fix.
+Start with one small declaration and a deterministic input â†’ process â†’ output.
+For the 2.1.11 core lesson, use Tool validation, external Evals, negative controls and a bounded root deadline before external providers. Explicit Agent contracts and policies are advanced choices, not mandatory onboarding steps. Do not imply blanket provider/framework acceptance; the expanded matrix is pending separate validation beyond this retry fix.
 Read [the conceptual model](references/conceptual-model.md) for architecture,
 [project structure](references/project-contract.md) for application layout,
 [provider/framework rules](references/provider-framework.md) for SDK options,
@@ -139,7 +141,7 @@ from permission to build or test.
 
 Declare endpoint and credentials per actor when mixing Ollama local/cloud; native honors explicit connection settings before environment defaults. Keep credentials out of Context and traces. Bedrock/Qwen may omit a required nullable field even with strict schema; fail closed, retain evidence and never invent defaults. This is a documented known limitation, not a passed compatibility case.
 
-## Execution evidence for 2.1.10 applications
+## Execution evidence for 2.1.11 applications
 
 Use result.evidence() as the primary RunResult export; to_dict() remains a compatible alias. Do not rename Context, Lineage or Validation to_dict(). trace() returns dict, human_results() returns str, lineage() returns an object with to_dict(), walk() yields RunResults, check_invariants() returns an object with ok/issues/to_dict().
 
@@ -148,7 +150,7 @@ Eval independently targets Agent/System/Environment; it is not a required layer 
 Read [execution and result types](references/execution-results.md) and use [five Eval recipes](assets/eval_recipes.py) for independent acceptance examples.
 
 
-## Graph retry evidence (2.1.10)
+## Graph retry evidence (2.1.11)
 Graph.set_node_defaults(retry_policy=...) and per-node retry_policy are supported.
 Node policy overrides defaults; failed attempts remain children of a graph-retry
 result. Recovered failures have retry_attempt metadata and recovered_attempt_ids;
@@ -157,3 +159,14 @@ fail the root. Shared deadlines bound backoff too. Retries can repeat external
 effects: use idempotent operations. Cache and error-handler policies remain
 unsupported and are rejected, including builder defaults. Do not describe a
 caller timeout as killing threads or a process-local resume as durable recovery.
+
+## Failed judge callbacks (2.1.11)
+
+Eval retains completed target and judge results before acceptance or verdict validation.
+If a judge callback calls an actor and strict JSON parsing fails, inspect result.walk()
+for the unchanged model response and original parser error. Failed parsing remains a
+failed evaluation; it is not a valid negative verdict. Never strip/repair output merely
+to make acceptance pass, and do not invent scores. Use a simulated malformed response
+to test this path offline before real inference. Wallet 1.4.0 pins Systems 2.1.10;
+use Wallet 1.4.1 for 2.1.11 compatibility, not a version bypass. Its original logo and
+public capture, readback, budget and monitor guidance ship in the Wallet skill ZIP.
