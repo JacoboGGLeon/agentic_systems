@@ -10,8 +10,12 @@ The notebooks expose Pydantic, runtimes, Tools, Skills, Context, Memory, Agents,
 |---|---|---|
 | Fee | Python/native | OpenAI gpt-4.1-mini/native |
 | Audit | Python/native | Bedrock Qwen3-32B/Strands |
-| Local verification | Python/native | Ollama local Qwen3 4B/Strands |
-| Final verification | Python/native | Ollama Cloud Gemma4:31b/OpenAI Agents |
+| Local verification | Python/native | Ollama local Qwen3 4B with Strands in 01 and 02, native in 03 |
+| Final verification | Python/native | Ollama Cloud `gemma4:31b-cloud` with OpenAI Agents |
+
+The local runtime allows 240 seconds for a cold start. Each of the other three actors gets 90 seconds. A single payment has a 600-second deadline. Environment and Eval each get 1200 seconds for two payments.
+
+Before enabling `mixed`, configure the four routes and activate a persistent request budget in the runner. Setting `AGENTIC_BUDGET_FILE` alone does not enforce a limit. Count failed requests and retries against the budget.
 
 All graphs use LangGraph. Amounts are MXN cents; no funds are transferred. Models select Tools; Python computes and applies rules. A 5000-cent payment is approved once and reviewed when repeated.
 

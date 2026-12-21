@@ -37,6 +37,16 @@ def test_notebook_declares_its_toolkit_units(path):
     assert "2.1.4.dev4" not in code
 
 
+def test_vllm_lesson_requests_the_tool_required_by_its_contract():
+    notebook = json.loads((ROOT / "tutorials/providers/04_vllm_serving.ipynb").read_bytes())
+    source, = ("".join(c["source"]) for c in notebook["cells"] if "live" in c["metadata"].get("tags", []))
+    actor, = (call for call in ast.walk(ast.parse(source)) if isinstance(call, ast.Call)
+              and isinstance(call.func, ast.Attribute) and call.func.attr == "Agent")
+    options = {kw.arg: ast.literal_eval(kw.value) for kw in actor.keywords if kw.arg in {"contract", "policy"}}
+    assert options["contract"]["tool_expectation"]["all_of"] == ["certify"]
+    assert options["policy"]["tool_choice"] == "required"
+
+
 def test_example_entrypoints_do_not_delegate_their_demonstration():
     for path in (ROOT / "examples").rglob("example.py"):
         if "history" in path.parts:

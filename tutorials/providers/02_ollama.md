@@ -33,13 +33,14 @@ actor_framework = 'native'
 
 ## Live execution only
 
-Stop here for an offline run. The following cells configure the provider and request inference.
+Stop here for an offline run. The following cells configure the provider and request inference. Set OLLAMA_MODEL to the exact identifier authorized for your account (gemma4:31b or gemma4:31b-cloud). The lesson sends that value unchanged. Check your Cloud allowance before running the agent.
 
 
 ```python
 import os
 runtime = toolkit.runtime(provider='ollama-runtime', model=os.environ['OLLAMA_MODEL'], api_key=os.environ['OLLAMA_API_KEY'], endpoint=os.environ['OLLAMA_BASE_URL'], max_tokens=512, max_turns=3, max_tool_calls=1, max_retries=0, timeout_s=90)
-assert runtime.model == 'gemma4:31b', 'dev5 freezes the explicitly authorized Ollama cloud model'
+if runtime.model not in {'gemma4:31b', 'gemma4:31b-cloud'}:
+    raise ValueError('Set OLLAMA_MODEL to the approved Gemma 4 31B identifier for your Cloud account.')
 print({'provider': runtime.provider, 'model': runtime.model})
 
 ```

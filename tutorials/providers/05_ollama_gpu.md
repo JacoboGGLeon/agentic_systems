@@ -33,12 +33,12 @@ actor_framework = 'native'
 
 ## Live execution only
 
-Stop here for an offline run. The following cells configure the provider and request inference.
+Stop here for an offline run. The following cells configure the provider and request inference. Local model loading can take over 90 seconds. The runtime allows 240 seconds and the complete run allows 270 seconds. Check available memory before retrying a timeout.
 
 
 ```python
 import os
-runtime = toolkit.runtime(provider='ollama-runtime', model=os.getenv('OLLAMA_GPU_MODEL', 'qwen3:4b-instruct-2507-q4_K_M'), endpoint=os.getenv('OLLAMA_GPU_BASE_URL', 'http://127.0.0.1:11434/v1'), api_key='ollama-local', max_tokens=512, max_turns=3, max_tool_calls=1, max_retries=0, timeout_s=90)
+runtime = toolkit.runtime(provider='ollama-runtime', model=os.getenv('OLLAMA_GPU_MODEL', 'qwen3:4b-instruct-2507-q4_K_M'), endpoint=os.getenv('OLLAMA_GPU_BASE_URL', 'http://127.0.0.1:11434/v1'), api_key='ollama-local', max_tokens=512, max_turns=3, max_tool_calls=1, max_retries=0, timeout_s=240)
 assert 'qwen' in runtime.model.lower(), 'This campaign requires Qwen; do not substitute a model'
 print({'provider': runtime.provider, 'model': runtime.model})
 
@@ -47,7 +47,7 @@ print({'provider': runtime.provider, 'model': runtime.model})
 
 ```python
 actor = toolkit.Agent('verification', runtime=runtime, framework=toolkit.framework(actor_framework), skills=(capability,), instructions='Call certify once with the supplied value. The Tool output is the result.', contract={'tool_expectation': {'all_of': ['certify']}, 'completion': 'when_required_tools_satisfied'}, policy={'repair': False})
-result = actor.run({'value': 37}, timeout_s=120)
+result = actor.run({'value': 37}, timeout_s=270)
 events = [event for node in result.walk() for event in node.tool_events]
 assert result.ok and result.check_invariants().ok, result.evidence()
 assert any((e.name == 'certify' and e.ok and (e.input == {'value': 37}) for e in events))

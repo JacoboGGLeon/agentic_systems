@@ -59,9 +59,11 @@ class PaymentOutput(DecisionOutput):
 
 ## 2. Runtime, scheduler, frameworks and providers
 
-Runtime carries deadlines, retries and turn/tool limits. There is no separate Scheduler constructor. framework selects the actor; Graph always uses LangGraph.
+The runtime sets deadlines, retries and limits on turns and Tool calls. Each actor selects a framework. The graph uses LangGraph.
 
-All four Python actors are deterministic. The mixed profile uses OpenAI/native for fees, Bedrock Qwen/Strands for auditing, local Ollama Qwen/Strands for local verification, and Ollama Cloud Gemma/OpenAI Agents for final verification. Models from the recorded campaign are retained. Endpoints and model names are configuration, not secrets.
+The default Python profile is deterministic. In mixed mode, OpenAI runs the fee actor with the native framework. Bedrock Qwen uses Strands for the audit. Local Ollama Qwen uses Strands for verification. Ollama Cloud uses the gemma4:31b-cloud model with OpenAI Agents for the final check.
+
+The local runtime allows 240 seconds for a cold start. The other three runtimes allow 90 seconds each. The overall deadline is 600 seconds for one payment and 1200 seconds for each two-payment block.
 
 
 ```python
@@ -81,8 +83,8 @@ else:
         region="us-east-2", timeout_s=90, max_turns=3, max_tool_calls=1, max_tokens=1024, max_retries=0)
     local_runtime = toolkit.runtime(provider="ollama-runtime", model="qwen3:4b-instruct-2507-q4_K_M",
         endpoint="http://127.0.0.1:11434/v1", api_key="ollama-local",
-        timeout_s=90, max_turns=3, max_tool_calls=1, max_tokens=1024, max_retries=0)
-    cloud_runtime = toolkit.runtime(provider="ollama-runtime", model="gemma4:31b",
+        timeout_s=240, max_turns=3, max_tool_calls=1, max_tokens=1024, max_retries=0)
+    cloud_runtime = toolkit.runtime(provider="ollama-runtime", model="gemma4:31b-cloud",
         endpoint="https://ollama.com/v1",
         timeout_s=90, max_turns=3, max_tool_calls=1, max_tokens=1024, max_retries=0)
 
@@ -274,7 +276,7 @@ Input: 15000 cents. Process: fee=150; total=15150 exceeds limit=10000. Expected 
 ```python
 program = system.compile()
 single_input = {"payment_id": "SINGLE", "amount": 15000}
-single = program.run(single_input, timeout_s=480)
+single = program.run(single_input, timeout_s=600)
 print("INPUT:", single_input)
 print("PROCESS: validate → fee → audit → local/cloud verification → decision")
 print("OUTPUT:", single.data)
@@ -304,7 +306,7 @@ environment = toolkit.Environment("payment_episodes", graph=episode_graph, recor
     state={"processed": 0, "approved": 0, "reward": 0}, update=update)
 
 
-episodes = environment.compile().run(timeout_s=960)
+episodes = environment.compile().run(timeout_s=1200)
 print("INPUT:", [sample, sample])
 print("PROCESS: two episodes; the second audit consults Memory")
 print("OUTPUT:", episodes.data)
@@ -330,7 +332,7 @@ evaluation = toolkit.Eval("isolated_payments", unit=system,
            {"name": "independent_second", "input": eval_sample, "expected": {"ok": True}}), checks=(check_payment,))
 
 before_eval = memory.read()
-evaluated = evaluation.compile().run(timeout_s=960)
+evaluated = evaluation.compile().run(timeout_s=1200)
 after_eval = memory.read()
 print("INPUT: two independent EVAL-001 cases")
 print("PROCESS: execute → check contract/data → isolate Memory per case")
