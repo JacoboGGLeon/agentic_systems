@@ -1,7 +1,7 @@
 {
   "release": "2.2.0",
   "mode": "offline-verified-feature-release",
-  "reference_commit_sha": "88b4ba0bf404a958c2a82aac1711b9da83a5b587",
+  "reference_commit_sha": "82d4d5a38b82f0c1f76ccf9595033abbd3a1a4fc",
   "reference_python_sha256": {
     "agentic_systems/__init__.py": "61dff4ae6f6ced33dab8edf0ceb843589072068e78ff24edc3c94a280980d35a",
     "agentic_systems/_bundled_skills/agentic-systems/assets/eval_recipes.py": "e92fc4f73a4266dae480f9a3cf1a5489eecb53f54c3a1b58d4bfda028bb89873",
@@ -109,7 +109,8 @@
     "agentic_systems/_session.py": "07fc2a7220d4731800d52539513f0385d8ef6e9378db895f388cdefd4c53392f",
     "agentic_systems/_skill_distribution.py": "dc71554ef228ba8f60dc08326dd5a798d685b59378c1649131c69fd389e9ba39",
     "agentic_systems/_tools.py": "c92991d124434e59f8da5b7c2bd1c8b6304c252a10bda474cdae83e27731e06d",
-    "agentic_systems/cli.py": "5e1bdbcfe7bf6a6187fddefed1879db0620d32be9248d20b33ab4b6566535773"
+    "agentic_systems/cli.py": "108f42a7f0d34928a31bbc1045db58a9776b9f4218098c81a85a9e88a1eb5d94",
+    "agentic_systems/_doctor_providers.py": "5cacd28421d197733b819ef3aac9a78c4d276b0ffb4bd528ba5e70f8985227b9"
   },
   "stable_init_sha256": "f01d13dec8b4ebb9d9144b31e1b4431493b562003827ea3820b6953c9ab03203",
   "new_live_inference": false,
@@ -148,7 +149,7 @@
     },
     {
       "file": "agentic_systems/cli.py",
-      "review": "Delegate diagnostics and expose Skill provenance without loading the runtime unnecessarily."
+      "review": "Preserve JSON output by default. Add readable diagnostics, provider filters, explicit environment files and opt-in network modes."
     },
     {
       "file": "agentic_systems/_bundled_skills/agentic-systems/assets/first_tool.py",
@@ -169,6 +170,10 @@
     {
       "file": "agentic_systems/_engine/schemas/execution.py",
       "review": "Share strict execution settings between scheduler, policy and run controls."
+    },
+    {
+      "file": "agentic_systems/_doctor_providers.py",
+      "review": "Local allowlisted configuration presence, explicit model-list and single-provider inference probes, bounded transport and redacted failure reporting. Offline tests use synthetic settings and transport doubles."
     }
   ],
   "reference_resource_sha256": {
