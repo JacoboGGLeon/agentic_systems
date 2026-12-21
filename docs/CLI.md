@@ -6,7 +6,7 @@ The SDK installs `agentic-systems`. Run it in the environment containing the SDK
 | --- | --- | --- |
 | `version` | Version of the loaded SDK | Works before runtime dependencies are available |
 | `api` | JSON with `version` and the 21 names in `public_api` | Lists declared exports without loading each implementation |
-| `doctor` | JSON with interpreter, SDK path, dependency versions and imports | No credentials, service calls or inference |
+| `doctor` | JSON with interpreter, SDK path, dependencies and configuration presence | Offline by default, no secret values |
 | `skill info` | SDK version, source and SHA-256 per authoring file | Reads local resources |
 | `skill install [destination]` | New skill folder; defaults to `.agents/skills/agentic-systems` | Refuses existing files, directories and symlinks |
 | `skill export skill.zip` | ZIP with `agentic-systems/SKILL.md` and resources | Refuses existing paths; manual import required |
@@ -50,7 +50,50 @@ For example, LangGraph 1.0.7 can be importable and still be `incompatible` with
 `>=1.2.11,<2`. For a missing or incompatible package, `install_argv` gives the
 arguments to run pip in the reported interpreter. Run the command yourself,
 then restart the kernel and check again. A completed report exits with code 0
-even when it finds conflicts. It checks direct dependencies and imports only.
+even when it finds conflicts. Inspect the individual results in automation.
+
+### Provider diagnostics
+
+```bash
+agentic-systems doctor --text
+agentic-systems doctor --json --env-file .env --provider openai
+agentic-systems doctor --text --provider bedrock --env-file .env
+```
+
+Plain `doctor` keeps JSON and its original dependency `scope`. The additional
+`configuration` fields are booleans. The process environment wins over file
+values, including empty variables. Offline mode reads a local `.env` when
+present. Use UTF-8, one KEY=value per line, optional export, single or double
+quotes and whitespace before comments. No interpolation or shell execution.
+Only recognized variables are read into the report logic. A provider filter
+limits configuration and probes. The installation inventory stays complete.
+
+| Provider | Local configuration | Model required for live |
+|---|---|---|
+| python | Built in | None |
+| openai | OPENAI_API_KEY | OPENAI_MODEL |
+| bedrock | AWS_REGION or AWS_DEFAULT_REGION plus AWS_BEARER_TOKEN_BEDROCK, AWS_PROFILE or a key pair | BEDROCK_MODEL_ID |
+| ollama | OLLAMA_BASE_URL | OLLAMA_MODEL |
+| vllm | VLLM_BASE_URL and optionally VLLM_API_KEY | VLLM_MODEL |
+
+Network modes use process variables only unless you explicitly pass
+`--env-file`. Review the file and destination before doing so. Keep a vLLM
+token and its URL together. Remote token endpoints require HTTPS.
+
+- `doctor --check-connections --provider openai` requests a model list.
+  Omit the filter to check all configured services. A denied list request
+  does not establish whether a model can be invoked.
+- `doctor --live --provider openai` sends a short request to one configured
+  model and may incur charges. Use only with authorization. There is no
+  automatic live fallback. Bedrock IAM requires the bedrock extra.
+
+Dependency status measures installation. Configured means the indicated
+settings are present. An HTTP response proves reachability. A successful
+OpenAI or Bedrock operation also confirms access. Ollama and vLLM can allow
+anonymous access, so authentication stays unknown. Verified requires a
+successful live response. Null means unconfirmed. Check `attempted`,
+`inference_requested` and `error` on failures. A timed-out live request can
+still incur charges even when `inference_executed` is false.
 
 ## Install or export the authoring skill
 

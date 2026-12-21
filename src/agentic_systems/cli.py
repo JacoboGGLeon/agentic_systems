@@ -9,12 +9,14 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("version", help="Print the installed SDK version")
     commands.add_parser("api", help="List the installed public names as JSON")
-    commands.add_parser(
-        "doctor", help="Report dependency versions and imports as JSON, without service calls",
+    from ._doctor_providers import add_options
+    doctor = commands.add_parser(
+        "doctor", allow_abbrev=False, help="Inspect dependencies and provider configuration offline by default",
         description="Check local versions and imports. Read dependencies for conflicts and "
                     "install_argv for suggested repairs. A completed report exits with 0. "
-                    "No installation, authentication or inference is performed.",
+                    "Network access requires --check-connections or --live.",
     )
+    add_options(doctor)
     authoring = commands.add_parser("skill", help="Inspect, install or export the bundled authoring skill (offline)")
     skill_commands = authoring.add_subparsers(dest="skill_command", required=True)
     skill_commands.add_parser("info", help="Print skill source, SHA-256 hashes and SDK identity as JSON")
@@ -30,7 +32,9 @@ def main(argv=None):
         print(json.dumps({"version": __version__, "public_api": __all__}))
     elif args.command == "doctor":
         from ._doctor import report
-        print(json.dumps(report()))
+        from ._doctor_providers import diagnose, render
+        result = diagnose(args, report(), parser)
+        print(render(result) if args.text else json.dumps(result))
     elif args.command == "skill":
         from ._skill_distribution import export_skill, install_skill, skill_info
         try:

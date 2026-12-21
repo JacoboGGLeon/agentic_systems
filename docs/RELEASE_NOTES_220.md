@@ -18,7 +18,7 @@ assert report.ok and report.usage["tool_calls"] == 1
 
 An Agent can have a graph or a runtime. A System can compose either kind. All 21 public exports remain available. The [API reference](API_214_SURFACE.md) lists the signatures.
 
-- The [CLI](CLI.md) checks versions and imports and distinguishes missing dependencies from configuration. Run `agentic-systems doctor` in the same interpreter as your application.
+- The [CLI](CLI.md#provider-diagnostics) checks dependencies and configuration presence locally. Use `agentic-systems doctor --text` for a readable summary. Connection checks and live requests require explicit flags.
 - The [notebook guide](NOTEBOOKS.md) separates offline lessons, loopback services and model calls. Recorded results keep their original SDK identity.
 - Composition retains child IDs, usage and failure evidence. A shared high-resolution deadline prevents an already expired run from starting work on Windows. A late result retains its data and usage. A timeout does not forcibly terminate running code.
 
