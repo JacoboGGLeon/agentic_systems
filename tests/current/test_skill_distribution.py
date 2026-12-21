@@ -153,17 +153,21 @@ def test_permission_denied_leaves_no_partial_skill(tmp_path, monkeypatch, capsys
 
 def test_install_denied_by_parent_does_not_retry_temp_names(tmp_path, monkeypatch, capsys):
     destination = tmp_path / 'skill'
-    mkdir = os.mkdir
     attempts = []
 
-    def deny_child(path, *args, **kwargs):
-        if Path(path).parent == tmp_path:
-            assert not attempts, "Retried a denied directory creation"
-            attempts.append(Path(path))
-            raise PermissionError("Write access denied")
-        return mkdir(path, *args, **kwargs)
+    def deny_child(mkdir):
+        def guarded(path, *args, **kwargs):
+            if Path(path).parent == tmp_path:
+                assert not attempts, "Retried a denied directory creation"
+                attempts.append(Path(path))
+                raise PermissionError("Write access denied")
+            return mkdir(path, *args, **kwargs)
 
-    monkeypatch.setattr(os, "mkdir", deny_child)
+        return guarded
+
+    # Python 3.10 caches os.mkdir in pathlib. tempfile calls os.mkdir directly.
+    monkeypatch.setattr(Path, "mkdir", deny_child(Path.mkdir))
+    monkeypatch.setattr(os, "mkdir", deny_child(os.mkdir))
     with pytest.raises(SystemExit) as caught:
         main(["skill", "install", str(destination)])
     assert caught.value.code == 2 and "Write access denied" in capsys.readouterr().err
