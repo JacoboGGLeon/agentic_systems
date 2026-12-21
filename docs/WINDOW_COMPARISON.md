@@ -99,10 +99,10 @@ There are **4 observations**, with an average of **12.5**. For this request, the
 
 The user's request now determines which operation is useful. We add `profile_series`, expose both Tools through one Skill, and tell the actor how to choose. The model receives the request; the selected Python Tool performs the arithmetic.
 
-Install the optional integration:
+Install the optional integration from the root of the [2.2.0 checkout](../INSTALL.md#run-this-checkout).
 
 ```bash
-pip install "agentic-systems[bedrock]==2.2.0"
+python -m pip install ".[bedrock]"
 ```
 
 Continue with the comparison Tool above. This configuration uses Bedrock and the environment's AWS credential chain.
