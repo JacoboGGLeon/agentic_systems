@@ -1,5 +1,6 @@
 """Provider boundaries retain identities, usage and nested execution evidence."""
 from copy import deepcopy
+from datetime import date
 from types import SimpleNamespace
 import uuid
 
@@ -49,6 +50,7 @@ def test_engine_tree_converts_each_node_once_without_reexporting_children(monkey
 
     failed = EngineRun(execution_id="attempt", parent_execution_id="old",
                        ok=False, errors=[{"code": "unavailable"}],
+                       data={"observed": date(2030, 1, 2)},
                        usage={"requests": 2}, raw_responses=[{"api_key": "marker"}])
     root = EngineRun(execution_id="owner", children=[failed],
                      meta={"scheduler_execution": {"attempts": 2}})
@@ -67,6 +69,8 @@ def test_engine_tree_converts_each_node_once_without_reexporting_children(monkey
     assert converted.meta == root.meta
     child, = converted.children
     assert child.parent_execution_id == "owner" and failed.parent_execution_id == "old"
+    assert child.data == {"observed": "2030-01-02"}
+    assert failed.data == {"observed": date(2030, 1, 2)}
     assert child.errors == ({"code": "unavailable"},)
     assert child.usage["inference_requests"] == 2
     assert child.raw_responses == ({"api_key": "[REDACTED]"},)

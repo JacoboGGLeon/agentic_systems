@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 import json
-from typing import Any, Literal, cast
+from typing import Any, Literal
 from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt
 
 from ._results import _from_engine, _json
@@ -16,7 +16,7 @@ def _closed(value, allowed, label) -> dict[str, Any]:
         return {}
     if not isinstance(value, dict) or set(value) - set(allowed):
         raise ValueError(label + " accepts only: " + ", ".join(sorted(allowed)))
-    return cast(dict[str, Any], _json(value))
+    return _json(value)
 
 
 def _validate_schema(schema):

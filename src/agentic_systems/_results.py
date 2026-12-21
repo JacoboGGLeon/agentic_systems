@@ -408,7 +408,7 @@ def result(name, kind, data, children=(), error=None, **meta):
         text=children[-1].text if children and kind != "parallel" else "",
         final=children[-1].final if children and kind != "parallel" else None,
         ok=error is None and all(c.ok for c in children),
-        errors=tuple(errors), children=children, usage=usage, engine="python-runtime",
+        errors=tuple(errors), children=children, usage=usage,
         execution_id=execution_id, meta={"name": name, "kind": kind, **meta})
 
 
