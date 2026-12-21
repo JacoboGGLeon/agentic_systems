@@ -10,22 +10,28 @@ import tempfile
 import zipfile
 
 
-@contextmanager
-def skill_source():
+def _select_skill():
     bundled = resources.files('agentic_systems').joinpath('_bundled_skills', 'agentic-systems')
     if bundled.joinpath('SKILL.md').is_file():
-        yield bundled
-        return
+        return bundled, 'bundled'
     # Editable installations retain the canonical source outside the package.
-    checkout = Path(__file__).resolve().parents[2]
+    package = Path(__file__).resolve().parent
+    checkout = package.parent.parent
     source = checkout / 'skills' / 'agentic-systems'
-    if (checkout / 'pyproject.toml').is_file() and (source / 'SKILL.md').is_file():
-        yield source
-        return
+    if (package == checkout / 'src' / 'agentic_systems'
+            and (checkout / 'pyproject.toml').is_file() and (source / 'SKILL.md').is_file()):
+        return source, 'checkout'
     raise FileNotFoundError('This installation has no bundled authoring skill; install a release that includes it')
 
 
+@contextmanager
+def skill_source():
+    yield _select_skill()[0]
+
+
 def _files(root, prefix=''):
+    if isinstance(root, Path) and root.is_symlink():
+        raise ValueError('Skill resources must not contain symbolic links')
     for item in sorted(root.iterdir(), key=lambda entry: entry.name):
         if item.name == '__pycache__' or item.name.endswith(('.pyc', '.pyo')):
             continue
@@ -40,10 +46,10 @@ def _files(root, prefix=''):
 
 def skill_info():
     from . import __version__
-    with skill_source() as source:
-        files = {name: hashlib.sha256(data).hexdigest() for name, data in _files(source)}
+    source, origin = _select_skill()
+    files = {name: hashlib.sha256(data).hexdigest() for name, data in _files(source)}
     return {'name': 'agentic-systems', 'sdk_version': __version__, 'files': files,
-            'scope': 'authoring-skill', 'network_required': False}
+            'scope': 'authoring-skill', 'network_required': False, 'source': origin}
 
 
 def _destination(value):
@@ -57,8 +63,9 @@ def _destination(value):
 
 def install_skill(destination='.agents/skills/agentic-systems'):
     path = _destination(destination)
-    # Build the complete tree before exposing it as an installed skill.
-    with tempfile.TemporaryDirectory(prefix='.agentic-skill-', dir=path.parent) as temporary:
+    # On Windows mkdtemp can retry a denied mkdir as a name collision.
+    # Stage in the system temp directory, then reserve the destination once.
+    with tempfile.TemporaryDirectory(prefix='.agentic-skill-') as temporary:
         staged = Path(temporary) / 'agentic-systems'
         staged.mkdir()
         with skill_source() as source:

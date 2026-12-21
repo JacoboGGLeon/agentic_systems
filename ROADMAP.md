@@ -1,15 +1,20 @@
 # Roadmap · Agentic Systems 2.1.11
 
-## 2.1.11: core grammar and first-run teaching
+## Available today
 
-Teach Tools, Skills, model-backed agent actors, graph-based agent actuators, Graph and System composition, Context, Memory, Environment, Eval and RunResult evidence through progressive examples. Align installation, current references, notebooks and the bundled authoring Skill to the same version.
+[2.1.11 on PyPI](https://pypi.org/project/agentic-systems/2.1.11/) supports Agents backed by a graph or runtime. Systems compose units. Eval accepts Agent, System and Environment. [Install](INSTALL.md) and [trace a first result](docs/ONBOARDING_FIRST_RUN.md).
 
-The candidate must pass exact-artifact checks before publication. Historical 2.1.8 Native and OpenAI Agents Bedrock results remain baseline evidence; they do not certify 2.1.11. This roadmap does not assert that 2.1.11 has been published.
+## In this checkout
 
-## 2.1.11: explicit actor behavior controls
+Use [Eval with a Tool](docs/EVALUATION.md) to check one operation directly. Use an explicit Agent to evaluate a Skill in action. Completed checks remain visible if a later callback raises.
 
-Develop and validate Agent contracts and policies, including `any_of` completion and interactions with Tool/turn limits, across the relevant provider/framework matrix. Existing API objects stay available; this is a validation and development scope, not removal from 2.1.11.
+The diagnostic command checks dependency versions and imports. The offline validator isolates notebook outputs. These changes share the SDK version until a new distribution is released. [CLI behavior](docs/CLI.md) · [Notebook index](docs/NOTEBOOKS.md).
+
+## Planned work
+
+- Simplify internal duplication while preserving public signatures and evidence.
+- Extend checks for actor contracts, policies and completion limits across provider and framework combinations.
 
 ## Evidence boundaries
 
-Memory and continuations remain process-local. No durable recovery, EMR or distributed Spark compatibility is implied. New claims require their own evidence tied to the exact artifact.
+[Validation records](docs/VALIDATION_2111.md) apply to the artifacts and routes they identify. The [2.1.8 viewer](examples/time_series_discovery_219/Recorded_Outputs.ipynb) preserves earlier runs. Memory and continuations remain process-local. Durable recovery, EMR and distributed Spark require separate verification.

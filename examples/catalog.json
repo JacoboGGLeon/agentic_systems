@@ -1,6 +1,6 @@
 {
   "schema_version": "agentic-systems.examples-catalog.v2",
-  "reviewed_at": "2026-11-08",
+  "reviewed_at": "2026-12-20",
   "inference_executed_during_catalog_update": false,
   "baseline": {
     "version": "2.1.4.dev8",
@@ -12,9 +12,9 @@
       "title": "Agentic systems creator",
       "group": "applications",
       "purpose": "Inspect, install and export the bundled authoring skill.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -31,7 +31,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -108,16 +108,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/agentic_systems_creator/example.py",
+      "profile": "base",
+      "related_examples": [
+        "package_install"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/agentic_systems_creator/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "research_synthesis",
       "title": "Research synthesis",
       "group": "applications",
       "purpose": "Distinguish structured claims with declared references from claims without them.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -134,7 +142,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -234,16 +242,25 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/research_synthesis/example.py",
+      "profile": "base",
+      "related_examples": [
+        "claim_review",
+        "typed_claim_review"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/research_synthesis/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "decision_intelligence",
       "title": "Decision intelligence",
       "group": "applications",
       "purpose": "Apply an explicit scoring rule to supplied facts.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -260,7 +277,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -360,16 +377,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/decision_intelligence/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/decision_intelligence/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "incident_response",
       "title": "Incident response",
       "group": "applications",
       "purpose": "Map supplied events to a reproducible incident decision.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -386,7 +409,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -486,16 +509,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/incident_response/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/incident_response/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "code_review",
       "title": "Code review",
       "group": "applications",
       "purpose": "Inspect Python syntax and return annotations with the AST.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -512,7 +541,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -612,16 +641,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/code_review/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/code_review/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "data_quality",
       "title": "Data quality",
       "group": "applications",
       "purpose": "Count duplicate identifiers and missing amounts in supplied records.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -638,7 +673,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -738,16 +773,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/data_quality/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/data_quality/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "prompt_security",
       "title": "Prompt security",
       "group": "applications",
       "purpose": "Flag suspicious instructions using visible deterministic rules.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -764,7 +805,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -864,16 +905,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/prompt_security/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/prompt_security/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "meeting_action_center",
       "title": "Meeting action center",
       "group": "applications",
       "purpose": "Parse notes in a known format into action items.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -890,7 +937,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -990,16 +1037,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/meeting_action_center/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/meeting_action_center/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "quantitative_analysis",
       "title": "Quantitative analysis",
       "group": "applications",
       "purpose": "Sum decimal amounts without binary floating-point arithmetic.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1016,7 +1069,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -1116,16 +1169,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/quantitative_analysis/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/quantitative_analysis/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "customer_support",
       "title": "Customer support",
       "group": "applications",
       "purpose": "Route a supplied support request using an explicit team-selection rule.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1142,7 +1201,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Historical Ollama record dated 2026-08-20: qwen3:4b-instruct, framework identity recorded as agentic-systems (native path). This entry passed its recorded stage/engine/invariant checks in the 10/10 batch. No wheel hash establishes acceptance of the published 2.1.2 artifact; this is not an independent semantic certification.",
@@ -1242,16 +1301,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/customer_support/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/customer_support/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "semantic_calculation",
       "title": "Semantic calculation",
       "group": "patterns",
       "purpose": "Separate verified multiplication from presentation of its result.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1268,7 +1333,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "accepted-2.1.2",
         "scope": "Published 2.1.2 core-12-live-v1 acceptance: OpenAI, Bedrock API key and Ollama Ã— native/LangGraph/OpenAI Agents/Strands, two passes. Four-framework Python controls are deterministic. This accepts the declared cases and routes only, not all SDK-specific features or arbitrary models.",
@@ -1369,16 +1434,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/semantic_calculation/example.py",
+      "profile": "base",
+      "related_examples": [
+        "two_phase_poem"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/semantic_calculation/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "text_analysis",
       "title": "Text analysis",
       "group": "patterns",
       "purpose": "Count words, unique words and exact evidence mentions in supplied text.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1395,7 +1468,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "accepted-2.1.2",
         "scope": "Published 2.1.2 core-12-live-v1 acceptance: OpenAI, Bedrock API key and Ollama Ã— native/LangGraph/OpenAI Agents/Strands, two passes. Four-framework Python controls are deterministic. This accepts the declared cases and routes only, not all SDK-specific features or arbitrary models.",
@@ -1496,16 +1569,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/text_analysis/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/text_analysis/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "scope_clarification",
       "title": "Scope clarification",
       "group": "patterns",
       "purpose": "Return an explicit outside-scope decision for an undeclared operation.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1522,7 +1601,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "accepted-2.1.2",
         "scope": "Published 2.1.2 core-12-live-v1 acceptance: OpenAI, Bedrock API key and Ollama Ã— native/LangGraph/OpenAI Agents/Strands, two passes. Four-framework Python controls are deterministic. This accepts the declared cases and routes only, not all SDK-specific features or arbitrary models.",
@@ -1623,16 +1702,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/scope_clarification/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/scope_clarification/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "evidence_grounded_poem",
       "title": "Evidence grounded poem",
       "group": "patterns",
       "purpose": "Check supplied candidate poems for format and a verified number.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1649,7 +1734,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "accepted-2.1.2",
         "scope": "Published 2.1.2 core-12-live-v1 acceptance: OpenAI, Bedrock API key and Ollama Ã— native/LangGraph/OpenAI Agents/Strands, two passes. Four-framework Python controls are deterministic. This accepts the declared cases and routes only, not all SDK-specific features or arbitrary models. The poem case is a language-model case; Python does not demonstrate creative generation.",
@@ -1727,16 +1812,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/evidence_grounded_poem/example.py",
+      "profile": "base",
+      "related_examples": [
+        "two_phase_poem"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/evidence_grounded_poem/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "controlled_failure",
       "title": "Controlled failure",
       "group": "patterns",
       "purpose": "Inspect the structured error and evidence from an intentionally failed operation.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1753,7 +1846,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "accepted-2.1.2",
         "scope": "Published acceptance includes one controlled failure/serialization check per route/pass (32 in total). Failure is the expected behavior; it remains visible in RunResult.",
@@ -1831,16 +1924,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/controlled_failure/example.py",
+      "profile": "base",
+      "related_examples": [
+        "execution_lifecycle"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/controlled_failure/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "strands_protocol_graph",
       "title": "Strands protocol graph",
       "group": "patterns",
       "purpose": "Use real local MCP/A2A services through Strands in a separate service profile.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Send an echo over MCP and A2A on the loopback interface. Verify both replies and zero model requests.",
       "readiness": "local-protocol-fixture; not-live-LM",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1858,7 +1959,7 @@
         "current_acceptance": false
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "historical-pass",
         "scope": "Three historical routes passed on a 2.1.0 wheel with SHA-256 46fa5e7e117d6482a4d15332d52d9520b897fd2beeef92bdcb816bf93896b9d5. This differs from the published 2.1.2 wheel. Shipping the source bundle does not transfer that acceptance.",
@@ -1924,16 +2025,26 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev7"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/strands_protocol_graph/example.py",
+      "profile": "protocols",
+      "related_examples": [
+        "studio"
+      ],
+      "variants": [
+        "tutorials/frameworks/03_strands.ipynb"
+      ],
+      "command": "python -c \"from examples.patterns.strands_protocol_graph.example import run; print(run())\"",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "bounded_conversation",
       "title": "Bounded conversation",
       "group": "patterns",
       "purpose": "Retain an explicit bounded conversation window.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -1950,7 +2061,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "Historical conversation runs include passes and failures. A local artifact named studio-long-certified.json recorded failures for all three LLM providers; its filename is not acceptance. Source reports also retain judge schema and explanation defects. No blanket 2.1.2 conversation certification is claimed.",
@@ -2027,16 +2138,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/bounded_conversation/example.py",
+      "profile": "base",
+      "related_examples": [
+        "studio"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/bounded_conversation/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "two_phase_poem",
       "title": "Two phase poem",
       "group": "patterns",
       "purpose": "Preserve Tool evidence while formatting a supplied response.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2053,7 +2172,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "The source report records deterministic candidate gates, but judge explanations and citation/schema experiments retain failures. Twelve automatic judge approvals were not twelve fully faithful explanations. This experiment is distinct from the final core release acceptance.",
@@ -2126,16 +2245,25 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/two_phase_poem/example.py",
+      "profile": "base",
+      "related_examples": [
+        "semantic_calculation",
+        "evidence_grounded_poem"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/two_phase_poem/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "compact_evaluation",
       "title": "Compact evaluation",
       "group": "patterns",
       "purpose": "Evaluate a saved execution and inspect its compact trace.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2152,7 +2280,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "Source matrix: 20/32 case gates passed; 8/16 routes passed both cases, including four deterministic Python controls. Ollama failed both cases on all four frameworks; OpenAI and Bedrock also retain failed cases. Not release certification.",
@@ -2225,16 +2353,25 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/compact_evaluation/example.py",
+      "profile": "base",
+      "related_examples": [
+        "saved_execution_eval",
+        "results_lineage"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/compact_evaluation/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "claim_review",
       "title": "Claim review",
       "group": "patterns",
       "purpose": "Apply explicit checks to structured claims.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2251,7 +2388,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "Held-out verdict matches were Bedrock/native 6/6, OpenAI/langgraph 5/6 and Ollama/native 5/6, with additional citation limits. Exposed v3/v4/v5 regressions are separate experiments; v5 accepted 4/6, not a complete matrix. Correct binary results do not certify citation quality.",
@@ -2363,16 +2500,25 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/claim_review/example.py",
+      "profile": "base",
+      "related_examples": [
+        "research_synthesis",
+        "typed_claim_review"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/claim_review/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "typed_claim_review",
       "title": "Typed claim review",
       "group": "patterns",
       "purpose": "Reject supplied claims that violate the declared input schema.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2389,7 +2535,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "Live source pilots: v1 OpenAI/langgraph 3/6 and Ollama/native 0/6; v2 OpenAI/langgraph 1/3 and Ollama/native 0/3. Extraction/audit defects remain unresolved. Offline callback tests across frameworks do not supply live framework acceptance.",
@@ -2462,16 +2608,25 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/typed_claim_review/example.py",
+      "profile": "base",
+      "related_examples": [
+        "research_synthesis",
+        "claim_review"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/typed_claim_review/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "judge_calibration",
       "title": "Judge calibration",
       "group": "patterns",
       "purpose": "Combine exact expectations with a deterministic fixture judge.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2488,7 +2643,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "Calibration includes false approvals, schema/citation failures and source-only observations. A local holdout report recorded ok=true, but that does not certify a full candidate matrix or a new wheel. Prior failures remain part of the record.",
@@ -2569,16 +2724,25 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/judge_calibration/example.py",
+      "profile": "base",
+      "related_examples": [
+        "fixed_judge_pilot",
+        "evaluation_checks"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/judge_calibration/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "long_environment",
       "title": "Long environment",
       "group": "patterns",
       "purpose": "Accumulate bounded episode memory without contaminating the next execution.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2595,7 +2759,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "offline-only",
         "scope": "The control is deterministic. A separately reported hybrid saved candidate used eight Python Agents plus one LLM Agent on one route; it does not establish an all-LLM or complete long-case matrix.",
@@ -2668,16 +2832,27 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/long_environment/example.py",
+      "profile": "base",
+      "related_examples": [
+        "episode_memory",
+        "lineage_memory"
+      ],
+      "variants": [
+        "tutorials/core/08_context_memory.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/patterns/long_environment/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "saved_execution_eval",
       "title": "Saved execution eval",
       "group": "patterns",
       "purpose": "Restore RunResult and evaluate the saved execution evidence.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2694,7 +2869,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "One OpenAI/openai-agents episode: 7/7 original verdicts accepted and 7/7 negatives rejected; one explanation invented an increment. Later claim-based review retained irrelevant citations for six nonfactual fragments. Neither result certifies every explanation or the full matrix.",
@@ -2771,16 +2946,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/saved_execution_eval/example.py",
+      "profile": "base",
+      "related_examples": [
+        "compact_evaluation"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/saved_execution_eval/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "api_contract_lab",
-      "title": "Api contract lab",
+      "title": "API contract lab",
       "group": "validation",
       "purpose": "Check that compiling a declared unit preserves its execution result.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2797,7 +2980,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "Exact published 2.1.2 wheel: 1435 offline tests, 223/223 concrete public callable entries observed and 16 Tool route cases passed. Twelve generation transports succeeded, but only eight literal READY checks passed; all four Bedrock results returned READY. The summary is not the full raw audit or a new release certification.",
@@ -2870,16 +3053,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/validation/api_contract_lab/example.py",
+      "profile": "base",
+      "related_examples": [
+        "execution_lifecycle"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/validation/api_contract_lab/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "provider_framework_conformance",
       "title": "Provider framework conformance",
       "group": "validation",
       "purpose": "Exercise native, OpenAI Agents and Strands with deterministic Python.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -2896,7 +3087,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "accepted-2.1.2",
         "scope": "Published 2.1.2 core-12-live-v1 acceptance: OpenAI, Bedrock API key and Ollama Ã— native/LangGraph/OpenAI Agents/Strands, two passes. Four-framework Python controls are deterministic. This accepts the declared cases and routes only, not all SDK-specific features or arbitrary models. The published summary totals 120 episodes including deterministic controls; it is not 120 independent LLM episodes.",
@@ -2984,16 +3175,27 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/validation/provider_framework_conformance/example.py",
+      "profile": "actors",
+      "related_examples": [
+        "agent_contracts",
+        "framework_interop"
+      ],
+      "variants": [
+        "tutorials/api/01_runtime_framework.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/validation/provider_framework_conformance/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "vllm_colab",
-      "title": "Vllm colab",
+      "title": "vLLM colab",
       "group": "validation",
       "purpose": "Inspect a vLLM runtime declaration without starting a GPU server.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Inspect configuration locally. Credentials, hardware and service access are outside this check.",
       "readiness": "configuration-offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3010,7 +3212,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "pending-2.1.2",
         "scope": "Earlier-release evidence is recorded in the changelog. vLLM/Colab, AWS IAM and ADA IAM remain explicitly pending for the exact published 2.1.2 wheel. ADA is an enterprise environment, not a provider or an installed [ada] extra.",
@@ -3091,16 +3293,26 @@
         "next_action": "Ejecutar en el entorno de destino.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/validation/vllm_colab/example.py",
+      "profile": "base",
+      "related_examples": [
+        "model_serving"
+      ],
+      "variants": [
+        "tutorials/providers/04_vllm_serving.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/validation/vllm_colab/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "aws_iam",
-      "title": "Aws iam",
+      "title": "AWS iam",
       "group": "validation",
       "purpose": "Declare a Bedrock runtime without embedding an API key.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Inspect configuration locally. Credentials, hardware and service access are outside this check.",
       "readiness": "configuration-offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3117,7 +3329,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "pending-2.1.2",
         "scope": "Earlier-release evidence is recorded in the changelog. vLLM/Colab, AWS IAM and ADA IAM remain explicitly pending for the exact published 2.1.2 wheel. ADA is an enterprise environment, not a provider or an installed [ada] extra.",
@@ -3198,16 +3410,25 @@
         "next_action": "Ejecutar en el entorno de destino.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/validation/aws_iam/example.py",
+      "profile": "base",
+      "related_examples": [
+        "ada_iam",
+        "aws_session"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/validation/aws_iam/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "ada_iam",
-      "title": "Ada iam",
+      "title": "ADA iam",
       "group": "validation",
       "purpose": "Inspect a Bedrock configuration for an enterprise workload.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Inspect configuration locally. Credentials, hardware and service access are outside this check.",
       "readiness": "configuration-offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3224,7 +3445,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "pending-2.1.2",
         "scope": "Earlier-release evidence is recorded in the changelog. vLLM/Colab, AWS IAM and ADA IAM remain explicitly pending for the exact published 2.1.2 wheel. ADA is an enterprise environment, not a provider or an installed [ada] extra.",
@@ -3305,16 +3526,25 @@
         "next_action": "Ejecutar en el entorno de destino.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/validation/ada_iam/example.py",
+      "profile": "base",
+      "related_examples": [
+        "aws_iam",
+        "aws_session"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/validation/ada_iam/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "refund_resolution",
       "title": "Refund resolution",
       "group": "applications",
       "purpose": "Decide refund eligibility from amount, currency and account age.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3331,7 +3561,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "designed",
         "scope": "Not implemented, not executed and not certified. Native is the intended framework; Python is deterministic control and OpenAI/Bedrock API key/Ollama are intended LLM routes. The earlier eight-constructor matrix and proposed extra budget were not executed or authorized.",
@@ -3427,16 +3657,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/refund_resolution/example.py",
+      "profile": "base",
+      "related_examples": [
+        "order_fulfillment_213"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/refund_resolution/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "fixed_judge_pilot",
       "title": "Fixed judge pilot",
       "group": "patterns",
       "purpose": "Ensure an optimistic fixture judge cannot approve an incorrect exact result.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3453,7 +3691,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "Six native pilot cases, 14 guarded requests. OpenAI schema failures, Bedrock unsupported positive explanation and budget-interrupted negative, Ollama citation/type errors and false semantic approval. Expansion was blocked; no release certification.",
@@ -3526,16 +3764,25 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/fixed_judge_pilot/example.py",
+      "profile": "base",
+      "related_examples": [
+        "judge_calibration",
+        "unambiguous_lm_gate"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/fixed_judge_pilot/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "unambiguous_lm_gate",
       "title": "Unambiguous lm gate",
       "group": "patterns",
       "purpose": "Distinguish exact matching from loose textual resemblance.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3552,7 +3799,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "mixed",
         "scope": "Historical source pilots: OpenAI/native and Ollama/native passed 10/10; Bedrock Nova/langgraph omitted two unknown decisions and failed 8/10. A separately recorded Qwen/langgraph A/B passed 10/10 without erasing Nova. This is not full matrix or exact-wheel acceptance.",
@@ -3625,16 +3872,24 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/patterns/unambiguous_lm_gate/example.py",
+      "profile": "base",
+      "related_examples": [
+        "fixed_judge_pilot"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/patterns/unambiguous_lm_gate/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "unified_grammar",
       "title": "Unified grammar",
       "group": "applications",
       "purpose": "Compose sequence, branches and decisions with the public Graph API.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Use flow_semantics as the maintained source. This entry preserves a second path to the same six cases.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3651,7 +3906,7 @@
         "scope": "Offline only; configuration/SDK fixtures do not certify live services or the complete Studio UI."
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "historical_validation": {
         "status": "offline-only",
         "scope": "Exact 2.1.2 installed wheel bytes verified. All 12 owner/flow/backend cells passed direct and compiled execution, plus 4 alternative decision cases. 79 offline tests passed, including direct-function/legacy-Route compatibility, invalid destinations, threshold behavior, negative controls and async. A fresh-kernel notebook passed all 20 code cells showing six explicit examples and their Skill/Environment/Eval connections. The added matrix passed 24 Environment steps, 24 Eval cases and two expected negative controls. The target-2.1.3 order challenge passed 14 contracts; its generated project ran outside the repository with 12 passing tests and a fresh-kernel notebook. The restricted Windows local-transport attempt and earlier socketpair guard failure remain documented separately. This is prototype acceptance, not release/model certification.",
@@ -3744,14 +3999,27 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/flow_semantics/example.py",
+      "profile": "base",
+      "related_examples": [
+        "flow_semantics"
+      ],
+      "variants": [
+        "tutorials/core/02_agent_flows.ipynb",
+        "examples/grammar_tour/example.py",
+        "examples/unified_grammar/example.py",
+        "examples/applications/unified_grammar/example.py"
+      ],
+      "command": "python scripts/run_example.py examples/applications/unified_grammar/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "order_fulfillment_213",
       "title": "Order fulfillment",
       "group": "applications",
       "purpose": "Coordinate order validation, price/stock checks, policy and decisions.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3762,9 +4030,9 @@
           "target": "examples/order_fulfillment/system.py"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -3846,14 +4114,24 @@
         "next_action": "Use the root 2.1.3 SDK and its measured offline evidence; API Ãºnica publicada.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/order_fulfillment/example.py",
+      "profile": "base",
+      "related_examples": [
+        "refund_resolution"
+      ],
+      "variants": [
+        "tutorials/core/07_order_challenge.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/order_fulfillment/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "api_213_tutorials",
-      "title": "Api tutorials",
+      "title": "Core notebook sequence",
       "group": "patterns",
       "purpose": "Follow the active notebook lessons for core concepts, providers and actors.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Open the primary notebook and follow its cells in order.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -3864,9 +4142,9 @@
           "target": "docs/API_214.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "readiness": "offline-profile-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-profile-passed",
@@ -3913,17 +4191,25 @@
         "next_action": "Abrir tutorials/README.md y elegir una ruta de aprendizaje.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "tutorials/core/00_start.ipynb",
+      "profile": "notebook",
+      "related_examples": [
+        "api_walkthrough"
+      ],
+      "variants": [],
+      "command": null,
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "retired_accountability_otc",
       "title": "Retired accountability otc",
       "group": "applications",
-      "purpose": "Run a public synthetic replacement for a retired experiment.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
-      "api_version": "2.1.5",
+      "purpose": "Examine the synthetic replacement for a retired accountability experiment.",
+      "flow": "Run the repository command and inspect the returned JSON.",
+      "api_version": "2.1.11",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4030,16 +4316,22 @@
         "next_action": "Leer las declaraciones visibles y ejecutar el ejemplo con sus aserciones; consultar la evidencia del archivo.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/applications/retired_accountability_otc/example.py",
+      "profile": "base",
+      "related_examples": [],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/applications/retired_accountability_otc/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "tool_contracts",
       "title": "Tool contracts",
       "group": "patterns",
       "purpose": "Check typed Tool inputs/outputs, async execution and an invalid input.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4050,7 +4342,7 @@
           "target": "examples/tool_contracts/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4132,16 +4424,26 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/tool_contracts/example.py",
+      "profile": "base",
+      "related_examples": [
+        "portable_skills"
+      ],
+      "variants": [
+        "tutorials/core/01_tools_skills.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/tool_contracts/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "portable_skills",
       "title": "Portable skills",
       "group": "patterns",
       "purpose": "Load a local Skill with sibling imports and a versioned capability.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4152,7 +4454,7 @@
           "target": "examples/portable_skills/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4234,16 +4536,26 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/portable_skills/example.py",
+      "profile": "base",
+      "related_examples": [
+        "tool_contracts"
+      ],
+      "variants": [
+        "tutorials/core/01_tools_skills.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/portable_skills/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "flow_semantics",
       "title": "Flow semantics",
       "group": "patterns",
       "purpose": "Run sequence, disjoint branches and conditional decisions with LangGraph.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4254,7 +4566,7 @@
           "target": "examples/flow_semantics/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4336,16 +4648,26 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/flow_semantics/example.py",
+      "profile": "base",
+      "related_examples": [
+        "unified_grammar"
+      ],
+      "variants": [
+        "examples/common_graph/01_common_graph.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/flow_semantics/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "execution_lifecycle",
       "title": "Execution lifecycle",
       "group": "patterns",
       "purpose": "Compare direct, compiled and async execution with controlled exhaustion.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4356,7 +4678,7 @@
           "target": "examples/execution_lifecycle/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4438,16 +4760,28 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/execution_lifecycle/example.py",
+      "profile": "base",
+      "related_examples": [
+        "controlled_failure",
+        "api_contract_lab",
+        "execution_controls"
+      ],
+      "variants": [
+        "tutorials/core/06_results.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/execution_lifecycle/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "results_lineage",
       "title": "Results lineage",
       "group": "patterns",
       "purpose": "Check result serialization, invariants, execution hierarchy and lineage.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4458,7 +4792,7 @@
           "target": "examples/results_lineage/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4540,16 +4874,27 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/results_lineage/example.py",
+      "profile": "base",
+      "related_examples": [
+        "compact_evaluation",
+        "lineage_memory"
+      ],
+      "variants": [
+        "tutorials/core/06_results.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/results_lineage/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "episode_memory",
       "title": "Episode memory",
       "group": "patterns",
       "purpose": "Observe, update and stop episodes while retaining execution identity.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4560,7 +4905,7 @@
           "target": "examples/episode_memory/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4642,16 +4987,27 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/episode_memory/example.py",
+      "profile": "base",
+      "related_examples": [
+        "long_environment",
+        "lineage_memory"
+      ],
+      "variants": [
+        "tutorials/core/04_environment.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/episode_memory/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "evaluation_checks",
       "title": "Evaluation checks",
       "group": "patterns",
       "purpose": "Combine exact expectations, checks and a business metric with a negative control.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4662,7 +5018,7 @@
           "target": "examples/evaluation_checks/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4744,16 +5100,26 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/evaluation_checks/example.py",
+      "profile": "base",
+      "related_examples": [
+        "judge_calibration"
+      ],
+      "variants": [
+        "tutorials/core/05_eval.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/evaluation_checks/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "model_serving",
       "title": "Model serving",
       "group": "patterns",
       "purpose": "Inspect artifact and server configuration without GPU startup or model inference.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Inspect configuration locally. Credentials, hardware and service access are outside this check.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4764,7 +5130,7 @@
           "target": "examples/model_serving/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4846,16 +5212,26 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/model_serving/example.py",
+      "profile": "base",
+      "related_examples": [
+        "vllm_colab"
+      ],
+      "variants": [
+        "tutorials/providers/04_vllm_serving.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/model_serving/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "package_install",
       "title": "Package install",
       "group": "patterns",
       "purpose": "Inspect the installed SDK version and public API identity.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4866,7 +5242,7 @@
           "target": "examples/package_install/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -4948,16 +5324,24 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/package_install/example.py",
+      "profile": "base",
+      "related_examples": [
+        "agentic_systems_creator"
+      ],
+      "variants": [],
+      "command": "python scripts/run_example.py examples/package_install/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "agent_contracts",
       "title": "Agent contracts",
       "group": "patterns",
       "purpose": "Check required/allowed Tools, actor budgets and output schemas with three Python actors.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -4968,7 +5352,7 @@
           "target": "examples/agent_contracts/README.md"
         }
       ],
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -5050,15 +5434,26 @@
         "next_action": "Use the named wheel and scope from implementation evidence. External model/GPU/IAM routes require separate authorization and execution.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/agent_contracts/example.py",
+      "profile": "actors",
+      "related_examples": [
+        "provider_framework_conformance",
+        "execution_controls"
+      ],
+      "variants": [
+        "tutorials/api/02_contracts_judges.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/agent_contracts/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "id": "framework_interop",
       "title": "Framework interop",
       "group": "applications",
       "purpose": "Coordinate native, OpenAI Agents and Strands actors through one Graph.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "entrypoint": "examples/framework_interop/example.py",
       "sources": [
         {
@@ -5091,7 +5486,7 @@
         ],
         "wheel_sha256": "b09785bc75faa97d15b4cf4c1fc25b18741319ce1b8024641c9597930115b283"
       },
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "readiness": "offline-passed",
       "historical_validation_dev3": {
         "status": "offline-passed",
@@ -5148,15 +5543,26 @@
         "next_action": "Abrir el ejemplo y revisar su evidencia.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/framework_interop/example.py",
+      "profile": "actors",
+      "related_examples": [
+        "provider_framework_conformance",
+        "studio"
+      ],
+      "variants": [
+        "tutorials/frameworks/04_interoperability.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/framework_interop/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "id": "studio",
       "title": "Studio",
       "group": "applications",
       "purpose": "Exercise the offline conversation fixture and its calculator/context behavior.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -5193,7 +5599,7 @@
         "wheel_sha256": "b09785bc75faa97d15b4cf4c1fc25b18741319ce1b8024641c9597930115b283"
       },
       "entrypoint": "examples/agentic_systems_studio/example.py",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "readiness": "offline-passed",
       "historical_validation_dev3": {
         "status": "offline-passed",
@@ -5250,15 +5656,27 @@
         "next_action": "Abrir el ejemplo y revisar su evidencia.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/agentic_systems_studio/example.py",
+      "profile": "actors",
+      "related_examples": [
+        "strands_protocol_graph",
+        "bounded_conversation",
+        "framework_interop"
+      ],
+      "variants": [
+        "examples/agentic_systems_studio/notebooks/01_studio.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/agentic_systems_studio/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "api_walkthrough",
-      "title": "Api walkthrough",
+      "title": "Invoice walkthrough",
       "group": "applications",
-      "api_version": "2.1.5",
-      "purpose": "Build the public grammar step by step around observable order approval.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "api_version": "2.1.11",
+      "purpose": "Compute invoice tax, route approval and evaluate two subtotals.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "entrypoint": "examples/api_walkthrough/example.py",
       "sources": [
         {
@@ -5295,7 +5713,7 @@
         ],
         "wheel_sha256": "b09785bc75faa97d15b4cf4c1fc25b18741319ce1b8024641c9597930115b283"
       },
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "readiness": "offline-passed",
       "historical_validation_dev3": {
         "status": "offline-passed",
@@ -5352,14 +5770,25 @@
         "next_action": "Abrir el ejemplo y revisar su evidencia.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/api_walkthrough/example.py",
+      "profile": "base",
+      "related_examples": [
+        "api_213_tutorials"
+      ],
+      "variants": [
+        "examples/api_walkthrough/01_api_user_guide.ipynb",
+        "examples/api_214/01_api.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/api_walkthrough/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "execution_controls",
       "title": "Execution controls",
       "group": "patterns",
       "purpose": "Check actor limits, shared deadlines and invalid runtime configuration.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Run the repository command and inspect the returned JSON.",
       "sources": [
         {
           "label": "Source or evidence",
@@ -5368,9 +5797,9 @@
       ],
       "entrypoint": "examples/execution_controls/example.py",
       "historical_validation_dev4": {},
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "readiness": "offline-passed",
-      "implementation": "Construction is visible in the current teaching source; fixture/CLI scope is explicit.",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "offline-passed",
@@ -5421,17 +5850,28 @@
         "api_version": "2.1.4.dev8"
       },
       "next_action": "Use the linked example README for execution and validation scope.",
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/execution_controls/example.py",
+      "profile": "base",
+      "related_examples": [
+        "execution_lifecycle",
+        "agent_contracts"
+      ],
+      "variants": [
+        "tutorials/api/03_execution_controls.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/execution_controls/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "lineage_memory",
       "title": "Lineage memory",
       "group": "patterns",
       "purpose": "Use earlier Agent evidence and prior episodes to change a payment decision.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Compare the first approval and the duplicate review. Run the Python variant to inspect both records.",
       "readiness": "offline-passed",
-      "api_version": "2.1.5",
-      "implementation": "Tools, Graph, Agents, System, Context, Memory, Environment y Eval visibles en el notebook.",
+      "api_version": "2.1.11",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
       "sources": [
         {
           "label": "Notebook",
@@ -5477,14 +5917,26 @@
         "next_action": "Abrir el notebook y recorrer las dos ejecuciones, controles, episodios y casos aislados.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/lineage_memory/01_lineage_memory_decisions.ipynb",
+      "profile": "base",
+      "related_examples": [
+        "long_environment",
+        "results_lineage",
+        "episode_memory"
+      ],
+      "variants": [
+        "examples/lineage_memory/example.py"
+      ],
+      "command": "python scripts/run_example.py examples/lineage_memory/example.py",
+      "previous_api_version": "2.1.5"
     },
     {
       "id": "aws_session",
-      "title": "Aws session",
+      "title": "AWS session",
       "group": "validation",
       "purpose": "Borrow a platform AWS session for configuration-only inspection and optional ADA diagnostics.",
-      "flow": "Read the declared input and assertions, run the named entrypoint, and inspect recorded output.",
+      "flow": "Inspect configuration locally. Credentials, hardware and service access are outside this check.",
       "readiness": "configuration-offline-passed",
       "sources": [
         {
@@ -5497,7 +5949,7 @@
         }
       ],
       "entrypoint": "examples/aws_session/example.py",
-      "api_version": "2.1.5",
+      "api_version": "2.1.11",
       "validation": {
         "version": "2.1.4.dev8",
         "status": "configuration-offline-passed",
@@ -5524,7 +5976,19 @@
         "next_action": "Ejecutar la ruta IAM en el workload AWS/ADA autorizado con sus credenciales administradas.",
         "api_version": "2.1.4.dev8"
       },
-      "target_sdk_version": "2.1.11"
+      "target_sdk_version": "2.1.11",
+      "primary_source": "examples/aws_session/example.py",
+      "profile": "ada",
+      "related_examples": [
+        "aws_iam",
+        "ada_iam"
+      ],
+      "variants": [
+        "examples/aws_session/01_aws_session.ipynb"
+      ],
+      "command": "python scripts/run_example.py examples/aws_session/example.py",
+      "implementation": "See primary_source for the reference implementation and variants for equivalent forms.",
+      "previous_api_version": "2.1.5"
     }
   ],
   "current_api_version": "2.1.11",
@@ -5576,5 +6040,12 @@
       "target_configuration_only": 3
     }
   },
-  "review_scope": "Narrative targets 2.1.5. Historical validation fields retain original artifact identities. See docs/NARRATIVE_REVIEW_215.md for current offline evidence."
+  "review_scope": "Narrative targets 2.1.5. Historical validation fields retain original artifact identities. See docs/NARRATIVE_REVIEW_215.md for current offline evidence.",
+  "execution_profiles": {
+    "base": "Installed SDK and repository files. No model calls.",
+    "actors": "Install the openai-agents and strands extras. The actors use deterministic Python.",
+    "ada": "Install the bedrock extra and the ADA package from integrations/ada. Uses a fixture session.",
+    "protocols": "Install strands and Studio with its frameworks extra. Starts two loopback transports with a fixture model.",
+    "notebook": "Use a fresh Jupyter kernel with the base SDK and the repository checkout."
+  }
 }

@@ -16,12 +16,27 @@ from _offline import enforce_offline, blocked_attempts  # noqa: E402
 enforce_offline()
 from botocore.client import BaseClient  # noqa: E402
 
-markdown = (ROOT / 'README.md').read_text()
-blocks = re.findall(r'```python\n(.*?)\n```', markdown, re.S)
+markdown = (ROOT / 'README.md').read_text(encoding='utf-8')
+walkthrough = (ROOT / 'docs/WINDOW_COMPARISON.md').read_text(encoding='utf-8')
+first_run = (ROOT / 'docs/ONBOARDING_FIRST_RUN.md').read_text(encoding='utf-8')
+steps = re.findall(r'```python\n(.*?)\n```', first_run, re.S)
+intro = re.findall(r'```python\n(.*?)\n```', markdown, re.S)
+blocks = re.findall(r'```python\n(.*?)\n```', walkthrough, re.S)
 model = next(block for block in blocks if 'runtime = toolkit.runtime(' in block)
 namespace = {}
 log = io.StringIO()
 with redirect_stdout(log):
+    first = {}
+    for block in intro:
+        exec(compile(block, 'README:first_tool', 'exec'), first)
+    assert first['result'].ok and first['result'].data == {'value': 4}
+    assert len(steps) == 4
+    short = {}
+    for step in steps:
+        exec(compile(step, 'ONBOARDING_FIRST_RUN', 'exec'), short)
+    answer = short['answer']
+    assert answer.data == {'value': 8} and answer.check_invariants().ok
+    assert answer.evidence() == answer.to_dict()
     for block in blocks:
         if block != model:
             exec(compile(block, 'README:local', 'exec'), namespace)
@@ -80,7 +95,9 @@ for target in re.findall(r'\]\(([^)]+)\)', markdown):
         assert (ROOT / target.split('/main/', 1)[1].split('#')[0]).exists(), target
 assert blocked_attempts() == 0
 report = {'sdk_version': toolkit.__version__, 'readme_sha256': hashlib.sha256(markdown.encode()).hexdigest(),
-          'python_blocks': len(blocks), 'local_output': log.getvalue(),
+          'python_blocks': len(blocks) + len(intro), 'local_output': log.getvalue(),
+          'first_run_blocks': len(steps), 'first_run_sha256': hashlib.sha256(first_run.encode()).hexdigest(),
+          'walkthrough_sha256': hashlib.sha256(walkthrough.encode()).hexdigest(),
           'local_result_and_trajectory': 'PASS', 'environment_stop_and_memory': 'PASS',
           'negative_controls': 'PASS', 'native_two_tool_simulation': 'PASS',
           'simulated_converse_calls': len(calls), 'real_inference_requests': 0,

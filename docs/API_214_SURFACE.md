@@ -35,6 +35,8 @@ Environment(name: 'str', graph: 'Any', records: 'Any', max_steps: 'int | None' =
 
 ## Eval
 
+The checkout accepts a Tool, Agent, System or Environment in `unit`. The published 2.1.11 wheel accepts the latter three. For a Skill, supply an explicit Agent. See [examples and evidence](EVALUATION.md).
+
 ```python
 Eval(name: 'str', unit: 'Any', cases: 'tuple', checks: 'tuple' = (), judge: 'Agent | None' = None, rubric: 'dict | None' = None) -> None
 ```

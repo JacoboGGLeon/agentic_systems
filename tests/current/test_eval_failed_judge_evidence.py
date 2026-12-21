@@ -1,6 +1,7 @@
 """A failed judge parser must retain the successful actor response underneath it."""
 
 import asyncio
+from dataclasses import replace
 import json
 
 import pydantic
@@ -72,6 +73,38 @@ def make_evaluation(monkeypatch, response=INVALID_RESPONSE):
         judge=judge, rubric={"criteria": ["correct"], "threshold": 0.8},
     )
     return evaluation, calls
+
+
+@toolkit.tool
+def increment(value: int) -> dict:
+    return {"value": value + 1}
+
+
+@pytest.mark.parametrize("response,error_code", [
+    (INVALID_RESPONSE, "JSONDecodeError"),
+    ('{"criteria":{"other":1},"findings":[],"rationale":"fixture"}', "ValueError"),
+    ('{"criteria":{"correct":1},"findings":[],"rationale":"fixture"}', None),
+])
+def test_tool_judgment_preserves_target_response_checks_and_usage(monkeypatch, response, error_code):
+    evaluation, calls = make_evaluation(monkeypatch, response)
+    evaluation = replace(evaluation, unit=increment,
+                         rubric={**evaluation.rubric, "certification_tool": "increment"})
+    report = evaluation.compile().run()
+    row, = report.data["cases"]
+    assert row["checks"] == [{"ok": True, "path": "ok"}]
+    actual, = [n for n in report.walk() if n.execution_id == row["execution_id"]]
+    assert actual.data == {"value": 4} and actual.tool_events[0].ok
+    assert calls == [response]
+    assert any(n.raw_responses and n.text == response for n in report.walk())
+    assert report.usage["inference_requests"] == report.usage["tool_calls"] == 1
+    if error_code is None:
+        assert report.ok and row["judge"]["certification_recorded"]
+        assert row["judge"]["raw"] == json.loads(response)
+    else:
+        assert not report.ok and not row["ok"] and row["judge"] is None
+        assert any(error["code"] == error_code for error in report.errors)
+    assert report.check_invariants().ok
+    assert toolkit.RunResult(**report.evidence()).evidence() == report.evidence()
 
 
 @pytest.mark.parametrize("asynchronous", [False, True])

@@ -3,19 +3,20 @@ from __future__ import annotations
 
 from dataclasses import replace
 import json
-from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
+from typing import Any, Literal, cast
+from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt
 
 from ._results import _from_engine, _json
 from ._engine.normalization import _load_json_output
+from ._engine.schemas.execution import StrictExecutionModel
 
 
-def _closed(value, allowed, label):
+def _closed(value, allowed, label) -> dict[str, Any]:
     if value is None:
         return {}
     if not isinstance(value, dict) or set(value) - set(allowed):
         raise ValueError(label + " accepts only: " + ", ".join(sorted(allowed)))
-    return _json(value)
+    return cast(dict[str, Any], _json(value))
 
 
 def _validate_schema(schema):
@@ -69,18 +70,16 @@ def _validate_contract(value, tools=(), runtime=None):
     outputs = result.get("expected_tool_outputs", {})
     if set(outputs) - set(tools) or any(not isinstance(v, dict) for v in outputs.values()):
         raise ValueError("expected_tool_outputs requires available Tool names and dictionary expectations")
-    if "output_schema" in result:
-        result["output_schema"] = _validate_schema(result["output_schema"])
-    if "input_schema" in result:
-        result["input_schema"] = _validate_schema(result["input_schema"])
+    for key in ("output_schema", "input_schema"):
+        if key in result:
+            result[key] = _validate_schema(result[key])
     if expectation:
         result["tool_expectation"] = expectation
     return result
 
 
-class _Policy(BaseModel):
+class _Policy(StrictExecutionModel):
     """Validated actor policy; omitted keys retain the SDK's established defaults."""
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True, allow_inf_nan=False, hide_input_in_errors=True)
     temperature: StrictFloat | StrictInt = Field(default=0, ge=0, le=2)
     tool_choice: Literal["auto", "required", "none"] = "auto"
     repair: StrictBool = False

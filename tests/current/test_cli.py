@@ -8,6 +8,15 @@ import agentic_systems as toolkit
 from agentic_systems.cli import main
 
 
+def test_lazy_exports_preserve_discovery_and_identity():
+    assert set(toolkit.__all__) <= set(dir(toolkit))
+    for name in toolkit.__all__:
+        value = getattr(toolkit, name)
+        assert vars(toolkit)[name] is value
+    with pytest.raises(AttributeError, match="not_an_export"):
+        getattr(toolkit, "not_an_export")
+
+
 def test_cli_dependencies_are_not_reported_as_services(capsys):
     assert main(["doctor"]) == 0
     report = json.loads(capsys.readouterr().out)

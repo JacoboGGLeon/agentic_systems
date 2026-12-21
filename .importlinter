@@ -1,6 +1,28 @@
 [importlinter]
 root_package = agentic_systems
 
+[importlinter:contract:engine_is_independent]
+name = Engine does not import the public execution layer
+type = forbidden
+source_modules =
+    agentic_systems._engine
+forbidden_modules =
+    agentic_systems._grammar
+    agentic_systems._langgraph
+    agentic_systems._results
+    agentic_systems._configuration
+    agentic_systems._contracts
+    agentic_systems._tools
+
+[importlinter:contract:graph_and_evidence_are_lower_layers]
+name = Graph and evidence do not import the grammar
+type = forbidden
+source_modules =
+    agentic_systems._langgraph
+    agentic_systems._results
+forbidden_modules =
+    agentic_systems._grammar
+
 [importlinter:contract:schemas_are_independent]
 name = Schemas do not depend on executable or presentation layers
 type = forbidden

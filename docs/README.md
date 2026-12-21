@@ -1,8 +1,8 @@
 # Agentic Systems documentation · 2.1.11
 
-Agentic Systems composes executable Tools, model-backed agent actors and graph-based agent actuators into inspectable, evaluable Systems. Start with the [progressive README](../README.md): each interaction explains the request, the meaning of its answer, the declarations that produce it and the recorded work behind it.
+Start with [installation](../INSTALL.md) and [one Tool, two Agents and a System](ONBOARDING_FIRST_RUN.md). Then [evaluate a Tool or a Skill used by an Agent](EVALUATION.md). Follow [the window comparison](WINDOW_COMPARISON.md) when you want a longer example with memory and evaluation.
 
-This documentation targets **2.1.11**. Publication identity is recorded in the versioned GitHub release manifest. See its [validation scope](VALIDATION_2111.md) for exact-artifact acceptance; historical reports retain their original identities.
+[Published SDK 2.1.11](https://pypi.org/project/agentic-systems/2.1.11/) · [Checkout changes and planned features](../ROADMAP.md) · [Historical validation](VALIDATION_218.md)
 
 ## Choose the next concept you need
 
@@ -28,12 +28,14 @@ Use the [notebook index](NOTEBOOKS.md) for executable sources and generated read
 
 ## Build with ChatGPT or Codex
 
-The [version-matched authoring Skill](../skills/agentic-systems/SKILL.md) is bundled in the SDK. The [CLI](CLI.md) can inspect, install or export it. It helps coding assistants author applications; runtime `toolkit.skill(...)` groups an application's Tools.
+[Compare bundled, ADA and personal copies before updating](AUTHORING_SKILL.md). The [repository Skill](../skills/agentic-systems/SKILL.md) includes the ADA revision. The original PyPI wheel bundles the earlier 2.1.11 copy. The [CLI](CLI.md) inspects, installs or exports the copy in your installed SDK. It helps coding assistants author applications. At runtime, `toolkit.skill(...)` groups an application's Tools.
 
 [Download the 2.1.11 authoring Skill](https://github.com/JacoboGGLeon/agentic_systems/releases/download/v2.1.11/agentic-systems-skill-2.1.11.zip) or export the ZIP from the installed SDK. Installation/export does not automatically register a personal ChatGPT Skill. Notebooks and optional Studio/ADA packages remain separate resources.
 
 ## Advanced references and evidence
 
-[Actor contracts](ACTOR_CONTRACTS.md) document existing advanced options. The 2.1.11 introductory path uses Tool validation, instructions and external Evals without explicit Agent contracts or policies. Broader control-object validation is pending separate validation beyond this retry fix.
+[Actor contracts](ACTOR_CONTRACTS.md) document existing advanced options. The 2.1.11 introductory path uses Tool validation, instructions and external Evals without explicit Agent contracts or policies. The [roadmap](../ROADMAP.md) describes additional planned coverage.
 
 [Release notes](RELEASE_NOTES_2111.md), [validation scope](VALIDATION_2111.md) and [publishing](RELEASE_PUBLISHING.md) describe current status. Historical acceptance, including [2.1.8 validation](VALIDATION_218.md), retains its recorded version and hashes. Reports and snapshots in revisions/ and examples/history/ are archival. Stable `_214` guide URLs remain available; they do not introduce a second supported grammar.
+
+[Archive guide and inventory](ARCHIVE.md) · [Unavailable historical links](inventory/missing-links.csv)

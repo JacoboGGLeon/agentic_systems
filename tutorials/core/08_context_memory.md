@@ -5,6 +5,10 @@
 
 Context fixes domain semantics and sources; Memory retains episodes; lineage explains previous executions. State holds working data. Input subtotal=100 → tax from Context → total=116 MXN.
 
+The invoice subtotal travels in state. Read the tax rule from Context and inspect Memory after the calculation. The inputs, policy sources and stored episodes have separate roles. The total should be 116.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import pydantic

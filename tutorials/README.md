@@ -1,5 +1,7 @@
 # Tutorials · Agentic Systems 2.1.11
 
+For [direct Tool evaluation](core/05_eval.md), install [this checkout](../INSTALL.md#run-this-checkout). The PyPI 2.1.11 wheel supports the lesson's Agent examples.
+
 Start with core/00 and run cells in order. Each lesson exposes input → process → output and executable assertions. Use `import agentic_systems as toolkit`; LangGraph is the sole graph orchestrator.
 
 Install the SDK and extras using [installation instructions](../INSTALL.md). Core lessons do not require Studio unless explicitly stated. Linked local Skill resources require the repository. The wheel does not contain these notebooks.

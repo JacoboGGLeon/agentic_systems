@@ -1,4 +1,10 @@
-# Provider Framework Conformance — API 2.1.3
+# Provider framework conformance · 2.1.11
+
+Use the [maintained lesson](../../validation/provider_framework_conformance/README.md) for requirements, source and execution. This directory keeps earlier links working.
+
+## Previous revision
+
+### Provider Framework Conformance — API 2.1.3
 
 Separate provider/framework identities with actual Python Runtime operators and configured-only external routes.
 

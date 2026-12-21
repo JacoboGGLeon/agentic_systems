@@ -5,6 +5,10 @@
 
 Input 2, 3, 100 → observe/run/update/stop → total=5 after two records. State belongs to the episode; Memory retains completed episodes. There are no public reset/step/reward methods.
 
+Predict whether the third record will run. Compare the stopping condition after each update with the processed count. A total of 5 should stop the episode before 100 enters the calculation.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import pydantic

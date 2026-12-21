@@ -16,6 +16,58 @@ def test_package_readme_uses_absolute_links():
         assert target.startswith(('https://', 'http://', '#', 'mailto:')), target
 
 
+def test_cli_quick_reference(tmp_path, monkeypatch, capsys):
+    import agentic_systems as sdk
+    from agentic_systems.cli import main
+
+    text = (ROOT / "docs/CLI.md").read_text(encoding="utf-8")
+    block = re.search(r"```bash\n(.*?)\n```", text, re.S).group(1)
+    commands = block.splitlines()
+    assert commands == [
+        "agentic-systems version", "agentic-systems api", "agentic-systems doctor",
+        "agentic-systems skill info", "agentic-systems skill install",
+        "agentic-systems skill export skill.zip",
+    ]
+    monkeypatch.chdir(tmp_path)
+    for line in commands:
+        _, *args = line.split()
+        assert main(args) == 0
+        output = capsys.readouterr()
+        assert not output.err
+        if args == ["api"]:
+            assert json.loads(output.out)["public_api"] == sdk.__all__
+        if args == ["doctor"]:
+            diagnostic = json.loads(output.out)
+            assert diagnostic["version"] == sdk.__version__
+            assert {"dependencies", "requirements_source", "sdk_path"} <= diagnostic.keys()
+    assert (tmp_path / ".agents/skills/agentic-systems/SKILL.md").is_file()
+    assert (tmp_path / "skill.zip").is_file()
+
+
+@pytest.mark.parametrize("guide,blocks", [
+    ("docs/EVALUATION.md", 4),
+    ("skills/agentic-systems/references/execution-results.md", 2),
+])
+def test_tool_and_skill_evaluation_examples(guide, blocks):
+    source = (ROOT / guide).read_text(encoding="utf-8")
+    examples = re.findall(r"```python\n(.*?)\n```", source, re.S)
+    assert len(examples) == blocks
+    namespace = {}
+    for example in examples:
+        exec(compile(example, guide, "exec"), namespace)
+
+
+def test_viewer_reads_original_version():
+    directory = ROOT / "examples/time_series_discovery_219"
+    notebook = json.loads((directory / "Recorded_Outputs.ipynb").read_text(encoding="utf-8"))
+    recorded = notebook["metadata"]["agentic_systems"]["recorded_sdk_version"]
+    for profile in ("native", "openai_agents"):
+        bundle = json.loads((directory / f"outputs/{profile}.json").read_text(encoding="utf-8"))
+        manifest = bundle["manifest"]
+        assert manifest["versions"]["agentic-systems"] == manifest["sdk_target"] == recorded == "2.1.8"
+        assert bundle["results"]
+
+
 def test_notebook_markdown_is_portable_without_removing_hard_breaks():
     from scripts.render_notebook_docs import canonical_markdown
 

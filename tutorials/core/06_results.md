@@ -5,6 +5,10 @@
 
 compile prepares; run/arun execute. RunResult retains the shared contract, IDs and evidence. lineage provides human and agent views.
 
+Compare the synchronous and asynchronous outputs, then inspect errors on a failed execution. Use evidence() for the full record and the compact trace to explain the path. A root timeout bounds the work of the whole run.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import pydantic

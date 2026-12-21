@@ -6,7 +6,7 @@ Keep the repository layout intact, including linked local Skill resources.
 
 ## Prepare once
 
-Activate a clean Python 3.10–3.14 virtual environment, then install:
+Use the [checkout setup](../INSTALL.md#run-this-checkout) for all lessons. With the published SDK, the following covers the four common provider and actor extras. Studio and ADA are installed separately.
 
 ```bash
 python -m pip install 'agentic-systems[openai,bedrock,openai-agents,strands]==2.1.11'
@@ -17,6 +17,8 @@ The optional SDK actors are needed by examples that exercise them even when they
 use deterministic Python. No model credentials are required for the offline
 runner. The borrowed-session lesson additionally needs the separate ADA add-on;
 follow [its installation guide](../integrations/ada/README.md).
+
+The [task catalog](../examples/README.md) identifies the primary source and other forms of each task. The local protocol example starts loopback services in a separate process and has its own command.
 
 ## Run one lesson
 

@@ -1,4 +1,10 @@
-# Pedidos con siete Agents · 2.1.4
+# Order fulfillment · 2.1.11
+
+Use the [maintained lesson](../../order_fulfillment/README.md) for requirements, source and execution. This directory keeps earlier links working.
+
+## Previous revision
+
+### Pedidos con siete Agents · 2.1.4
 
 Validación, precio/inventario en paralelo, política y decisiones con siete casos verificables.
 

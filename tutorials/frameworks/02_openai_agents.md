@@ -5,6 +5,10 @@
 
 An actor implementation using the same LangGraph orchestration and RunResult contract.
 
+Install the openai-agents extra. First follow the Python Tool inside the actor. Stop at the handoff section for offline work. The tagged live cell delegates to another actor and needs separate model access and a request budget.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import agentic_systems as toolkit

@@ -5,6 +5,10 @@
 
 Input order for 125 MXN → normalize, consult Context and decide → review. The second execution observes Memory; State and lineage retain separate responsibilities. Declarations and assertions are visible.
 
+Compare the two order decisions. Inspect which policy source was available on the first run and which episode appears on the next. The previous episode should be visible through Context without adding a history field to the order.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 State retains order data. Context observations are captured separately; episode counts are not added to state. This example demonstrates context delivery. For decisions based on lineage and Memory, episodes and isolated Eval, continue with [the payment notebook](../lineage_memory/01_lineage_memory_decisions.ipynb).
 
 

@@ -1,4 +1,10 @@
-# Tres actores con Python · 2.1.4
+# Provider framework conformance · 2.1.11
+
+Use the [maintained lesson](../validation/provider_framework_conformance/README.md) for requirements, source and execution. This directory keeps earlier links working.
+
+## Previous revision
+
+### Tres actores con Python · 2.1.4
 
 La composición y las aserciones están visibles en [el código](example.py).
 Lee las declaraciones de Tools, Agents y Graph antes de ejecutar el ejemplo.

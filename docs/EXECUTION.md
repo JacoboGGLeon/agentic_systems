@@ -17,7 +17,13 @@ print(result.status, result.ok, result.data)
 print(result.evidence())
 ```
 
-This fragment continues a declared Agent; for a standalone program use [first result](ONBOARDING_FIRST_RUN.md). arun is an async interface, implemented with thread delegation for compiled programs. Graph edges govern parallel branches; awaiting one arun call does not create branches.
+This fragment continues a declared Agent. For a standalone program use [first result](ONBOARDING_FIRST_RUN.md). Graph edges govern parallel branches.
+
+### Cancellation and effects
+
+The public `arun` methods delegate their synchronous counterparts to a worker thread with the current Python context. Compiled `aresume` delegates to `resume` in the same way. Cancelling the waiting task can raise `asyncio.CancelledError` while the worker continues. A Tool that has already started can still commit a write. Check the external operation before retrying it and use idempotency keys where appropriate.
+
+Pass `timeout_s` to the outer owner for a shared deadline. Nested owners inherit it. A standalone Tool accepts only its input and needs its own timeouts for external I/O. Cancelling a wait does not produce a paused result or a continuation. See [execution boundaries](CORE_BOUNDARIES.md).
 
 Constructor/compilation errors identify invalid declarations and can raise exceptions. Operational failures are represented by unsuccessful RunResults. Inspect status, errors and children; ok=True is not universal truth. A paused result is not completed even when ok=True.
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -14,6 +14,13 @@ NATIVE_FRAMEWORK = "native"
 CANONICAL_FRAMEWORKS = (NATIVE_FRAMEWORK, *SUPPORTED_FRAMEWORKS)
 RESERVED_AGENT_KWARGS = frozenset({"model", "name", "instructions", "system_prompt"})
 RESERVED_RUN_KWARGS = frozenset({"input", "prompt", "agent", "starting_agent"})
+
+
+def reserved_conflicts(
+    agent_kwargs: Mapping[str, Any], run_kwargs: Mapping[str, Any]
+) -> tuple[frozenset[str], frozenset[str]]:
+    """Keys owned by the adapter at construction and invocation, respectively."""
+    return RESERVED_AGENT_KWARGS.intersection(agent_kwargs), RESERVED_RUN_KWARGS.intersection(run_kwargs)
 
 
 class FrameworkConfig(BaseModel):
@@ -36,26 +43,26 @@ class FrameworkConfig(BaseModel):
 
     @field_validator("agent_kwargs", "run_kwargs", mode="before")
     @classmethod
-    def copy_kwargs(cls, value: Mapping[str, Any] | None) -> dict[str, Any]:
+    def copy_kwargs(cls, value: object) -> dict[str, Any]:
         if value is None:
             return {}
         if not isinstance(value, Mapping):
             raise TypeError("Framework kwargs must be mappings.")
-        return dict(value)
+        # Pydantic validates the key type after this before-validator.
+        return dict(cast(Mapping[Any, Any], value))
 
     @model_validator(mode="after")
     def reject_reserved_kwargs(self) -> "FrameworkConfig":
-        agent_conflicts = sorted(RESERVED_AGENT_KWARGS.intersection(self.agent_kwargs))
-        run_conflicts = sorted(RESERVED_RUN_KWARGS.intersection(self.run_kwargs))
+        agent_conflicts, run_conflicts = reserved_conflicts(self.agent_kwargs, self.run_kwargs)
         if agent_conflicts:
             raise ValueError(
                 "Framework agent_kwargs cannot override Agentic Systems-owned keys: "
-                f"{', '.join(agent_conflicts)}."
+                f"{', '.join(sorted(agent_conflicts))}."
             )
         if run_conflicts:
             raise ValueError(
                 "Framework run_kwargs cannot override Agentic Systems-owned keys: "
-                f"{', '.join(run_conflicts)}."
+                f"{', '.join(sorted(run_conflicts))}."
             )
         return self
 

@@ -1,10 +1,12 @@
 # Financial System, step by step · 2.1.11
 
-[Python notebook](01_financial_system.ipynb) · [English reading view](01_financial_system.md) · [Recorded mixed execution](02_financial_system_mixed.executed.ipynb) · [Recorded native/local execution](03_financial_system_native_local.executed.ipynb).
+[Python notebook](01_financial_system.ipynb) · [English reading view](01_financial_system.md) · [Mixed configuration](02_financial_system_mixed.executed.ipynb) · [Native local configuration](03_financial_system_native_local.executed.ipynb).
+
+The first notebook is the reference source. The second repeats its code to preserve a shareable profile. The third selects native instead of Strands for local Ollama in mixed mode. All three default to Python. The two .executed filenames are historical. Their current copies contain no saved cell outputs. Follow the campaign reports below to inspect prior results.
 
 The notebooks expose Pydantic, runtimes, Tools, Skills, Context, Memory, Agents, Graph, a System decision, Environment reward and isolated Eval. No application constructor is hidden in another example.
 
-| Stage | Python | Recorded mixed profile |
+| Stage | Python | Mixed profile |
 |---|---|---|
 | Fee | Python/native | OpenAI gpt-4.1-mini/native |
 | Audit | Python/native | Bedrock Qwen3-32B/Strands |

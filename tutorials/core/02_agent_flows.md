@@ -5,6 +5,10 @@
 
 One Agent constructor and one Graph. Input value=2 → visible computation → 6, 7 and 6. Parallel branches write distinct fields and synchronize at a barrier.
 
+Run each graph independently. Compare the order of the first two operations, the keys written by concurrent branches and the Python function that picks a route. Which part of the state changes the next node?
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import pydantic

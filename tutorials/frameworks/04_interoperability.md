@@ -5,6 +5,10 @@
 
 Input 42 → each Tool adds one and records native, OpenAI Agents or Strands → 45. Real SDKs execute deterministic Python. The complete declaration is visible; this does not validate language-model reasoning.
 
+Install the openai-agents and strands extras. Trace 42 through three actors and locate the Tool event for each increment. The resulting 45 and the Eval verdict cover the local composition.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import pydantic

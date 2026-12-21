@@ -96,8 +96,11 @@ side effects into nodes or make them idempotent. Do not claim durable recovery.
 Environment state, observe(record,state), update(state,record,result) and
 stop(state,result) govern episodes. max_steps=None or a positive ceiling;
 records/stop/root deadline can terminate earlier. Public reset/step/reward/spaces are
-not implemented. Eval explicitly targets Agent, System or Environment and is
-fail-fast; independent negative cases retain all decisions. An optional judge
+not implemented. Eval targets Agent, System or Environment. This checkout also
+accepts a Tool directly. The original PyPI 2.1.11 wheel requires an Agent around
+the operation. Check the installation with the [compile probe](references/execution-results.md)
+before generating direct Tool evaluations. Use an explicit Agent for a Skill.
+Eval stops at the first failure. Run independent negative cases to retain every decision. An optional judge
 Agent can consume inference. A fixture only tests the judge protocol.
 
 Borrow an externally prepared AWS session through runtime(session=...) only for
@@ -145,7 +148,7 @@ Declare endpoint and credentials per actor when mixing Ollama local/cloud; nativ
 
 Use result.evidence() as the primary RunResult export; to_dict() remains a compatible alias. Do not rename Context, Lineage or Validation to_dict(). trace() returns dict, human_results() returns str, lineage() returns an object with to_dict(), walk() yields RunResults, check_invariants() returns an object with ok/issues/to_dict().
 
-Eval independently targets Agent/System/Environment; it is not a required layer after Environment. Graphs can nest, have no implicit Python provider and may mix deterministic nodes with actor nodes. Agent(graph=...) and Agent(runtime=...) are alternatives. Context can supply domain data and prior observations; Memory retains bounded episodes in-process, not durable learning.
+Eval can run independently of Environment. Graphs can nest, have no implicit Python provider and may mix deterministic nodes with actor nodes. Agent(graph=...) and Agent(runtime=...) are alternatives. Context can supply domain data and prior observations. Memory retains bounded episodes in-process.
 
 Read [execution and result types](references/execution-results.md) and use [five Eval recipes](assets/eval_recipes.py) for independent acceptance examples.
 

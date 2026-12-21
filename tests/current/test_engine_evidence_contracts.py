@@ -44,6 +44,35 @@ def test_engine_identity_and_nested_parent_links(identity):
     assert child.payload["parent_execution_id"] == "stale"
 
 
+def test_engine_tree_converts_each_node_once_without_reexporting_children(monkeypatch):
+    from agentic_systems._engine.results import RunResult as EngineRun
+
+    failed = EngineRun(execution_id="attempt", parent_execution_id="old",
+                       ok=False, errors=[{"code": "unavailable"}],
+                       usage={"requests": 2}, raw_responses=[{"api_key": "marker"}])
+    root = EngineRun(execution_id="owner", children=[failed],
+                     meta={"scheduler_execution": {"attempts": 2}})
+    dumps = []
+    original = EngineRun.model_dump
+
+    def record(node, **kwargs):
+        dumps.append(node.execution_id)
+        payload = original(node, **kwargs)
+        assert "children" not in payload
+        return payload
+
+    monkeypatch.setattr(EngineRun, "model_dump", record)
+    converted = _from_engine(root)
+    assert dumps == ["owner", "attempt"]
+    assert converted.meta == root.meta
+    child, = converted.children
+    assert child.parent_execution_id == "owner" and failed.parent_execution_id == "old"
+    assert child.errors == ({"code": "unavailable"},)
+    assert child.usage["inference_requests"] == 2
+    assert child.raw_responses == ({"api_key": "[REDACTED]"},)
+    assert t.RunResult(**converted.evidence()).evidence() == converted.evidence()
+
+
 def test_engine_missing_identity_is_generated():
     result = _from_engine(EngineResult({}))
     assert result.execution_id.startswith("run-")

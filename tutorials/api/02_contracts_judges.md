@@ -5,6 +5,10 @@
 
 Input value=3 → Agent computes 4 → Eval requires the result and a business check. The negative control expects 999 and fails even when the fixture judge is optimistic. Environment is evaluated separately. This fixture does not demonstrate semantic judgment.
 
+The fixture judge accepts the answer even when the expected value is wrong. Inspect the failing case and the reward check separately. Only the explicit comparisons establish whether the calculation is correct.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import pydantic

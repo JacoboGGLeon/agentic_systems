@@ -5,6 +5,12 @@
 
 Declaring a model artifact or server does not start a GPU process or download weights. [Prepare WSL](../../docs/VLLM_GPU_214.md). A missing endpoint is reported as pending.
 
+Run only the untagged setup and parameter cells offline. Jupyter’s Run All also executes cells tagged `live`. Check credentials, endpoint and the allowed request budget before continuing.
+
+Inspect the generated server command before allocating a GPU. Running the final cell requires a compatible server and model on the declared endpoint. The vllm-client extra provides client support. Server installation and hardware readiness are separate tasks.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 ## Validated 4B deployment configurations
 
 A separate Agentic Systems 2.1.11 campaign passed 22/22 checks on both Colab L4 and SageMaker L4 using `unsloth/Qwen3-4B-Instruct-2507` and `unsloth/Qwen3-4B-Thinking-2507`, loaded sequentially. See the [configuration and evidence report](../../docs/VALIDATION_215_20261108.md).

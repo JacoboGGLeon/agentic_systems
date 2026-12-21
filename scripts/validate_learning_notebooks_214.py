@@ -1,15 +1,34 @@
 """Fresh-kernel notebook validation; offline and explicitly budgeted live profiles."""
 
 import argparse
+import asyncio
+import atexit
 from datetime import datetime, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import nbformat
 from nbclient import NotebookClient
-from jupyter_client import KernelManager
+from jupyter_client import AsyncKernelManager
+
+
+async def execute_notebook(client, manager, env):
+    try:
+        await client.async_execute(env=env, cleanup_kc=True)
+    except Exception:
+        # nbclient 0.11 registers an emergency exit hook before starting the
+        # kernel. A shutdown exception can skip its removal after clearing km.
+        # Retrying that stale hook at interpreter exit crashes Windows.
+        cleanup = getattr(client, "_cleanup_kernel", None)
+        if cleanup is not None and client.km is None:
+            atexit.unregister(cleanup)
+        if manager.has_kernel:
+            await manager.shutdown_kernel(now=True)
+        raise
+
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -17,7 +36,8 @@ parser.add_argument(
     "--profile", choices=("offline", "live", "local"), default="offline"
 )
 parser.add_argument("--path", default="")
-parser.add_argument("--no-write-source", action="store_true", help="Preserve source notebooks and save execution evidence separately")
+parser.add_argument("--no-write-source", action="store_true",
+                    help="Preserve source notebooks and isolate offline cell outputs under the evidence directory")
 parser.add_argument(
     "--framework", choices=("native", "openai-agents", "strands"), default="native"
 )
@@ -28,6 +48,19 @@ VERSION = os.environ["AGENTIC_TEST_VERSION"]
 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
 destination = E / "notebook-runs" / (stamp + "-" + args.profile)
 destination.mkdir(parents=True)
+work = ROOT
+if args.no_write_source and args.profile == "offline":
+    # Some lessons discover their data relative to cwd and write their own
+    # artifacts. Keep these under this run's evidence, away from the inputs.
+    work = destination / "workspace"
+    work.mkdir()
+    shutil.copyfile(ROOT / "pyproject.toml", work / "pyproject.toml")
+    for relative_dir in ("tutorials", "examples/common_graph", "examples/portable_skills/assets",
+                         "examples/time_series_discovery_219/outputs"):
+        if (ROOT / relative_dir).is_dir():
+            shutil.copytree(ROOT / relative_dir, work / relative_dir,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.ipynb", ".venv"))
+    (work / "tmp").mkdir()
 paths = sorted((ROOT / "tutorials").rglob("*.ipynb")) + sorted(
     p for p in (ROOT / "examples").rglob("*.ipynb") if "history" not in p.parts
 )
@@ -114,7 +147,7 @@ for __name, __value in tuple(globals().items()):
         *nb.cells,
         nbformat.v4.new_code_cell(footer),
     ]
-    km = KernelManager(kernel_name="python3")
+    km = AsyncKernelManager(kernel_name="python3")
     km.kernel_spec.argv = [
         sys.executable,
         "-m",
@@ -127,27 +160,27 @@ for __name, __value in tuple(globals().items()):
         "PYTHONPATH": os.pathsep.join(
             (
                 str(SITE),
-                str(ROOT),
-                str(ROOT / "tutorials"),
+                str(work),
+                str(work / "tutorials"),
                 str(ROOT / "examples/agentic_systems_studio/src"),
             )
         ),
         "OPENAI_AGENTS_DISABLE_TRACING": "1",
         "OTEL_SDK_DISABLED": "true",
     }
-    client = NotebookClient(
-        nb, km=km, timeout=240, resources={"metadata": {"path": str(ROOT)}}
-    )
+    if work != ROOT:
+        env.update(TMP=str(work / "tmp"), TEMP=str(work / "tmp"), TMPDIR=str(work / "tmp"),
+                   IPYTHONDIR=str(work / "ipython"), JUPYTER_RUNTIME_DIR=str(work / "runtime"),
+                   PYTHONDONTWRITEBYTECODE="1")
+    client = NotebookClient(nb, km=km, timeout=240, resources={"metadata": {"path": str(work)}})
     error = None
     try:
-        client.execute(env=env)
+        # Close channels, kernel and event loop in the same async lifetime.
+        # Leaving the sync bridge's loop alive can crash the Windows parent
+        # after a successful last cell and shutdown.
+        asyncio.run(execute_notebook(client, km, env))
     except Exception as exc:
         error = {"type": type(exc).__name__, "message": str(exc)[-4000:]}
-    finally:
-        if client.kc is not None:
-            client.kc.stop_channels()
-        if km.has_kernel:
-            km.shutdown_kernel(now=False)
     nb.cells = nb.cells[1:-1]
     executed = sum(
         c.cell_type == "code" and c.execution_count is not None for c in nb.cells
@@ -195,4 +228,6 @@ for __name, __value in tuple(globals().items()):
         ),
         flush=True,
     )
+if not rows:
+    parser.error("No notebooks matched --path")
 raise SystemExit(0 if all(r["passed"] for r in rows) else 1)

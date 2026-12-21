@@ -5,6 +5,10 @@
 
 LangGraph is not a fourth actor. State, nodes and edges coordinate Agents, Systems and Environments. compile prepares; run may pause; resume consumes a continuation local to the same program.
 
+Use the same compiled program and kernel for both cells. Inspect the paused run before submitting approval. The resumed output should preserve the completed work and include the approval decision.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import pydantic

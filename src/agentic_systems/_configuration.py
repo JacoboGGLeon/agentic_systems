@@ -11,10 +11,6 @@ from ._engine.schemas.base import ContractModel
 
 from ._results import _json, _redact
 
-_PROVIDERS = {"python-runtime", "openai-runtime", "ollama-runtime", "bedrock-runtime", "vllm-runtime"}
-_FRAMEWORKS = {"native", "openai-agents", "strands"}
-
-
 _Text = Annotated[StrictStr, Field(min_length=1)]
 
 
@@ -145,10 +141,10 @@ def framework(name, *, agent_kwargs=None, run_kwargs=None):
 def _check_framework_options(name, agent_kwargs, run_kwargs):
     if name == "native" and (agent_kwargs or run_kwargs):
         raise ValueError("This adapter does not forward native SDK options")
-    from ._engine.integrations.config import RESERVED_AGENT_KWARGS, RESERVED_RUN_KWARGS
+    from ._engine.integrations.config import reserved_conflicts
     owned = {"runtime", "model", "provider", "api_key", "endpoint", "timeout_s", "max_retries", "max_tokens", "max_turns", "max_tool_calls", "max_concurrency", "backoff_s", "contract", "policy", "limits"}
-    if (set(agent_kwargs or {}) & (set(RESERVED_AGENT_KWARGS) | owned)
-            or set(run_kwargs or {}) & (set(RESERVED_RUN_KWARGS) | owned)):
+    options = (agent_kwargs or {}, run_kwargs or {})
+    if any(reserved_conflicts(*options)) or any(owned.intersection(values) for values in options):
         raise ValueError("Framework options cannot override toolkit-owned configuration")
     def nested_conflict(value):
         if isinstance(value, Mapping):
@@ -156,8 +152,8 @@ def _check_framework_options(name, agent_kwargs, run_kwargs):
         if isinstance(value, (list, tuple)):
             return any(nested_conflict(v) for v in value)
         return False
-    for options in (agent_kwargs or {}, run_kwargs or {}):
-        for key, value in options.items():
+    for values in options:
+        for key, value in values.items():
             if key in {"model_settings", "model_kwargs", "generation_config", "run_config", "config"}:
                 settings = value if isinstance(value, dict) else vars(value) if hasattr(value, "__dict__") else {}
                 settings = {k: v for k, v in settings.items() if v is not None}

@@ -1,86 +1,57 @@
 # Install Agentic Systems 2.1.11
 
-This guide targets the 2.1.11 candidate. Registry and release-download instructions apply after publication; before publication, install the reviewed candidate wheel.
-
-Install the matching versioned distribution when available. During pre-publication acceptance, install the supplied frozen wheel instead.
-For pre-publication acceptance, install the exact supplied frozen wheel instead,
-in the Python interpreter that actually runs the application:
-
-```bash
-python -m pip install "wheels/agentic_systems-2.1.11-py3-none-any.whl[bedrock]"
-```
-
-In Jupyter, use `%pip` in the target kernel and restart after installation.
-Installing in Studio does not install packages in a remote EMR driver.
-
-Use Python 3.10–3.14 in a clean environment:
+Choose one SDK installation in a clean Python 3.10–3.14 environment. Activate it before running the commands. In Jupyter use `%pip` in the active kernel, then restart it.
 
 ```bash
 python -m venv .venv
-# Activate .venv with your operating system's usual command.
-python -m pip install --upgrade pip
-python -m pip install "agentic-systems==2.1.11"
 ```
 
-For the supported model-backed actor integrations:
+Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in a POSIX shell.
+
+## Published SDK
+
+For the [first Tool and two Agent modes](docs/ONBOARDING_FIRST_RUN.md), install the [PyPI release](https://pypi.org/project/agentic-systems/2.1.11/).
 
 ```bash
-python -m pip install "agentic-systems[openai,bedrock,openai-agents,strands]==2.1.11"
+python -m pip install "agentic-systems==2.1.11"
+python -m agentic_systems.cli version
+python -m pip check
 ```
+
+The SDK includes the CLI and an authoring Skill. Get notebook sources and their local resources from the [matching release](https://github.com/JacoboGGLeon/agentic_systems/releases/tag/v2.1.11) or clone the repository for the current lessons.
+
+## Run this checkout
+
+For the diagnostics and teaching revisions described in this branch, start at the repository root in a fresh environment. The local code and published package share a version number. Check `agentic_systems.__file__` when comparing them.
+
+```bash
+python -m pip install -e ".[bedrock,openai,openai-agents,strands]"
+python -m pip install jupyterlab ipykernel nbformat nbclient "nbconvert==7.17.2" "matplotlib>=3.8"
+python -m pip install ./integrations/ada "./examples/agentic_systems_studio[ui,notebook]"
+python -m pip check
+python -m agentic_systems.cli doctor
+```
+
+The last two packages are separate projects. Install ADA for the borrowed-session lesson and Studio for its UI and protocol labs. The base examples only need the SDK. For development checks install the `dev` extra as well. Always use a kernel from the chosen environment.
 
 ```python
-import pydantic
+import sys
 import agentic_systems as toolkit
 assert toolkit.__version__ == "2.1.11"
+print(sys.executable, toolkit.__file__)
 ```
 
-The wheel includes the SDK and CLI. Python execution does not require model credentials.
-Configure OpenAI, Bedrock or Ollama credentials outside code and notebooks; do not
-commit a .env file. Declare endpoint and key explicitly when mixing Ollama local/cloud.
-The CLI's doctor checks installed dependencies, not provider access.
+Follow the [notebook index](docs/NOTEBOOKS.md) or [run one example](docs/EXAMPLES_GUIDE.md). Keep the original directory layout. Local validation skips `live` and `local-service` cells. Jupyter’s Run All does not skip them. Leave optional model switches off until you have credentials, an endpoint and an authorized budget.
 
-```bash
-agentic-systems version
-agentic-systems api
-agentic-systems doctor
-agentic-systems skill info
-agentic-systems skill install
-```
+## Optional integrations
 
-## Studio, learning material and skill
+| Task | Installation or guide |
+|---|---|
+| Add providers to the PyPI installation | `python -m pip install "agentic-systems[openai,bedrock,openai-agents,strands]==2.1.11"` |
+| Configure an actor or Ollama endpoint | [Integrations](docs/INTEGRATIONS.md) |
+| Prepare a vLLM server | [GPU environment](docs/VLLM_GPU_214.md) |
+| Launch Studio | [Studio instructions](examples/agentic_systems_studio/README.md) |
+| Diagnose AWS settings without authentication | [ADA guide](integrations/ada/README.md) |
+| Install or export the authoring Skill | [CLI](docs/CLI.md) |
 
-Download the matching assets from the GitHub release:
-https://github.com/JacoboGGLeon/agentic_systems/releases/tag/v2.1.11
-
-Extract agentic-systems-studio-2.1.11.zip. From its studio directory:
-
-```bash
-python -m pip install "wheels/agentic_systems_studio-2.1.11-py3-none-any.whl[ui,notebook]"
-python -m streamlit run app.py
-```
-
-Follow the included Studio README for launch commands. Tutorials/examples and docs
-are in agentic-systems-learning-2.1.11.zip. Install a Jupyter kernel in this same
-environment before executing notebooks. Live cells require configured providers
-and an explicitly authorized persistent budget; reading saved outputs costs nothing.
-
-The SDK wheel includes the authoring skill. Use `agentic-systems skill install`
-to copy it, or `agentic-systems skill export skill.zip` for manual import.
-The optional ADA asset is separate; its diagnostics do not certify AWS/ADA access.
-
-## Reproducibility
-
-Verify SHA-256 against the release's manifest before installation. Historical
-reports retain their original wheel identities. Current integration configurations
-and scope are listed in [the historical 2.1.5 campaign report](docs/VALIDATION_215_20261108.md).
-Editing documentation does not replace published artifacts or their metadata.
-
-For vLLM server execution, use the separately pinned Python 3.12 GPU environment
-in the campaign report; the SDK's Python range does not imply every GPU server
-package supports that entire range.
-
-
-## CLI migration
-
-The CLI removal introduced before 2.1.11 remains in effect: `agentic-systems new` is unavailable. Start applications from the
-repository examples or the bundled skill assets. Existing projects are untouched.
+Keep secrets outside code and notebooks. Installing in Studio does not change a remote driver. Use the release manifest to verify downloaded artifacts and [review the scope of validation](docs/VALIDATION_2111.md). Earlier reports retain their own hashes.

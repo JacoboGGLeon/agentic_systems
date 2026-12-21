@@ -5,6 +5,10 @@
 
 An actor implementation using the same LangGraph orchestration and RunResult contract.
 
+Install the strands extra. The actor can run its Python Tool offline. The local-service cell needs Studio and starts real protocol servers. Leave it out of the offline run even though the model responses are fixtures.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
+
 
 ```python
 import agentic_systems as toolkit

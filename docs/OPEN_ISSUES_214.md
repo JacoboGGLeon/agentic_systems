@@ -1,4 +1,4 @@
-# Recorded issues and verification limits · 2.1.11 candidate
+# Recorded issues and verification limits · 2.1.11
 
 ## Ollama native endpoint coexistence
 

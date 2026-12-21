@@ -5,7 +5,7 @@
 
 **Input → process → output:** payment PAY-001 arrives with 5000 MXN cents. One Agent computes a fee of 50; another checks its evidence and decides. The first run approves. The second receives exactly the same input and requests duplicate review because Memory retained the previous episode.
 
-Everything uses deterministic Python coordinated by LangGraph: no models, keys or inference. Install local SDK **2.1.4** and its dependencies first. The notebook installs nothing. Run cells in order from a clean kernel.
+Everything uses deterministic Python coordinated by LangGraph: no models, keys or inference. Install local SDK **2.1.11** and its dependencies first. The notebook installs nothing. Run cells in order from a clean kernel.
 
 | Channel | Contents | Decision role |
 |---|---|---|
@@ -15,6 +15,10 @@ Everything uses deterministic Python coordinated by LangGraph: no models, keys o
 | Context.episodes | Prior execution with compact lineage | Detect prior approval of the same payment |
 
 Context captures are separate inspection records, never Graph state. Lineage records observations, not private thoughts.
+
+Compare approve with review_duplicate on the same PAY-001 input. Repeat without Memory and inspect the incorrect-fee control to separate the duplicate rule from verification of the arithmetic.
+
+[Setup](../../INSTALL.md) · SDK 2.1.11 · Run cells in order.
 
 
 ```python
