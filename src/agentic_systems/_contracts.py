@@ -6,7 +6,7 @@ import json
 from typing import Any, Literal
 from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt
 
-from ._results import _from_engine, _json
+from ._results import _from_engine, _json, _json_object
 from ._engine.normalization import _load_json_output
 from ._engine.schemas.execution import StrictExecutionModel
 
@@ -16,7 +16,7 @@ def _closed(value, allowed, label) -> dict[str, Any]:
         return {}
     if not isinstance(value, dict) or set(value) - set(allowed):
         raise ValueError(label + " accepts only: " + ", ".join(sorted(allowed)))
-    return _json(value)
+    return _json_object(value)
 
 
 def _validate_schema(schema):

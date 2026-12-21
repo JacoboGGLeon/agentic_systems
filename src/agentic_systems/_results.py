@@ -4,8 +4,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field, fields, replace
 import json
 import math
+from typing import Any
 import uuid
 from pydantic import BaseModel
+
+
+def _json_object(value: dict) -> dict[str, Any]:
+    if any(not isinstance(k, str) for k in value):
+        raise TypeError("JSON keys must be strings")
+    return {k: _json(v) for k, v in value.items()}
 
 
 def _json(value):
@@ -25,9 +32,7 @@ def _json(value):
         finite(value)
         return _json(value.model_dump(mode="json"))
     if isinstance(value, dict):
-        if any(not isinstance(k, str) for k in value):
-            raise TypeError("JSON keys must be strings")
-        return {k: _json(v) for k, v in value.items()}
+        return _json_object(value)
     if isinstance(value, (list, tuple)):
         return [_json(v) for v in value]
     if type(value) in {str, int, bool, type(None)}:
