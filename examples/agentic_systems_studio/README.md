@@ -1,4 +1,4 @@
-# Agentic Systems Studio · 2.1.11
+# Agentic Systems Studio · 2.2.0
 
 Studio is a separate application. Install the matching SDK wheel, then:
 

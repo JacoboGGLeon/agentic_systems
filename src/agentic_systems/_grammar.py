@@ -7,47 +7,35 @@ import json
 import sys
 import threading
 import time
-import uuid
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
+from pydantic import BaseModel, Field, StrictFloat, StrictInt
 
+from ._engine.schemas.execution import StrictExecutionModel
 from ._configuration import _Runtime, _Framework, framework
 from ._context import Context, Memory, _active_execution, _scope_context, _isolated_memory
 from ._contracts import _validate_contract, _validate_policy, _policy_model, _invoke_actor, _check_output, _closed
 from ._control import _PauseSignal, _propagate_control
-from ._results import RunResult as _RunResult, _json, _record_child
-from ._tools import _Skill
-from ._langgraph import _Evidence, _compile_graph, _strip, _graph_description, _schema_annotations, _validated_state
-
-
-def snapshot(value):
-    if isinstance(value, BaseModel):
-        _json(value)  # Validate finiteness before serialization.
-        supplied = value.model_dump(mode="json", exclude_unset=True)
-        defaults = value.model_dump(mode="json")
-        return snapshot({**{k: v for k, v in defaults.items() if v is not None}, **supplied})
-    if isinstance(value, dict):
-        return _json({k: snapshot(v) for k, v in value.items()})
-    if isinstance(value, (list, tuple)):
-        return [snapshot(v) for v in value]
-    return _json(value)
+from ._results import RunResult as _RunResult, _record_child, result, snapshot
+from ._tools import _Skill, _Tool
+from ._langgraph import _Evidence, _node_functions, _compile_graph, _strip, _graph_description, _schema_annotations, _validated_state
 
 
 def identity(value):
     return value
 
 
-class _RunOptions(BaseModel):
+class _RunOptions(StrictExecutionModel):
     """Validated root deadline; no node-count quota or public constructor."""
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True, allow_inf_nan=False, hide_input_in_errors=True)
     timeout_s: StrictFloat | StrictInt | None = Field(default=None, gt=0)
 
 
 class _ExecutionContext:
     def __init__(self, timeout_s=None, backend="langgraph", *, allow_pause=True):
         self.timeout_s = _RunOptions(timeout_s=timeout_s).timeout_s
-        self.started = time.monotonic()
+        # On Windows 3.10 monotonic() can stay on one tick for ~16 ms.
+        # The scheduler also measures absolute deadlines with perf_counter().
+        self.started = time.perf_counter()
         self.nodes = 0
         self.lock = threading.Lock()
         self.semantic = Context({})
@@ -78,10 +66,10 @@ class _ExecutionContext:
         return (*self.path, identity, hashlib.sha256(encoded.encode("utf-8")).hexdigest())
 
     def begin_segment(self):
-        self.started = time.monotonic()
+        self.started = time.perf_counter()
 
     def end_segment(self):
-        self.elapsed += time.monotonic() - self.started
+        self.elapsed += time.perf_counter() - self.started
 
     def close(self):
         for source in self.sources.values():
@@ -104,10 +92,15 @@ class _ExecutionContext:
             raise TimeoutError("Shared run deadline exceeded")
 
     @property
-    def remaining_s(self):
+    def deadline(self):
         if self.timeout_s is None:
             return None
-        return self.timeout_s - self.elapsed - (time.monotonic() - self.started)
+        return self.started + (self.timeout_s - self.elapsed)
+
+    @property
+    def remaining_s(self):
+        deadline = self.deadline
+        return None if deadline is None else deadline - time.perf_counter()
 
     def observe_node(self):
         with self.lock:
@@ -140,31 +133,6 @@ class _ExecutionScope:
     memo_key = _ExecutionContext.memo_key
 
 
-def result(name, kind, data, children=(), error=None, **meta):
-    execution_id = "run-" + uuid.uuid4().hex
-    children = tuple(replace(c, parent_execution_id=execution_id) for c in children)
-    errors = ([{"code": type(error).__name__, "message": str(error)}] if error else [])
-    for child in children:
-        errors.extend(child.errors)
-    allowed_ids = {identity for child in children for identity in child.meta.get("allowed_error_ids", ())}
-    if errors and error is None and all(not c.errors or c.execution_id in allowed_ids for c in children):
-        allowed_ids.add(execution_id)
-    if allowed_ids:
-        meta["allowed_error_ids"] = sorted(allowed_ids)
-    usage = {}
-    for child in children:
-        for key, value in child.usage.items():
-            if isinstance(value, (int, float)) and not isinstance(value, bool):
-                usage[key] = usage.get(key, 0) + value
-    return _RunResult(data=snapshot(data),
-        text=children[-1].text if children and kind != "parallel" else "",
-        final=children[-1].final if children and kind != "parallel" else None,
-        ok=error is None and all(c.ok for c in children),
-        errors=tuple(errors), children=children, usage=usage, engine="python-runtime",
-        execution_id=execution_id, meta={"name": name, "kind": kind, **meta})
-
-
-
 def _model_body(owner):
     if not isinstance(owner.runtime, _Runtime):
         raise TypeError("Use runtime(...)")
@@ -187,10 +155,7 @@ def _model_body(owner):
     def execute(value, context):
         from ._engine.core.scheduler import _EXECUTION_DEADLINE
         context.check()
-        remaining = context.remaining_s
-        deadline_token = _EXECUTION_DEADLINE.set(
-            None if remaining is None else time.monotonic() + remaining
-        )
+        deadline_token = _EXECUTION_DEADLINE.set(context.deadline)
         actor_context = context.scoped(context.semantic)
         actor_context.in_actor = True
         token = _active_execution.set(actor_context)
@@ -395,8 +360,7 @@ class _Executable:
 
 
 def _nested(graph, seen, registry):
-    for spec in graph.nodes.values():
-        fn = getattr(spec.runnable, "func", None)
+    for fn in _node_functions(graph):
         # LangGraph may retain a callable owner directly or its bound method.
         # Both forms must participate in compile-time validation and cycle checks.
         owner = fn if isinstance(fn, _Executable) else getattr(fn, "__self__", None)
@@ -540,8 +504,18 @@ def _boundary(output):
     return output
 
 
+class _ConfiguredExecution(_Executable):
+    """Environment and Eval supply their own records or cases."""
+
+    def run(self, *, timeout_s=None):
+        return self.compile().run({}, timeout_s=timeout_s)
+
+    async def arun(self, *, timeout_s=None):
+        return await asyncio.to_thread(self.run, timeout_s=timeout_s)
+
+
 @dataclass(frozen=True)
-class Environment(_Executable):
+class Environment(_ConfiguredExecution):
     name: str
     graph: Any
     records: Any
@@ -652,15 +626,9 @@ class Environment(_Executable):
         registry[id(self)] = prepared
         return prepared
 
-    def run(self, *, timeout_s=None):
-        return self.compile().run({}, timeout_s=timeout_s)
-
-    async def arun(self, *, timeout_s=None):
-        return await asyncio.to_thread(self.run, timeout_s=timeout_s)
-
 
 @dataclass(frozen=True)
-class Eval(_Executable):
+class Eval(_ConfiguredExecution):
     name: str
     unit: Any
     cases: tuple
@@ -672,8 +640,8 @@ class Eval(_Executable):
     def _compile(self, seen, registry):
         from langgraph.graph import StateGraph, START, END
         from typing_extensions import TypedDict
-        if not isinstance(self.unit, (_Unit, Environment)):
-            raise TypeError("Eval targets Agent, System or Environment")
+        if not isinstance(self.unit, (_Tool, _Unit, Environment)):
+            raise TypeError("Eval targets Tool, Agent, System or Environment. Give a Skill to an explicit Agent.")
         if not isinstance(self.cases, tuple) or not self.cases:
             raise ValueError("Eval needs a nonempty tuple of cases")
         if not isinstance(self.checks, tuple) or any(not callable(c) for c in self.checks):
@@ -693,7 +661,8 @@ class Eval(_Executable):
             if isinstance(target, Environment):
                 values = _closed(case.get("input"), {"records", "state"}, "episode input")
                 target = replace(target, records=tuple(values.get("records", target.records)), state=values.get("state", target.state))
-            targets.append(target._compile(seen, registry))
+            # Tools are already validated by @tool and have no graph to compile.
+            targets.append(target if isinstance(target, _Tool) else target._compile(seen, registry))
         class EvalState(TypedDict):
             index: int
         graph = StateGraph(EvalState)
@@ -702,11 +671,22 @@ class Eval(_Executable):
             active.allow_pause = False
             index = state["index"]
             case = cases[index]
-            actual = targets[index].run(case.get("input") if not isinstance(self.unit, Environment) else {}, active)
-            # Acceptance callbacks can fail before an eval-case result is built.
-            # Keep completed work attached to the enclosing node in that path too.
-            _record_child(actual)
+            target = targets[index]
+            if isinstance(target, _Tool):
+                # Tool.run inherits the active scope and records its own child.
+                active.check()
+                actual = target.run(snapshot(case.get("input")))
+                active.check()
+            else:
+                value = {} if isinstance(self.unit, Environment) else case.get("input")
+                # Retain completed work even if a check or judge raises.
+                actual = _record_child(target.run(value, active))
+            # A callback can raise after earlier checks have already produced evidence.
+            # Keep the case failed until every required decision is available.
             checked = []
+            row = {"name": case.get("name", str(index)), "ok": False, "input": case.get("input"),
+                   "execution_id": actual.execution_id, "checks": checked, "judge": None}
+            active.outputs.setdefault((active.frame, "eval"), []).append(row)
             for key, expected in case.get("expected", {}).items():
                 observed = actual.ok if key == "ok" else actual.data
                 checked.append({"ok": observed == expected, "path": key})
@@ -723,9 +703,7 @@ class Eval(_Executable):
                 verdict = _judge_verdict(judged, actual, rubric)
             accepted_failure = case.get("expected", {}).get("ok") is False
             ok = (actual.ok or accepted_failure) and all(c["ok"] for c in checked) and (verdict is None or verdict["ok"])
-            rows = active.outputs.setdefault((active.frame, "eval"), [])
-            rows.append({"name": case.get("name", str(index)), "ok": ok, "input": case.get("input"),
-                         "execution_id": actual.execution_id, "checks": checked, "judge": verdict})
+            row.update(ok=ok, judge=verdict)
             evidence = (actual,) if judged is None else (actual, judged)
             outcome = result(self.name + ":case:" + str(index), "eval-case", {"index": index + 1}, evidence,
                              expected_failure_ids=[actual.execution_id] if accepted_failure and ok else [])
@@ -747,9 +725,3 @@ class Eval(_Executable):
         prepared = _owner_graph(self, graph, registry, initial=lambda value: {"index": 0}, extra=extra)
         registry[id(self)] = prepared
         return prepared
-
-    def run(self, *, timeout_s=None):
-        return self.compile().run({}, timeout_s=timeout_s)
-
-    async def arun(self, *, timeout_s=None):
-        return await asyncio.to_thread(self.run, timeout_s=timeout_s)

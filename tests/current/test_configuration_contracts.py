@@ -8,6 +8,30 @@ import agentic_systems as t
 from agentic_systems._contracts import _validate_contract, _validate_schema, _policy_model, _closed, _invoke_actor_with_connection
 
 
+@pytest.mark.parametrize("adapter", ["openai-agents", "strands"])
+def test_reserved_options_keep_constructor_and_call_names_distinct(adapter):
+    from agentic_systems._engine.integrations.config import FrameworkConfig
+
+    for options in ({"agent_kwargs": {"name": "owned"}}, {"run_kwargs": {"input": 1}}):
+        with pytest.raises(ValueError, match="cannot override"):
+            t.framework(adapter, **options)
+        with pytest.raises(ValueError, match="cannot override"):
+            FrameworkConfig(name=adapter, **options)
+    options = {"agent_kwargs": {"input": 1}, "run_kwargs": {"name": "allowed"}}
+    forwarded = t.framework(adapter, **options)._to_engine()
+    assert forwarded.agent_kwargs == options["agent_kwargs"]
+    assert forwarded.run_kwargs == options["run_kwargs"]
+
+
+def test_policy_keeps_explicit_defaults_and_rejects_coercion():
+    from agentic_systems._contracts import _validate_policy
+
+    assert _validate_policy(None) == {}
+    assert _validate_policy({"repair": False, "max_repairs": 0}) == {"repair": False, "max_repairs": 0}
+    with pytest.raises(ValueError):
+        _validate_policy({"max_repairs": True})
+
+
 def test_runtime_inspection_retains_nondefault_controls_without_secrets():
     config = t.runtime(provider="openai-runtime", model="fixture", endpoint="https://example.invalid",
                        api_key="secret", timeout_s=13, max_retries=2, max_tool_calls=3,

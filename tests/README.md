@@ -1,7 +1,11 @@
-# Pruebas · 2.1.4.dev8
+# Pruebas · 2.2.0
 
-La suite canónica tiene **469 casos correctos**, sin fallos ni omisiones, en
-Python 3.14.2. Se ejecuta contra fuente y contra una instalación no editable
+[Guía de instalación](../INSTALL.md) · [Contrato de la API](current/test_public_contract.py) · [Validador de notebooks](release/test_notebook_validator.py). Consulta la selección actual en [pyproject.toml](../pyproject.toml). Las pruebas de Jupyter abren procesos y se ejecutan por separado.
+
+## Referencia histórica de 2.1.4.dev8
+
+La suite de esa revisión registró **469 casos correctos**, sin fallos ni omisiones, en
+Python 3.14.2. Se ejecutó contra fuente y contra una instalación no editable
 fuera del checkout. CI prepara la misma suite para Python 3.10–3.14; su ejecución
 remota todavía está pendiente.
 
@@ -14,9 +18,7 @@ remota todavía está pendiente.
 | Studio seleccionado | 13 | Controlador y widgets, sin certificar toda la UI |
 | tests/current | 103 | Sesión AWS, compilador, errores, linaje, CLI y contratos |
 
-[JUnit instalado](../revisions/2.1.4/grammar-dev8/installed-suite-closure.xml) ·
-[Cobertura](../revisions/2.1.4/grammar-dev8/installed-coverage-closure.json) ·
-[Informe](../revisions/2.1.4/grammar-dev8/REPORT.md).
+El XML de JUnit y el JSON de cobertura de aquella revisión ya no están en el checkout. Se conserva el [informe](../revisions/2.1.4/grammar-dev8/REPORT.md) y el [inventario de referencias ausentes](../docs/ARCHIVE.md).
 
 ## Ejecución
 

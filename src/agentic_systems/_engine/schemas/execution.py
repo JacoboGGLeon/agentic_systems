@@ -21,10 +21,15 @@ from .base import ContractModel, JsonValue
 EXECUTION_SCHEMA_VERSION = "agentic_systems.execution.v1"
 
 
-class SchedulerSettings(ContractModel):
+class StrictExecutionModel(ContractModel):
+    """Common validation for policy, scheduling and per-run controls."""
+
+    model_config = ConfigDict(strict=True, allow_inf_nan=False, hide_input_in_errors=True)
+
+
+class SchedulerSettings(StrictExecutionModel):
     """Shared validated scheduling contract; runtime resources are not data."""
 
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True, allow_inf_nan=False, hide_input_in_errors=True)
     max_turns: StrictInt | None = Field(default=6, ge=1)
     max_tool_calls: StrictInt | None = Field(default=5, ge=0)
     timeout_s: StrictFloat | StrictInt | None = Field(default=60.0, gt=0)

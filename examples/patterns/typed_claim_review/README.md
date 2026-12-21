@@ -1,4 +1,4 @@
-# Typed claim review · Agentic Systems 2.1.11
+# Typed claim review · Agentic Systems 2.2.0
 
 Reject supplied claims that violate the declared input schema.
 

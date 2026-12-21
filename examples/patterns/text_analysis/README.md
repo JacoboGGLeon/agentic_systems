@@ -1,4 +1,4 @@
-# Text analysis · Agentic Systems 2.1.11
+# Text analysis · Agentic Systems 2.2.0
 
 Count words, unique words and exact evidence mentions in supplied text.
 

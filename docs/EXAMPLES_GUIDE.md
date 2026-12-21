@@ -1,4 +1,4 @@
-# Run examples · Agentic Systems 2.1.11
+# Run examples · Agentic Systems 2.2.0
 
 Use a repository checkout or the matching learning archive. The SDK wheel
 contains the library and CLI; it does not contain these application folders.
@@ -6,10 +6,10 @@ Keep the repository layout intact, including linked local Skill resources.
 
 ## Prepare once
 
-Activate a clean Python 3.10–3.14 virtual environment, then install:
+Use the [checkout setup](../INSTALL.md#run-this-checkout) for all lessons. From the repository root, install the four common provider and actor extras. Studio and ADA are installed separately.
 
 ```bash
-python -m pip install 'agentic-systems[openai,bedrock,openai-agents,strands]==2.1.11'
+python -m pip install -e '.[openai,bedrock,openai-agents,strands]'
 agentic-systems version
 ```
 
@@ -17,6 +17,8 @@ The optional SDK actors are needed by examples that exercise them even when they
 use deterministic Python. No model credentials are required for the offline
 runner. The borrowed-session lesson additionally needs the separate ADA add-on;
 follow [its installation guide](../integrations/ada/README.md).
+
+The [task catalog](../examples/README.md) identifies the primary source and other forms of each task. The local protocol example starts loopback services in a separate process and has its own command.
 
 ## Run one lesson
 
@@ -31,7 +33,7 @@ unique=2 and mentions=2. The entrypoint asserts that result before printing JSON
 A failed assertion gives a nonzero exit code. Check Tool events and invariants
 as well as business data; `ok` describes execution, not universal truth.
 
-The runner uses the installed 2.1.11 SDK and denies application networking and
+The runner uses the installed 2.2.0 SDK and denies application networking and
 subprocess execution. It refuses historical examples and the separate Strands
 local-service case. It does not execute tagged live notebook cells or start
 GPU/HTTP servers. The offline denial helper is a Python-level application guard,

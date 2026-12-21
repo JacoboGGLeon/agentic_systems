@@ -1,4 +1,4 @@
-# Optional AWS/ADA diagnostics · 2.1.11
+# Optional AWS/ADA diagnostics · 2.2.0
 
 This independent optional package provides read-only configuration diagnostics.
 It is not included in the SDK's `all` extra. It uses the existing Agent/System/Graph
@@ -7,12 +7,12 @@ extra duplicating `bedrock`.
 
 ## Install and inspect
 
-Install the matching SDK 2.1.11 first. For pre-publication acceptance, use the
+Install the matching SDK 2.2.0 first. For pre-publication acceptance, use the
 supplied frozen SDK wheel and approved dependencies.
 From the `ada` directory of the matching release asset:
 
 ```bash
-python -m pip install "wheels/agentic_systems_ada-2.1.11-py3-none-any.whl"
+python -m pip install "wheels/agentic_systems_ada-2.2.0-py3-none-any.whl"
 agentic-systems-ada doctor
 ```
 

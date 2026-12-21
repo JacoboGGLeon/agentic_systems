@@ -128,6 +128,51 @@ def test_symlink_guard_rejects_identified_resource_without_link_privilege(tmp_pa
     monkeypatch.setattr(Path, 'is_symlink', lambda path: path == link or original(path))
     with pytest.raises(ValueError, match='symbolic links'):
         list(distribution._files(tmp_path))
+    with pytest.raises(ValueError, match='symbolic links'):
+        list(distribution._files(link))
+
+
+@pytest.mark.parametrize("command", ["install", "export"])
+def test_permission_denied_leaves_no_partial_skill(tmp_path, monkeypatch, capsys, command):
+    destination = tmp_path / 'no write access' / 'skill.zip'
+    original = Path.mkdir
+
+    def denied(path, *args, **kwargs):
+        if path == destination.parent:
+            raise PermissionError("Permission denied")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'mkdir', denied)
+    with pytest.raises(SystemExit) as caught:
+        main(['skill', command, str(destination)])
+    output = capsys.readouterr()
+    assert caught.value.code == 2 and not output.out
+    assert 'Permission denied' in output.err and 'Traceback' not in output.err
+    assert not destination.exists()
+
+
+def test_install_denied_by_parent_does_not_retry_temp_names(tmp_path, monkeypatch, capsys):
+    destination = tmp_path / 'skill'
+    attempts = []
+
+    def deny_child(mkdir):
+        def guarded(path, *args, **kwargs):
+            if Path(path).parent == tmp_path:
+                assert not attempts, "Retried a denied directory creation"
+                attempts.append(Path(path))
+                raise PermissionError("Write access denied")
+            return mkdir(path, *args, **kwargs)
+
+        return guarded
+
+    # Python 3.10 caches os.mkdir in pathlib. tempfile calls os.mkdir directly.
+    monkeypatch.setattr(Path, "mkdir", deny_child(Path.mkdir))
+    monkeypatch.setattr(os, "mkdir", deny_child(os.mkdir))
+    with pytest.raises(SystemExit) as caught:
+        main(["skill", "install", str(destination)])
+    assert caught.value.code == 2 and "Write access denied" in capsys.readouterr().err
+    assert attempts == [destination]
+    assert not list(tmp_path.iterdir())
 
 
 def test_bytecode_is_not_distributed(tmp_path):
@@ -153,9 +198,15 @@ def test_bundled_skill_takes_precedence_over_checkout(monkeypatch, tmp_path):
     source.mkdir(parents=True)
     (source / 'SKILL.md').write_text('packaged copy')
     monkeypatch.setattr(distribution.resources, 'files', lambda name: tmp_path)
+    monkeypatch.setattr(distribution, '__file__', str(tmp_path / 'src/agentic_systems/module.py'))
+    checkout = tmp_path / 'skills/agentic-systems'
+    checkout.mkdir(parents=True)
+    (checkout / 'SKILL.md').write_text('editable copy')
+    (tmp_path / 'pyproject.toml').write_text('[project]')
     with distribution.skill_source() as selected:
         assert selected == source
     assert set(distribution.skill_info()['files']) == {'SKILL.md'}
+    assert distribution.skill_info()['source'] == 'bundled'
 
 
 def test_skill_target_and_guards_match_installed_sdk():
@@ -177,3 +228,7 @@ def test_editable_checkout_fallback_works_without_bundled_resources(monkeypatch,
     with distribution.skill_source() as selected:
         assert selected == source
     assert set(distribution.skill_info()['files']) == {'SKILL.md'}
+    assert distribution.skill_info()['source'] == 'checkout'
+    monkeypatch.setattr(distribution, '__file__', str(tmp_path / 'site-packages/agentic_systems/module.py'))
+    with pytest.raises(FileNotFoundError, match='no bundled authoring skill'):
+        distribution.skill_info()

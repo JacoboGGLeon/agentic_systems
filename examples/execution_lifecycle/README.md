@@ -1,4 +1,4 @@
-# Execution lifecycle · Agentic Systems 2.1.11
+# Execution lifecycle · Agentic Systems 2.2.0
 
 Compare direct, compiled and async execution with controlled exhaustion.
 

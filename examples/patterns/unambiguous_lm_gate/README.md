@@ -1,4 +1,4 @@
-# Unambiguous lm gate · Agentic Systems 2.1.11
+# Unambiguous lm gate · Agentic Systems 2.2.0
 
 Distinguish exact matching from loose textual resemblance.
 

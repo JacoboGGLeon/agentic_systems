@@ -1,4 +1,4 @@
-# Evidence grounded poem · Agentic Systems 2.1.11
+# Evidence grounded poem · Agentic Systems 2.2.0
 
 Check supplied candidate poems for format and a verified number.
 

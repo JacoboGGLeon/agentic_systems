@@ -1,4 +1,4 @@
-# Prompt security · Agentic Systems 2.1.11
+# Prompt security · Agentic Systems 2.2.0
 
 Flag suspicious instructions using visible deterministic rules.
 

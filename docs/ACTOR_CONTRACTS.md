@@ -1,6 +1,6 @@
-# Actor contracts · Agentic Systems 2.1.11
+# Actor contracts · Agentic Systems 2.2.0
 
-**Advanced reference.** The 2.1.11 introductory path uses instructions, Tool validation and external Evals without explicit Agent contracts or policies. These existing API options are retained; their broader provider/framework acceptance is pending separate validation beyond this retry fix.
+**Advanced reference.** The 2.2.0 introductory path uses instructions, Tool validation and external Evals without explicit Agent contracts or policies. These existing API options are retained; their broader provider/framework acceptance is pending separate validation beyond this retry fix.
 
 Use an actor-backed Agent when a model needs to choose or explain actions.
 Keep exact arithmetic, parsing and business rules in Tools. A graph-backed

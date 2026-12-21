@@ -1,33 +1,11 @@
-# Strands protocol graph · Agentic Systems 2.1.11
+# Test Strands over MCP and A2A · 2.2.0
 
-Use real local MCP/A2A services through Strands in a separate service profile.
-
-## Run
-
-Follow the [shared execution guide](../../../docs/EXAMPLES_GUIDE.md). From the repository root:
+Install Studio and the strands extra using [the checkout instructions](../../../INSTALL.md). Run the command from the repository root in a separate process. The [offline runner](../../../scripts/run_example.py) deliberately refuses to open sockets.
 
 ```bash
-# Use the local-service profile documented in example.py; the offline runner refuses this case.
+python -c "from examples.patterns.strands_protocol_graph.example import run; print(run())"
 ```
 
-## Read the implementation
+The [example](example.py) starts temporary servers on 127.0.0.1, exchanges an echo through each protocol and stops them. It uses a fixture model and a zero-request budget. Look for two rows, one for each transport, and zero inference requests. This only checks local protocol behavior.
 
-[Open the source](example.py). Start with the Tool body, then its Skill,
-state model and Graph. Follow START, node names, conditional routes and END.
-The entrypoint runs supplied cases and asserts their outcomes. The assertions
-are executable expectations; inspect them before changing the scenario.
-
-## Expected behavior and changes
-
-Use real local MCP/A2A services through Strands in a separate service profile. The command prints serialized evidence after the
-entrypoint assertions pass. An assertion failure exits unsuccessfully; an
-intentional business rejection or controlled Tool error can be a passing test
-when the example explicitly expects it. Change the supplied input and update
-its business assertions together; do not remove checks to obtain PASS.
-
-## Validation scope
-
-This is a deterministic or configuration-only lesson unless its source explicitly
-requires the separate local-service profile. It does not demonstrate a model
-reasoning about arbitrary inputs. Current offline review and historical artifact
-identities are distinguished in [the review report](../../../docs/NARRATIVE_REVIEW_215.md).
+[Strands notebook](../../../tutorials/frameworks/03_strands.ipynb) · [Actor comparison](../../framework_interop/README.md)

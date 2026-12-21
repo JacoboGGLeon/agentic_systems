@@ -1,4 +1,4 @@
-# Quantitative analysis · Agentic Systems 2.1.11
+# Quantitative analysis · Agentic Systems 2.2.0
 
 Sum decimal amounts without binary floating-point arithmetic.
 

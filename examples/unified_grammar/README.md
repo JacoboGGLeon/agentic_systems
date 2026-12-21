@@ -1,4 +1,10 @@
-# Prototipo anterior
+# Flow semantics · 2.2.0
+
+Use the [maintained lesson](../flow_semantics/README.md) for requirements, source and execution. This directory keeps earlier links working.
+
+## Previous revision
+
+### Prototipo anterior
 
 El experimento inicial se conserva en [history/prototype-213](../history/prototype-213/README.md).
 Su fachada no forma parte de la API vigente.

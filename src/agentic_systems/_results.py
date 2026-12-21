@@ -1,11 +1,18 @@
 """The single JSON result contract; provider-specific representations stay private."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 import json
 import math
+from typing import Any
 import uuid
 from pydantic import BaseModel
+
+
+def _json_object(value: dict) -> dict[str, Any]:
+    if any(not isinstance(k, str) for k in value):
+        raise TypeError("JSON keys must be strings")
+    return {k: _json(v) for k, v in value.items()}
 
 
 def _json(value):
@@ -25,9 +32,7 @@ def _json(value):
         finite(value)
         return _json(value.model_dump(mode="json"))
     if isinstance(value, dict):
-        if any(not isinstance(k, str) for k in value):
-            raise TypeError("JSON keys must be strings")
-        return {k: _json(v) for k, v in value.items()}
+        return _json_object(value)
     if isinstance(value, (list, tuple)):
         return [_json(v) for v in value]
     if type(value) in {str, int, bool, type(None)}:
@@ -375,12 +380,56 @@ class RunResult:
         return _Validation(not issues, tuple(issues))
 
 
-def _from_engine(value):
-    payload = value.to_dict()
-    payload["execution_id"] = payload.get("execution_id") or "run-" + uuid.uuid4().hex
-    payload["children"] = [_from_engine(c).to_dict() for c in value.children]
-    for child in payload["children"]:
-        child["parent_execution_id"] = payload["execution_id"]
+def snapshot(value):
+    if isinstance(value, BaseModel):
+        _json(value)  # Validate finiteness before serialization.
+        supplied = value.model_dump(mode="json", exclude_unset=True)
+        defaults = value.model_dump(mode="json")
+        return snapshot({**{k: v for k, v in defaults.items() if v is not None}, **supplied})
+    if isinstance(value, dict):
+        return _json({k: snapshot(v) for k, v in value.items()})
+    if isinstance(value, (list, tuple)):
+        return [snapshot(v) for v in value]
+    return _json(value)
+
+
+def result(name, kind, data, children=(), error=None, **meta):
+    execution_id = "run-" + uuid.uuid4().hex
+    children = tuple(replace(c, parent_execution_id=execution_id) for c in children)
+    errors = ([{"code": type(error).__name__, "message": str(error)}] if error else [])
+    for child in children:
+        errors.extend(child.errors)
+    allowed_ids = {identity for child in children for identity in child.meta.get("allowed_error_ids", ())}
+    if errors and error is None and all(not c.errors or c.execution_id in allowed_ids for c in children):
+        allowed_ids.add(execution_id)
+    if allowed_ids:
+        meta["allowed_error_ids"] = sorted(allowed_ids)
+    usage = {}
+    for child in children:
+        for key, value in child.usage.items():
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                usage[key] = usage.get(key, 0) + value
+    return RunResult(data=snapshot(data),
+        text=children[-1].text if children and kind != "parallel" else "",
+        final=children[-1].final if children and kind != "parallel" else None,
+        ok=error is None and all(c.ok for c in children),
+        errors=tuple(errors), children=children, usage=usage,
+        execution_id=execution_id, meta={"name": name, "kind": kind, **meta})
+
+
+def _from_engine(value, *, parent_id=None):
+    """Convert each live engine node once. Saved public evidence bypasses this adapter."""
+    from ._engine.results import RunResult as EngineResult
+
+    # EngineResult.to_dict() serializes the entire subtree. Other provider
+    # records may only expose to_dict() and a separate children sequence.
+    payload = (value.model_dump(mode="json", exclude={"children"})
+               if isinstance(value, EngineResult) else value.to_dict())
+    identity = payload.get("execution_id") or "run-" + uuid.uuid4().hex
+    payload["execution_id"] = identity
+    if parent_id is not None:
+        payload["parent_execution_id"] = parent_id
+    payload["children"] = tuple(_from_engine(child, parent_id=identity) for child in value.children)
     usage = payload.setdefault("usage", {})
     usage["inference_requests"] = 0 if value.engine == "python-runtime" else usage.get("inference_requests", usage.get("requests", 0))
     usage["tool_calls"] = len(value.tool_events)

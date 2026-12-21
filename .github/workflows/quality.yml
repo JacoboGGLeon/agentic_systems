@@ -13,6 +13,10 @@ jobs:
   windows-portability:
     needs: build
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.14']
     env:
       PYTHONUTF8: '1'
       AWS_EC2_METADATA_DISABLED: 'true'
@@ -20,18 +24,27 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          python-version: '3.14'
+          python-version: ${{ matrix.python-version }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           name: current-candidate-bytes
           path: .tmp/current
       - shell: bash
         run: python -m pip install .tmp/current/dist/agentic_systems-*.whl pytest nbformat 'nbconvert==7.17.2'
-      - run: python -m pytest -o pythonpath= tests/current/test_documentation_delivery.py tests/current/test_maintenance_release.py tests/current/test_skill_distribution.py tests/current/test_graph_retry_evidence.py --junitxml=.tmp/windows-portability.xml
+      - name: Check installed wheel portability and shared execution deadlines
+        run: >-
+          python -m pytest -o pythonpath=
+          tests/current/test_documentation_delivery.py
+          tests/current/test_maintenance_release.py
+          tests/current/test_skill_distribution.py
+          tests/current/test_graph_retry_evidence.py
+          tests/current/test_episode_lifecycle.py
+          tests/grammar214/test_contracts.py::test_scheduler_does_not_reset_root_deadline_between_retries
+          --junitxml=.tmp/windows-portability.xml
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: windows-portability
+          name: windows-portability-${{ matrix.python-version }}
           path: .tmp/windows-portability.xml
   build:
     runs-on: ubuntu-latest
@@ -44,7 +57,31 @@ jobs:
         run: python scripts/check_learning_docs.py
       - run: python -m pip install 'setuptools>=69' wheel twine 'pydantic>=2.7,<3'
       - run: python scripts/build_candidate.py .tmp/current
-      - name: Verify reviewed release payload before matrix execution
+      - name: Build optional applications
+        run: python -m pip wheel --no-deps --no-build-isolation --no-index --wheel-dir .tmp/current/dist ./examples/agentic_systems_studio ./integrations/ada
+      - run: python -m twine check --strict .tmp/current/dist/*
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: current-candidate-bytes
+          path: |
+            .tmp/current/dist/
+            .tmp/current/manifest.json
+          if-no-files-found: error
+
+  release-integrity:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: current-candidate-bytes
+          path: .tmp/current
+      - run: python -m pip install 'pydantic>=2.7,<3'
+      - name: Verify reviewed release payload against the existing release policy
         run: |
           python - <<'PY'
           import json, sys, tomllib
@@ -56,16 +93,6 @@ jobs:
           assert policy['release'] == version and policy['new_live_inference'] is False
           print({'verified_python_files': verify_logic(Path(f'.tmp/current/dist/agentic_systems-{version}-py3-none-any.whl'), policy)})
           PY
-      - name: Build optional applications
-        run: python -m pip wheel --no-deps --no-build-isolation --no-index --wheel-dir .tmp/current/dist ./examples/agentic_systems_studio ./integrations/ada
-      - run: python -m twine check --strict .tmp/current/dist/*
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: current-candidate-bytes
-          path: |
-            .tmp/current/dist/
-            .tmp/current/manifest.json
-          if-no-files-found: error
 
   offline:
     needs: build
@@ -108,15 +135,22 @@ jobs:
         run: |
           python -m ruff check src/agentic_systems tests/v214_graph tests/grammar214 tests/learning214 tests/current integrations/ada/src scripts/build_candidate.py scripts/install_candidate.py scripts/verify_candidate.py scripts/smoke_release.py scripts/check_catalog.py scripts/test_offline_214.py
           python -m ruff check tutorials examples --select F821
+          # The project scan excludes _engine. Run the full engine separately.
+          python -m ruff check --isolated src/agentic_systems/_engine
+          python -m ruff check scripts/check_layer_coverage.py
       - run: python scripts/check_secrets.py
       - run: python scripts/check_catalog.py
       - run: python scripts/check_learning_docs.py
-      - name: Type-check current schema and normalization contracts strictly
+      - name: Exercise README, first run and window comparison offline
+        run: python scripts/check_readme_examples.py
+      - name: Type-check schemas, framework configuration and normalization strictly
         run: python -m pyright
       - run: lint-imports
-      - name: Run canonical source contracts
-        run: python scripts/test_offline_214.py --source --junitxml=.tmp/current-evidence/source-tests.xml
-      - name: Run the same contracts against the installed wheel
+      - name: Measure SDK and engine separately on the canonical source suite
+        run: |
+          python scripts/test_offline_214.py --source -p pytest_cov --cov=agentic_systems --cov-config=quality/coverage-layers.ini --cov-report=json:.tmp/current-evidence/layers.json --junitxml=.tmp/current-evidence/source-tests.xml
+          python scripts/check_layer_coverage.py .tmp/current-evidence/layers.json
+      - name: Run the installed wheel suite with the original SDK gate excluding _engine
         run: python scripts/test_offline_214.py -p pytest_cov --cov=agentic_systems --cov-report=term-missing --cov-report=json:.tmp/current-evidence/coverage.json --junitxml=.tmp/current-evidence/installed-tests.xml
       - name: Verify source, installed bytes and RECORD
         run: |
