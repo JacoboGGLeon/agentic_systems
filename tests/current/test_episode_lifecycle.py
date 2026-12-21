@@ -2,6 +2,7 @@
 
 import asyncio
 import threading
+from types import SimpleNamespace
 
 import pydantic
 import pytest
@@ -95,6 +96,69 @@ def test_expired_root_deadline_prevents_business_effects():
 
     result = toolkit.Agent("expired", graph(operation)).run({"value": 3}, timeout_s=1e-12)
     assert not result.ok and not calls
+    assert result.errors[0]["code"] == "TimeoutError"
+    assert result.meta["nodes_observed"] == 0
+    assert toolkit.RunResult(**result.evidence()).evidence() == result.evidence()
+
+
+def test_sub_tick_deadline_counts_active_segments_only(monkeypatch):
+    from agentic_systems import _grammar
+
+    # The coarse clock stays on the same tick while the performance counter advances.
+    tick = 1 / 4096
+    now = 16.0
+    clock = SimpleNamespace(monotonic=lambda: 500.0, perf_counter=lambda: now)
+    monkeypatch.setattr(_grammar, "time", clock)
+    root = _grammar._ExecutionContext(timeout_s=4 * tick)
+    nested = root.at("child")
+    now += tick
+    root.end_segment()
+    now += 60  # Human wait is outside the active budget.
+    root.begin_segment()
+    now += 2 * tick
+    nested.check()
+    assert nested.remaining_s == tick
+    now += tick
+    with pytest.raises(TimeoutError, match="Shared run deadline"):
+        nested.check()
+    assert root.limit_reason == "deadline"
+
+
+def test_actor_and_scheduler_share_sub_tick_deadline(monkeypatch):
+    from agentic_systems import _grammar
+    from agentic_systems._engine.core import scheduler
+
+    tick = 1 / 4096
+    now = 32.0
+    clock = SimpleNamespace(monotonic=lambda: 500.0, perf_counter=lambda: now)
+    monkeypatch.setattr(_grammar, "time", clock)
+    monkeypatch.setattr(scheduler, "time", clock)
+    policy = scheduler.SchedulerConfig(timeout_s=1, backoff_s=1)
+    observations = []
+
+    def actor(*args):
+        nonlocal now
+        now += tick
+        observations.append((scheduler._effective_timeout(policy), scheduler._backoff_delay(policy)))
+        now += tick
+        observations.append(scheduler._root_expired())
+        return toolkit.RunResult(data={"completed": True}, usage={"requests": 1})
+
+    monkeypatch.setattr(_grammar, "_invoke_actor", actor)
+
+    @toolkit.tool
+    def echo(value: int) -> dict:
+        return {"value": value}
+
+    unit = toolkit.Agent("bounded", runtime=toolkit.runtime(provider="python-runtime"),
+                         skills=(toolkit.skill(name="work", tools=(echo,)),))
+    result = unit.run({"value": 3}, timeout_s=2 * tick)
+    assert observations == [(tick, tick), True]
+    assert not result.ok and any(error["code"] == "TimeoutError" for error in result.errors)
+    assert result.usage["requests"] == 1
+    assert any(node.data == {"completed": True} for node in result.walk())
+    assert toolkit.RunResult(**result.evidence()).evidence() == result.evidence()
+    assert scheduler._EXECUTION_DEADLINE.get() is None
 
 
 def test_prepared_nested_runs_share_root_deadline():

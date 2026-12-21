@@ -33,7 +33,9 @@ class _RunOptions(StrictExecutionModel):
 class _ExecutionContext:
     def __init__(self, timeout_s=None, backend="langgraph", *, allow_pause=True):
         self.timeout_s = _RunOptions(timeout_s=timeout_s).timeout_s
-        self.started = time.monotonic()
+        # On Windows 3.10 monotonic() can stay on one tick for ~16 ms.
+        # The scheduler also measures absolute deadlines with perf_counter().
+        self.started = time.perf_counter()
         self.nodes = 0
         self.lock = threading.Lock()
         self.semantic = Context({})
@@ -64,10 +66,10 @@ class _ExecutionContext:
         return (*self.path, identity, hashlib.sha256(encoded.encode("utf-8")).hexdigest())
 
     def begin_segment(self):
-        self.started = time.monotonic()
+        self.started = time.perf_counter()
 
     def end_segment(self):
-        self.elapsed += time.monotonic() - self.started
+        self.elapsed += time.perf_counter() - self.started
 
     def close(self):
         for source in self.sources.values():
@@ -90,10 +92,15 @@ class _ExecutionContext:
             raise TimeoutError("Shared run deadline exceeded")
 
     @property
-    def remaining_s(self):
+    def deadline(self):
         if self.timeout_s is None:
             return None
-        return self.timeout_s - self.elapsed - (time.monotonic() - self.started)
+        return self.started + (self.timeout_s - self.elapsed)
+
+    @property
+    def remaining_s(self):
+        deadline = self.deadline
+        return None if deadline is None else deadline - time.perf_counter()
 
     def observe_node(self):
         with self.lock:
@@ -148,10 +155,7 @@ def _model_body(owner):
     def execute(value, context):
         from ._engine.core.scheduler import _EXECUTION_DEADLINE
         context.check()
-        remaining = context.remaining_s
-        deadline_token = _EXECUTION_DEADLINE.set(
-            None if remaining is None else time.monotonic() + remaining
-        )
+        deadline_token = _EXECUTION_DEADLINE.set(context.deadline)
         actor_context = context.scoped(context.semantic)
         actor_context.in_actor = True
         token = _active_execution.set(actor_context)

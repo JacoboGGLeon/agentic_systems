@@ -110,9 +110,9 @@ def test_pause_after_nested_recovery(monkeypatch, asynchronous):
 
 
 def test_deadline_after_nested_recovery(monkeypatch):
-    # The actor scheduler consumes absolute monotonic deadlines.
-    clock = SimpleNamespace(now=time.monotonic())
-    monkeypatch.setattr(_grammar, "time", SimpleNamespace(monotonic=lambda: clock.now))
+    # Start in the same clock domain as the actor scheduler.
+    clock = SimpleNamespace(now=time.perf_counter())
+    monkeypatch.setattr(_grammar, "time", SimpleNamespace(perf_counter=lambda: clock.now))
 
     def late(state: State):
         clock.now += 60

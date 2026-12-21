@@ -24,6 +24,7 @@ _ACTIVE_SYNC_SCHEDULERS: ContextVar[frozenset[int]] = ContextVar(
 )
 
 
+# Absolute perf_counter() timestamp inherited from the active root segment.
 _EXECUTION_DEADLINE: ContextVar[float | None] = ContextVar(
     "agentic_systems_execution_deadline", default=None
 )
@@ -33,7 +34,7 @@ def _effective_timeout(scheduler):
     deadline = _EXECUTION_DEADLINE.get()
     if deadline is None:
         return scheduler.timeout_s
-    remaining = deadline - time.monotonic()
+    remaining = deadline - time.perf_counter()
     if remaining <= 0:
         raise SchedulerTimeoutError("Shared run deadline exceeded")
     return remaining if scheduler.timeout_s is None else min(float(scheduler.timeout_s), remaining)
@@ -41,14 +42,14 @@ def _effective_timeout(scheduler):
 
 def _root_expired():
     deadline = _EXECUTION_DEADLINE.get()
-    return deadline is not None and time.monotonic() >= deadline
+    return deadline is not None and time.perf_counter() >= deadline
 
 
 def _backoff_delay(scheduler):
     deadline = _EXECUTION_DEADLINE.get()
     if deadline is None:
         return float(scheduler.backoff_s)
-    remaining = deadline - time.monotonic()
+    remaining = deadline - time.perf_counter()
     if remaining <= 0:
         raise SchedulerTimeoutError("Shared run deadline exceeded before retry")
     return min(float(scheduler.backoff_s), remaining)

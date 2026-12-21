@@ -334,7 +334,7 @@ def test_scheduler_does_not_reset_root_deadline_between_retries():
         attempts.append(1)
         raise ConnectionError("fixture")
 
-    token = _EXECUTION_DEADLINE.set(time.monotonic() + 0.03)
+    token = _EXECUTION_DEADLINE.set(time.perf_counter() + 0.03)
     try:
         with pytest.raises(SchedulerTimeoutError) as caught:
             execute_sync(

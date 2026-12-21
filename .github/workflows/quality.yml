@@ -13,6 +13,10 @@ jobs:
   windows-portability:
     needs: build
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.14']
     env:
       PYTHONUTF8: '1'
       AWS_EC2_METADATA_DISABLED: 'true'
@@ -20,18 +24,27 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          python-version: '3.14'
+          python-version: ${{ matrix.python-version }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           name: current-candidate-bytes
           path: .tmp/current
       - shell: bash
         run: python -m pip install .tmp/current/dist/agentic_systems-*.whl pytest nbformat 'nbconvert==7.17.2'
-      - run: python -m pytest -o pythonpath= tests/current/test_documentation_delivery.py tests/current/test_maintenance_release.py tests/current/test_skill_distribution.py tests/current/test_graph_retry_evidence.py --junitxml=.tmp/windows-portability.xml
+      - name: Check installed wheel portability and shared execution deadlines
+        run: >-
+          python -m pytest -o pythonpath=
+          tests/current/test_documentation_delivery.py
+          tests/current/test_maintenance_release.py
+          tests/current/test_skill_distribution.py
+          tests/current/test_graph_retry_evidence.py
+          tests/current/test_episode_lifecycle.py
+          tests/grammar214/test_contracts.py::test_scheduler_does_not_reset_root_deadline_between_retries
+          --junitxml=.tmp/windows-portability.xml
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: windows-portability
+          name: windows-portability-${{ matrix.python-version }}
           path: .tmp/windows-portability.xml
   build:
     runs-on: ubuntu-latest

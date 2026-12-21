@@ -133,10 +133,10 @@ def _wait_for_retry(execution, policy, attempt):
     delay = min(policy.max_interval, policy.initial_interval * policy.backoff_factor ** (attempt - 1))
     if policy.jitter:
         delay += random.uniform(0, 1)
-    until = time.monotonic() + delay
-    while time.monotonic() < until:
+    until = time.perf_counter() + delay
+    while time.perf_counter() < until:
         execution.check()
-        time.sleep(min(0.05, max(0, until - time.monotonic())))
+        time.sleep(min(0.05, max(0, until - time.perf_counter())))
     execution.check()
 
 

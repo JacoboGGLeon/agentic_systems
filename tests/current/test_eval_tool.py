@@ -145,7 +145,7 @@ def test_nested_eval_uses_inherited_context():
 
 def test_shared_deadline_keeps_completed_work_and_skips_remaining_actions(monkeypatch):
     clock = SimpleNamespace(now=0.0)
-    monkeypatch.setattr(_grammar, "time", SimpleNamespace(monotonic=lambda: clock.now))
+    monkeypatch.setattr(_grammar, "time", SimpleNamespace(perf_counter=lambda: clock.now))
     calls = []
 
     @sdk.tool

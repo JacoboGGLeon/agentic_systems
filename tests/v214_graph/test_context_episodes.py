@@ -109,8 +109,8 @@ def test_lazy_source_closes_at_ceiling_without_extra_read():
 def test_unbounded_environment_still_obeys_root_limits(monkeypatch):
     from types import SimpleNamespace
     import agentic_systems._grammar as grammar
-    clock = [time.monotonic()]
-    monkeypatch.setattr(grammar, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    clock = [time.perf_counter()]
+    monkeypatch.setattr(grammar, "time", SimpleNamespace(perf_counter=lambda: clock[0]))
     def source():
         while True:
             yield {"value": 1}
