@@ -1,4 +1,4 @@
-# Order fulfillment · Agentic Systems 2.1.11
+# Order fulfillment · Agentic Systems 2.2.0
 
 Coordinate order validation, price/stock checks, policy and decisions.
 

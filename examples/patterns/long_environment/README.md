@@ -1,4 +1,4 @@
-# Long environment · Agentic Systems 2.1.11
+# Long environment · Agentic Systems 2.2.0
 
 Accumulate bounded episode memory without contaminating the next execution.
 

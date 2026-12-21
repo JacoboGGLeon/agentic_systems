@@ -8,12 +8,14 @@
 
 [PyPI 2.1.11](https://pypi.org/project/agentic-systems/2.1.11/) · [Installation](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) · [Documentation](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/README.md) · [Notebook index](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/NOTEBOOKS.md)
 
+This checkout targets **2.2.0**. [Release notes](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RELEASE_NOTES_220.md) · [Validation scope](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/VALIDATION_220.md).
+
 ## Run a Tool
 
-Use Python 3.10–3.14 in an activated virtual environment. This example needs no model or credentials.
+From the repository root, use Python 3.10–3.14 in an activated virtual environment. This example needs no model or credentials.
 
 ```bash
-python -m pip install "agentic-systems==2.1.11"
+python -m pip install .
 ```
 
 ```python
@@ -30,7 +32,7 @@ print(result.data)
 
 The Tool returns 4. Inspect `result.errors` on failure or `result.evidence()` to retain the execution record.
 
-With the [local checkout](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md#run-this-checkout), you can [evaluate this Tool directly](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/EVALUATION.md). The original PyPI 2.1.11 wheel accepts Agent, System and Environment targets. Both versions can evaluate a Skill through an explicit Agent.
+With the [2.2.0 checkout](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md#run-this-checkout), you can [evaluate this Tool directly](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/EVALUATION.md). The original PyPI 2.1.11 wheel accepts Agent, System and Environment targets. Both versions can evaluate a Skill through an explicit Agent.
 
 ## Choose the next step
 
@@ -42,38 +44,40 @@ With the [local checkout](https://github.com/JacoboGGLeon/agentic_systems/blob/m
 | Check the installed environment | [CLI guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/CLI.md) |
 | Check a signature or find the right provider | [Public API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [Integrations](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/INTEGRATIONS.md) |
 
-The published SDK includes the CLI and an authoring Skill. This checkout also contains development changes to diagnostics, tutorials and validation. Use the [installation guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) to choose the matching code and materials.
+The SDK bundles the CLI and an authoring Skill. Each version ships its own copy. Use the [installation guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) to choose the matching code and materials.
 
 ## Build with ChatGPT or Codex
 
 The **authoring Skill** gives your coding assistant API guidance, examples and validation practices. The ADA documentation revision targets the published 2.1.11 runtime and keeps the original logo.
 
-**[Download the authoring Skill ZIP · ADA revision](https://github.com/JacoboGGLeon/agentic_systems/releases/download/docs-ada-2026-12-17/agentic-systems-skill-2.1.11-ada-20261217.zip)**
+**[Historical Skill ZIP · 2.1.11 ADA revision](https://github.com/JacoboGGLeon/agentic_systems/releases/download/docs-ada-2026-12-17/agentic-systems-skill-2.1.11-ada-20261217.zip)**
 
-Import the updated ZIP into a skill-capable workspace, or extract its `agentic-systems` directory into `.agents/skills/` for Codex. The commands below install the snapshot bundled in the installed wheel:
+For 2.2.0, inspect and install the Skill from the matching wheel. Choose a new folder if you already have a copy.
 
 ```bash
 agentic-systems skill info
 agentic-systems skill install
 ```
 
-The default installation location is `.agents/skills/agentic-systems`. You can export that original bundled snapshot:
+The default installation location is `.agents/skills/agentic-systems`. Export the bundled Skill for upload to a compatible assistant.
 
 ```bash
-agentic-systems skill export agentic-systems-skill-2.1.11.zip
+agentic-systems skill export agentic-systems-skill-2.2.0.zip
 ```
 
 For example, ask your assistant: “Use the Agentic Systems skill to build a Tool, compose it in a System, and add a result and trajectory evaluation.”
 
 The authoring Skill helps you write applications. Runtime `toolkit.skill(...)` groups the Tools available to an application's actors. Installing or exporting the authoring material does not automatically install it into your ChatGPT account.
 
-## Keep the evidence with Agentic Wallet
+## Wallet compatibility
 
-Pair Systems with [Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) when runs need to survive a notebook restart. Wallet captures execution evidence to local files or your S3 prefix, lets another kernel retrieve it, and adds persistent request budgets around inference. Systems defines and executes the work; Wallet stores and queries its history.
+Wallet 1.4.1 requires Systems 2.1.10 or 2.1.11. Keep that pair in a separate environment. Compatibility with 2.2.0 requires a Wallet update and independent validation.
+
+For the supported pair, use [Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) when runs need to survive a notebook restart. Wallet captures execution evidence to local files or your S3 prefix, lets another kernel retrieve it, and adds persistent request budgets around inference. Systems defines and executes the work; Wallet stores and queries its history.
 
 In **2.1.11**, an Eval retains completed target and judge runs even when acceptance or verdict parsing raises an error. The failed evaluation stays failed, with the model response available for diagnosis. The [release notes](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RELEASE_NOTES_2111.md) preserve the earlier strict-JSON failure. The later published-wheel ADA run below passed its positive and negative judges; malformed responses still fail strict parsing.
 
-## Validated in enterprise ADA
+## Historical ADA validation for 2.1.11
 
 The published **Systems 2.1.11 + Wallet 1.4.1** pair passed a focused user-run
 validation in ADA with Bedrock IAM (`qwen.qwen3-32b-v1:0`, `us-east-1`). It verified
@@ -88,4 +92,4 @@ framework or model. See the [ADA validation record and remaining scope](https://
 
 ## Releases and evidence
 
-The [time-series application](https://github.com/JacoboGGLeon/agentic_systems/blob/main/examples/time_series_discovery_219/ADA_Time_Series_Discovery_219_Core.ipynb) targets 2.1.11. The [recorded-output viewer](https://github.com/JacoboGGLeon/agentic_systems/blob/main/examples/time_series_discovery_219/Recorded_Outputs.ipynb) reads historical 2.1.8 results. [Roadmap](https://github.com/JacoboGGLeon/agentic_systems/blob/main/ROADMAP.md) separates planned work from current behavior.
+The [time-series application](https://github.com/JacoboGGLeon/agentic_systems/blob/main/examples/time_series_discovery_219/ADA_Time_Series_Discovery_219_Core.ipynb) targets 2.2.0. The [recorded-output viewer](https://github.com/JacoboGGLeon/agentic_systems/blob/main/examples/time_series_discovery_219/Recorded_Outputs.ipynb) reads historical 2.1.8 results. [Roadmap](https://github.com/JacoboGGLeon/agentic_systems/blob/main/ROADMAP.md) separates planned work from current behavior.

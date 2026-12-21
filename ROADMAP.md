@@ -1,18 +1,18 @@
-# Roadmap · Agentic Systems 2.1.11
+# Roadmap · Agentic Systems 2.2.0
 
 ## Available today
 
 [2.1.11 on PyPI](https://pypi.org/project/agentic-systems/2.1.11/) supports Agents backed by a graph or runtime. Systems compose units. Eval accepts Agent, System and Environment. [Install](INSTALL.md) and [trace a first result](docs/ONBOARDING_FIRST_RUN.md).
 
-## In this checkout
+## In preparation for 2.2.0
 
 Use [Eval with a Tool](docs/EVALUATION.md) to check one operation directly. Use an explicit Agent to evaluate a Skill in action. Completed checks remain visible if a later callback raises.
 
-The diagnostic command checks dependency versions and imports. The offline validator isolates notebook outputs. These changes share the SDK version until a new distribution is released. [CLI behavior](docs/CLI.md) · [Notebook index](docs/NOTEBOOKS.md).
+The diagnostic command checks dependency versions and imports. The offline validator isolates notebook outputs. See the [release notes](docs/RELEASE_NOTES_220.md) and [validation scope](docs/VALIDATION_220.md). [CLI behavior](docs/CLI.md) · [Notebook index](docs/NOTEBOOKS.md).
 
 ## Planned work
 
-- Simplify internal duplication while preserving public signatures and evidence.
+- Verify Wallet compatibility once the companion package permits 2.2.0.
 - Extend checks for actor contracts, policies and completion limits across provider and framework combinations.
 
 ## Evidence boundaries

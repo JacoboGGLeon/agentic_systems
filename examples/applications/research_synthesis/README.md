@@ -1,4 +1,4 @@
-# Research synthesis · Agentic Systems 2.1.11
+# Research synthesis · Agentic Systems 2.2.0
 
 Distinguish structured claims with declared references from claims without them.
 

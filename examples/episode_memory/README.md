@@ -1,4 +1,4 @@
-# Episode memory · Agentic Systems 2.1.11
+# Episode memory · Agentic Systems 2.2.0
 
 Observe, update and stop episodes while retaining execution identity.
 

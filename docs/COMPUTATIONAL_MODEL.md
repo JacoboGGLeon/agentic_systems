@@ -1,4 +1,4 @@
-# Computational model · Agentic Systems 2.1.11
+# Computational model · Agentic Systems 2.2.0
 
 Define operations as Tools and reusable capability groups as Skills. An Agent owns either a Graph or a Runtime-backed actor, not both. A System coordinates graph nodes; an Environment adds records and episode transitions; Eval executes independent acceptance cases.
 

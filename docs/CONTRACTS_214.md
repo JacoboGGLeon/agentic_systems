@@ -1,6 +1,6 @@
-# Contratos · 2.1.11
+# Contratos · 2.2.0
 
-**Advanced reference.** The 2.1.11 introductory path uses instructions, Tool validation and external Evals without explicit Agent contracts or policies. These existing API options are retained; their broader provider/framework acceptance is pending separate validation beyond this retry fix.
+**Advanced reference.** The 2.2.0 introductory path uses instructions, Tool validation and external Evals without explicit Agent contracts or policies. These existing API options are retained; their broader provider/framework acceptance is pending separate validation beyond this retry fix.
 
 1. Una sola gramática pública: Graph, Agent/System/Environment y compile/run/arun.
    Graph es el StateGraph original de LangGraph, sin alias público StateGraph ni check.

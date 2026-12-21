@@ -1,4 +1,4 @@
-# Install Agentic Systems 2.1.11
+# Install Agentic Systems 2.2.0
 
 Choose one SDK installation in a clean Python 3.10–3.14 environment. Activate it before running the commands. In Jupyter use `%pip` in the active kernel, then restart it.
 
@@ -10,19 +10,19 @@ Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/ac
 
 ## Published SDK
 
-For the [first Tool and two Agent modes](docs/ONBOARDING_FIRST_RUN.md), install the [PyPI release](https://pypi.org/project/agentic-systems/2.1.11/).
+The [2.1.11 release](https://pypi.org/project/agentic-systems/2.1.11/) remains available with its [matching examples](https://github.com/JacoboGGLeon/agentic_systems/releases/tag/v2.1.11). Use a separate environment for that release and Wallet 1.4.1. The lessons in this checkout target 2.2.0.
+
+## Run this checkout
+
+From the repository root in a fresh environment, install the base SDK for the [first Tool and two Agent modes](docs/ONBOARDING_FIRST_RUN.md).
 
 ```bash
-python -m pip install "agentic-systems==2.1.11"
+python -m pip install .
 python -m agentic_systems.cli version
 python -m pip check
 ```
 
-The SDK includes the CLI and an authoring Skill. Get notebook sources and their local resources from the [matching release](https://github.com/JacoboGGLeon/agentic_systems/releases/tag/v2.1.11) or clone the repository for the current lessons.
-
-## Run this checkout
-
-For the diagnostics and teaching revisions described in this branch, start at the repository root in a fresh environment. The local code and published package share a version number. Check `agentic_systems.__file__` when comparing them.
+For the complete notebook suite use the editable installation and optional packages below. A command with a 2.2.0 index pin requires a matching distribution. During preparation install the checkout or use the locally built wheels.
 
 ```bash
 python -m pip install -e ".[bedrock,openai,openai-agents,strands]"
@@ -37,7 +37,7 @@ The last two packages are separate projects. Install ADA for the borrowed-sessio
 ```python
 import sys
 import agentic_systems as toolkit
-assert toolkit.__version__ == "2.1.11"
+assert toolkit.__version__ == "2.2.0"
 print(sys.executable, toolkit.__file__)
 ```
 
@@ -47,11 +47,11 @@ Follow the [notebook index](docs/NOTEBOOKS.md) or [run one example](docs/EXAMPLE
 
 | Task | Installation or guide |
 |---|---|
-| Add providers to the PyPI installation | `python -m pip install "agentic-systems[openai,bedrock,openai-agents,strands]==2.1.11"` |
+| Add providers to the local installation | `python -m pip install ".[openai,bedrock,openai-agents,strands]"` |
 | Configure an actor or Ollama endpoint | [Integrations](docs/INTEGRATIONS.md) |
 | Prepare a vLLM server | [GPU environment](docs/VLLM_GPU_214.md) |
 | Launch Studio | [Studio instructions](examples/agentic_systems_studio/README.md) |
 | Diagnose AWS settings without authentication | [ADA guide](integrations/ada/README.md) |
 | Install or export the authoring Skill | [CLI](docs/CLI.md) |
 
-Keep secrets outside code and notebooks. Installing in Studio does not change a remote driver. Use the release manifest to verify downloaded artifacts and [review the scope of validation](docs/VALIDATION_2111.md). Earlier reports retain their own hashes.
+Keep secrets outside code and notebooks. Installing in Studio does not change a remote driver. Use the release manifest to verify downloaded artifacts and [review the scope of validation](docs/VALIDATION_220.md). Earlier reports retain their own hashes.

@@ -1,4 +1,4 @@
-# CLI · Agentic Systems 2.1.11
+# CLI · Agentic Systems 2.2.0
 
 The SDK installs `agentic-systems`. Run it in the environment containing the SDK.
 
@@ -30,7 +30,7 @@ with 2. Quote paths containing spaces.
 
 The detailed dependency report below describes this checkout and wheels built
 from it. The original 2.1.11 release has a shorter report. Check the loaded
-package path when comparing two installations with the same version.
+package path when comparing installations.
 
 Compare `interpreter` to the notebook kernel's `sys.executable`. Check `sdk_path`,
 `version` and `distribution_version` if a checkout shadows an installation.

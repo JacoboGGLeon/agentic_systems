@@ -1,4 +1,4 @@
-# RunResult · 2.1.11
+# RunResult · 2.2.0
 
 Agent, System, Environment and Eval executions return RunResult. Tools also return it through run/arun. A graph node call instead participates in the graph-update protocol.
 

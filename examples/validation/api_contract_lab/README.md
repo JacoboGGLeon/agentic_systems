@@ -1,4 +1,4 @@
-# Api contract lab · Agentic Systems 2.1.11
+# Api contract lab · Agentic Systems 2.2.0
 
 Check that compiling a declared unit preserves its execution result.
 

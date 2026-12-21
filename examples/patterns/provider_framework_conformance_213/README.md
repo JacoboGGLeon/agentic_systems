@@ -1,4 +1,4 @@
-# Provider framework conformance · 2.1.11
+# Provider framework conformance · 2.2.0
 
 Use the [maintained lesson](../../validation/provider_framework_conformance/README.md) for requirements, source and execution. This directory keeps earlier links working.
 

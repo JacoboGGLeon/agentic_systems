@@ -1,4 +1,4 @@
-# Flow semantics · 2.1.11
+# Flow semantics · 2.2.0
 
 Use the [maintained lesson](../flow_semantics/README.md) for requirements, source and execution. This directory keeps earlier links working.
 

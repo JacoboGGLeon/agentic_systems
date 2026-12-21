@@ -6,6 +6,11 @@ from pathlib import Path
 import re
 from urllib.parse import unquote
 
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+
 ROOT = Path(__file__).resolve().parents[1]
 SDK_PIN = re.compile(r'agentic-systems(?:\[[^\]]*\])?\s*==\s*([0-9.]+(?:dev[0-9]+)?)')
 
@@ -16,6 +21,29 @@ def project_version(root):
                 if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "__version__" for t in node.targets))
 
 
+VERSION = r'\d+\.\d+\.\d+(?:\.dev\d+)?'
+
+
+def release_pages(root, version):
+    suffix = version.replace('.', '')
+    return {root / 'docs' / f'{prefix}_{suffix}.md' for prefix in ('RELEASE_NOTES', 'VALIDATION')}
+
+
+def check_page_version(page, text, version):
+    heading = next((line for line in text.splitlines() if line.startswith('# ')), '')
+    if not page.name.startswith('MIGRATION_'):
+        expected = version
+        if page.parts[-4:] == ('skills', 'agentic-systems', 'references', 'ada-validation.md'):
+            # This bundled campaign record describes the published wheel it tested.
+            expected = '2.1.11'
+        if page.with_suffix('.ipynb').is_file():
+            notebook = json.loads(page.with_suffix('.ipynb').read_text(encoding='utf-8'))
+            expected = notebook['metadata']['agentic_systems'].get('recorded_sdk_version', version)
+        assert all(v == expected for v in re.findall(VERSION, heading)), (page, heading, expected)
+    claims = re.findall(r'The current SDK(?: release)? is (' + VERSION + ')', text)
+    assert all(v == version for v in claims), (page, claims, version)
+
+
 def current_pages(root):
     """Keep the audit as a baseline. Include new guides without editing the inventory."""
     with (root / "docs/inventory/markdown.csv").open(encoding="utf-8", newline="") as stream:
@@ -24,6 +52,9 @@ def current_pages(root):
     for folder in ("docs", "examples", "tutorials", "skills", "integrations", "quality", "tests"):
         for path in (root / folder).rglob("*.md"):
             if {"history", "dist", "build", ".venv", ".ipynb_checkpoints"} & set(path.relative_to(root).parts):
+                continue
+            # Only the active release's records are checked against today's version.
+            if re.fullmatch(r'(?:RELEASE_NOTES|VALIDATION)_\d+\.md', path.name):
                 continue
             if path not in status:
                 pages.add(path)
@@ -52,6 +83,9 @@ def check_links(root, page, text):
 
 def check(root=ROOT):
     version = project_version(root)
+    for folder in ('', 'examples/agentic_systems_studio', 'integrations/ada', 'examples/order_fulfillment'):
+        project = root / folder / 'pyproject.toml'
+        assert tomllib.loads(project.read_text(encoding='utf-8'))['project']['version'] == version, project
     manifests = [root / 'pyproject.toml']
     for directory in ('examples', 'integrations', 'tutorials'):
         manifests.extend(path for pattern in ('pyproject.toml', 'requirements*.txt')
@@ -70,14 +104,14 @@ def check(root=ROOT):
              'docs/RESULTS.md', 'docs/EVALUATION.md', 'docs/CONTEXT_MEMORY.md',
              'docs/INTEGRATIONS.md', 'docs/MIGRATION_217_TO_218.md',
              'docs/STATUS_214.md', 'docs/RUNRESULT_CONTRACT.md',
-             'docs/MIGRATION_218_TO_219.md', 'docs/RELEASE_NOTES_2111.md',
-             'docs/VALIDATION_2111.md', 'docs/NARRATIVE_CONTRACT.md', 'ROADMAP.md')]
+             'docs/MIGRATION_218_TO_219.md', 'docs/NARRATIVE_CONTRACT.md', 'ROADMAP.md')]
     for entry in catalog['entries']:
+        assert entry['api_version'] == version, entry['id']
         assert entry['target_sdk_version'] == version, entry['id']
         path = entry.get('entrypoint')
         if path and (root / path).is_file():
             pages.append((root / path).parent / 'README.md')
-    current = current_pages(root)
+    current = current_pages(root) | release_pages(root, version)
     pages = sorted(set(pages) | current)
     for page in pages:
         assert page.is_file(), page
@@ -85,15 +119,7 @@ def check(root=ROOT):
         if page in current:
             pins = SDK_PIN.findall(text)
             assert all(pin == version for pin in pins), (page, pins, version)
-        heading = next((line for line in text.splitlines() if line.startswith('# ')), '')
-        if not page.name.startswith('MIGRATION_'):
-            versions = re.findall(r'2\.1\.\d+(?:\.dev\d+)?', heading)
-            expected = version
-            if page.with_suffix(".ipynb").is_file():
-                notebook = json.loads(page.with_suffix(".ipynb").read_text(encoding="utf-8"))
-                expected = notebook["metadata"]["agentic_systems"].get("recorded_sdk_version", version)
-            assert all(item == expected for item in versions), (page, heading, expected)
-        assert not re.search(r'The current SDK(?: release)? is 2\.1\.(?!' + re.escape(version.split('.')[-1]) + r'\b)\d+', text), page
+        check_page_version(page, text, version)
         assert 'Generate a complete offline project' not in text, page
         check_links(root, page, text)
     notebooks = sorted((root / 'tutorials').rglob('*.ipynb')) + sorted(

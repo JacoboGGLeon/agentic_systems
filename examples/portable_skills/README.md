@@ -1,4 +1,4 @@
-# Portable skills · Agentic Systems 2.1.11
+# Portable skills · Agentic Systems 2.2.0
 
 Load a local Skill with sibling imports and a versioned capability.
 

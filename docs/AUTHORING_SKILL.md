@@ -1,10 +1,10 @@
-# Choose the authoring Skill · 2.1.11
+# Choose the authoring Skill · 2.2.0
 
 The authoring Skill is a directory of guidance and examples for a coding assistant. A runtime Skill is a Python object made with `toolkit.skill(...)`. Copying the directory does not configure your Agent.
 
 ## Identify the copy
 
-Run `python -m agentic_systems.cli skill info` to inspect the installed SDK bundle. Open the **actual assistant folder** as well. Its SKILL.md heading and front matter identify the target. A heading of `Agentic Systems 2.1.4` identifies the older guidance even when Python reports 2.1.11. Compare the file contents before treating a version label as proof of identity.
+Run `python -m agentic_systems.cli skill info` to inspect the installed SDK bundle. Open the **actual assistant folder** as well. Its SKILL.md heading and front matter identify the target. A heading of `Agentic Systems 2.1.4` identifies the older guidance even when Python reports 2.2.0. Compare the file contents before treating a version label as proof of identity.
 
 | Source | Files | What the comparison established |
 |---|---:|---|

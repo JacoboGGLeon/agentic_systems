@@ -1,4 +1,4 @@
-# Examples by task · Agentic Systems 2.1.11
+# Examples by task · Agentic Systems 2.2.0
 
 [Start with one Tool](../docs/ONBOARDING_FIRST_RUN.md) · [Install the checkout](../INSTALL.md#run-this-checkout) · [Run a lesson](../docs/EXAMPLES_GUIDE.md) · [Notebooks](../docs/NOTEBOOKS.md)
 

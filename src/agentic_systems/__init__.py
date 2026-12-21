@@ -1,4 +1,4 @@
-"""Agentic Systems 2.1.11: one construction and execution grammar."""
+"""Agentic Systems 2.2.0: one construction and execution grammar."""
 from importlib import import_module as _import_module
 from typing import TYPE_CHECKING
 
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 del TYPE_CHECKING
 
-__version__ = "2.1.11"
+__version__ = "2.2.0"
 __all__ = ["tool", "skill", "load_skill", "Agent", "System",
            "Environment", "Eval", "RunResult", "Context", "Memory", "pause", "runtime", "framework", "model_artifact", "model_server",
            "Graph", "START", "END", "Command", "Send", "__version__"]

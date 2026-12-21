@@ -1,7 +1,7 @@
-# Your first result · Agentic Systems 2.1.11
+# Your first result · Agentic Systems 2.2.0
 
 Use Python 3.10–3.14. Install the SDK in a clean virtual environment using
-[installation instructions](../INSTALL.md). No model account is needed here.
+[checkout installation instructions](../INSTALL.md#run-this-checkout). No model account is needed here.
 
 Save the following blocks in order in `first_result.py`. Run the file after each addition.
 
@@ -9,7 +9,7 @@ Save the following blocks in order in `first_result.py`. Run the file after each
 
 ```python
 import agentic_systems as toolkit
-assert toolkit.__version__ == "2.1.11"
+assert toolkit.__version__ == "2.2.0"
 
 @toolkit.tool
 def increment(value: int) -> dict:

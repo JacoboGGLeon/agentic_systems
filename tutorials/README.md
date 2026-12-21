@@ -1,4 +1,4 @@
-# Tutorials · Agentic Systems 2.1.11
+# Tutorials · Agentic Systems 2.2.0
 
 For [direct Tool evaluation](core/05_eval.md), install [this checkout](../INSTALL.md#run-this-checkout). The PyPI 2.1.11 wheel supports the lesson's Agent examples.
 

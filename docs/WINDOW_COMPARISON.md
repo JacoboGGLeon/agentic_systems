@@ -1,4 +1,4 @@
-# From a window comparison to an evaluated workflow · 2.1.11
+# From a window comparison to an evaluated workflow · 2.2.0
 
 [Install the SDK](../INSTALL.md) and run the local Python blocks in order in one session. Skip the optional Bedrock section to stay offline. If you prefer a smaller example, [start with a single Tool](ONBOARDING_FIRST_RUN.md).
 
@@ -102,7 +102,7 @@ The user's request now determines which operation is useful. We add `profile_ser
 Install the optional integration:
 
 ```bash
-pip install "agentic-systems[bedrock]==2.1.11"
+pip install "agentic-systems[bedrock]==2.2.0"
 ```
 
 Continue with the comparison Tool above. This configuration uses Bedrock and the environment's AWS credential chain.

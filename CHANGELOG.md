@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 (in preparation)
+
+- Evaluate a Tool directly with Eval. Evaluate a Skill through an explicit Agent.
+- Improve CLI dependency diagnostics, Skill delivery and offline notebook execution.
+- Preserve nested execution evidence and share high-resolution deadlines across actors and retries.
+- Keep all existing public exports and signatures. Wallet 1.4.1 requires an earlier SDK.
+
 ## 2.1.11
 
 - Preserve target and judge evidence when Eval acceptance callbacks or judge parsers fail.

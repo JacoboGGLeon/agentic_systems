@@ -1,4 +1,4 @@
-# Independent evaluation · 2.1.11
+# Independent evaluation · 2.2.0
 
 The [local checkout](../INSTALL.md#run-this-checkout) accepts a Tool, Agent, System or Environment. The original PyPI 2.1.11 wheel supports the last three. To follow this page on that wheel, run the setup and skip to the Skill example.
 
