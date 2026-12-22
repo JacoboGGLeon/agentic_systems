@@ -28,7 +28,7 @@ another process with the same working directory to verify persistence.
 
 ```python
 import agentic_systems as toolkit
-import agentic_wallet as aw
+import agentic_wallet as walletkit
 
 @toolkit.tool
 def increment(value: int) -> dict:
@@ -39,20 +39,25 @@ actor = toolkit.Agent(
     "counter", runtime=toolkit.runtime(provider="python-runtime"),
     skills=(toolkit.skill(name="math", tools=(increment,)),),
 )
-with aw.capture(path="./my-wallet") as wallet:
+wallet = walletkit.activate(path="./my-wallet")
+try:
     result = actor.run({"value": 2})
     assert result.ok and result.data["value"] == 3
     assert wallet.execution(result.execution_id).evidence() == result.evidence()
+finally:
+    wallet.deactivate()
 ```
 
 ```python
-import agentic_wallet as aw
+import agentic_wallet as walletkit
 
-reader = aw.open(path="./my-wallet")
+reader = walletkit.open(path="./my-wallet")
 history = reader.history()
 assert history.total == 1
 assert reader.execution(history[0].id).evidence()["data"]["value"] == 3
 ```
+
+With an existing destination, `walletkit.activate()` captures subsequent supported runs in this process. For a temporary destination use `with walletkit.capture(path="./research") as research:`. A boto3 session supplied to Wallet storage selects S3 access. A session supplied to a Systems Bedrock runtime selects IAM for inference. Neither operation starts a notebook kernel.
 
 For CLI checks see [Wallet and SDK diagnostics](docs/CLI.md#wallet-and-sdk-diagnostics).
 For authoring, install the SDK skill with `agentic-systems skill install`
