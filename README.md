@@ -71,9 +71,9 @@ The authoring Skill helps you write applications. Runtime `toolkit.skill(...)` g
 
 ## Wallet compatibility
 
-Wallet 1.4.1 requires Systems 2.1.10 or 2.1.11. Keep that pair in a separate environment. Compatibility with 2.2.0 requires a Wallet update and independent validation.
+For Systems 2.2.0, use the paired Wallet 1.5.0 candidate on Python 3.11–3.14. Follow the [two-wheel installation and readback check](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md#optional-wallet-candidate) with verified local files. Wallet 1.4.1 requires Systems 2.1.10 or 2.1.11. Keep that pair in a separate environment.
 
-For the supported pair, use [Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) when runs need to survive a notebook restart. Wallet captures execution evidence to local files or your S3 prefix, lets another kernel retrieve it, and adds persistent request budgets around inference. Systems defines and executes the work; Wallet stores and queries its history.
+Use [Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) to save execution evidence to local files or an authorized S3 prefix. A second kernel can read it without replaying the workflow. Wallet also provides persistent request budgets for supported transports.
 
 In **2.1.11**, an Eval retains completed target and judge runs even when acceptance or verdict parsing raises an error. The failed evaluation stays failed, with the model response available for diagnosis. The [release notes](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RELEASE_NOTES_2111.md) preserve the earlier strict-JSON failure. The later published-wheel ADA run below passed its positive and negative judges; malformed responses still fail strict parsing.
 

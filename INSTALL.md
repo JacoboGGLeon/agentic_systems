@@ -12,6 +12,54 @@ Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/ac
 
 The [2.1.11 release](https://pypi.org/project/agentic-systems/2.1.11/) remains available with its [matching examples](https://github.com/JacoboGGLeon/agentic_systems/releases/tag/v2.1.11). Use a separate environment for that release and Wallet 1.4.1. The lessons in this checkout target 2.2.0.
 
+## Optional Wallet candidate
+
+For the paired candidate, use a fresh Python 3.11–3.14 environment. Put both
+verified wheels in the current directory. This path works before publication.
+
+```bash
+python -m pip install ./agentic_systems-2.2.0-py3-none-any.whl "./agentic_wallet-1.5.0-py3-none-any.whl[monitor]"
+python -m pip check
+agentic-systems doctor --text
+```
+
+The following check uses a local directory, requires no credentials and makes
+no model calls. Start in a fresh working directory. Run the second block in
+another process with the same working directory to verify persistence.
+
+```python
+import agentic_systems as toolkit
+import agentic_wallet as aw
+
+@toolkit.tool
+def increment(value: int) -> dict:
+    """Increment a counter."""
+    return {"value": value + 1}
+
+actor = toolkit.Agent(
+    "counter", runtime=toolkit.runtime(provider="python-runtime"),
+    skills=(toolkit.skill(name="math", tools=(increment,)),),
+)
+with aw.capture(path="./my-wallet") as wallet:
+    result = actor.run({"value": 2})
+    assert result.ok and result.data["value"] == 3
+    assert wallet.execution(result.execution_id).evidence() == result.evidence()
+```
+
+```python
+import agentic_wallet as aw
+
+reader = aw.open(path="./my-wallet")
+history = reader.history()
+assert history.total == 1
+assert reader.execution(history[0].id).evidence()["data"]["value"] == 3
+```
+
+For CLI checks see [Wallet and SDK diagnostics](docs/CLI.md#wallet-and-sdk-diagnostics).
+For authoring, install the SDK skill with `agentic-systems skill install`
+and add the paired Wallet skill directory alongside it. Keep existing
+destinations intact. Both skills are optional for Python applications.
+
 ## Run this checkout
 
 From the repository root in a fresh environment, install the base SDK for the [first Tool and two Agent modes](docs/ONBOARDING_FIRST_RUN.md).

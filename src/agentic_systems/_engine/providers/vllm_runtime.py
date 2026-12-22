@@ -20,6 +20,7 @@ from agentic_systems._engine.engines.names import VLLM_RUNTIME_ENGINE
 from agentic_systems._engine.providers.conformance import ProviderProfile, provider_profile
 from agentic_systems._engine.providers.openai_runtime import (
     _build_messages,
+    _connection_options,
     _openai_module,
     _openai_tools,
     _run_chat_loop,
@@ -53,7 +54,7 @@ class VLLMRuntimeProvider:
         messages = _build_messages(agent, input)
         runtime = self._runtime(agent)
         tool_defs = _openai_tools(runtime, agent)
-        client = self._client or self._client_from_environment(runtime)
+        client = self._client or self._client_from_environment(runtime, agent)
         result = _run_chat_loop(
             client,
             messages,
@@ -72,7 +73,7 @@ class VLLMRuntimeProvider:
         runtime = self._runtime(agent)
         messages = _build_messages(agent, input)
         tool_defs = _openai_tools(runtime, agent)
-        client = self._async_client or self._async_client_from_environment(runtime)
+        client = self._async_client or self._async_client_from_environment(runtime, agent)
         result = await _run_chat_loop_async(
             client,
             messages,
@@ -93,19 +94,19 @@ class VLLMRuntimeProvider:
         )
         return getattr(runtime, "_runtime", runtime)
 
-    def _client_from_environment(self, runtime: Any | None = None) -> Any:
-        openai = _openai_module()
-        return openai.OpenAI(
-            base_url=_runtime_base_url(runtime),
-            api_key=_runtime_api_key(runtime),
-        )
+    def _connection(self, runtime: Any, agent: Any) -> dict[str, str]:
+        options = _connection_options(agent, self.system)
+        if "base_url" not in options:
+            options["base_url"] = _runtime_base_url(runtime)
+        if "api_key" not in options:
+            options["api_key"] = _runtime_api_key(runtime)
+        return options
 
-    def _async_client_from_environment(self, runtime: Any | None = None) -> Any:
-        openai = _openai_module()
-        return openai.AsyncOpenAI(
-            base_url=_runtime_base_url(runtime),
-            api_key=_runtime_api_key(runtime),
-        )
+    def _client_from_environment(self, runtime: Any | None = None, agent: Any = None) -> Any:
+        return _openai_module().OpenAI(**self._connection(runtime, agent))
+
+    def _async_client_from_environment(self, runtime: Any | None = None, agent: Any = None) -> Any:
+        return _openai_module().AsyncOpenAI(**self._connection(runtime, agent))
 
 
 def _runtime_base_url(runtime: Any | None) -> str:

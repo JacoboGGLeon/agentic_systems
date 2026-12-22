@@ -26,6 +26,6 @@ An Agent can have a graph or a runtime. A System can compose either kind. All 21
 
 Install the [matching SDK and optional applications](../INSTALL.md#run-this-checkout) together. Export the authoring Skill from that installation to a fresh destination. Keep any existing Skill folder until you have reviewed local changes. Existing code that wraps a Tool in an Agent may keep doing so.
 
-Wallet 1.4.1 requires Systems 2.1.10 or 2.1.11. Keep applications that depend on it in a separate environment until a compatible Wallet release is verified. Preserve their stores, budget identifiers and checkpoints.
+Wallet 1.4.1 requires Systems 2.1.10 or 2.1.11. Keep those applications in a separate environment. The [Wallet 1.5.0 candidate](../INSTALL.md#optional-wallet-candidate) targets Systems 2.2.0 on Python 3.11–3.14. Preserve existing stores, budget identifiers and checkpoints.
 
 See [validation scope](VALIDATION_220.md) for the distinction between offline checks and provider acceptance.

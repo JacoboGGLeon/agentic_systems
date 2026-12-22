@@ -13,4 +13,4 @@ This is the offline feature release track. A version string alone does not certi
 
 No new inference is authorized by this policy. The [2.1.11 validation](VALIDATION_2111.md), [dated ADA results](VALIDATION_ADA_2026-12-17.md), previous GPU campaigns and their failures belong to their original artifacts. They cannot certify 2.2.0. No live provider, cloud persistence, cross-kernel Wallet recovery or distributed Spark acceptance is claimed here.
 
-Wallet 1.4.1 constrains Systems to 2.1.10–2.1.11. Test any future compatible version separately with a persistent budget and explicit authorization before advertising a joint release. Never reset earlier counters to rerun a campaign.
+Wallet 1.4.1 constrains Systems to 2.1.10–2.1.11. The [Wallet 1.5.0 candidate](../INSTALL.md#optional-wallet-candidate) is validated separately. Its offline checks do not certify live inference or storage. Keep live results attached to their original wheel hashes and budgets. Never reset earlier counters to rerun a campaign.
