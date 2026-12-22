@@ -45,13 +45,18 @@ def _root_expired():
     return deadline is not None and time.perf_counter() >= deadline
 
 
-def _backoff_delay(scheduler):
+def _backoff_delay(scheduler, *, attempt=None):
     deadline = _EXECUTION_DEADLINE.get()
     if deadline is None:
         return float(scheduler.backoff_s)
     remaining = deadline - time.perf_counter()
-    if remaining <= 0:
-        raise SchedulerTimeoutError("Shared run deadline exceeded before retry")
+    # A clipped sleep can wake early on Windows. Never schedule a retry
+    # whose earliest permitted start is at or beyond the root deadline.
+    if remaining <= 0 or (attempt is not None and scheduler.backoff_s >= remaining):
+        error = SchedulerTimeoutError("Shared run deadline exceeded before retry")
+        if attempt is not None:
+            _annotate_exception(error, attempt, timed_out=True)
+        raise error
     return min(float(scheduler.backoff_s), remaining)
 
 class SchedulerTimeoutError(TimeoutError):
@@ -201,7 +206,7 @@ def execute_sync(
                 _annotate_exception(exc, attempt, timed_out=False)
                 raise
         if scheduler.backoff_s:
-            time.sleep(_backoff_delay(scheduler))
+            time.sleep(_backoff_delay(scheduler, attempt=attempt))
 
     if last_value is not None:  # pragma: no cover - defensive fallback.
         return last_value, _scheduler_meta(
@@ -261,7 +266,7 @@ async def execute_async(
                 _annotate_exception(exc, attempt, timed_out=False)
                 raise
         if scheduler.backoff_s:
-            await asyncio.sleep(_backoff_delay(scheduler))
+            await asyncio.sleep(_backoff_delay(scheduler, attempt=attempt))
     if last_exc is not None:  # pragma: no cover - defensive fallback.
         raise last_exc
     raise RuntimeError(

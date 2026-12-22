@@ -2,6 +2,17 @@
 
 The SDK installs `agentic-systems`. Run it in the environment containing the SDK.
 
+## Wallet and SDK diagnostics
+
+With the [paired wheels](../INSTALL.md#optional-wallet-candidate), use
+`agentic-systems doctor` to inspect SDK dependencies and provider configuration
+offline. Use `agentic-wallet doctor` to inspect the configured storage identity
+in read-only mode. A configured S3 destination may contact AWS. Neither command
+requests inference by default. Wallet budgets do not cover direct HTTP probes
+from Systems Doctor. Keep `--live` for separately authorized tests.
+
+## SDK commands
+
 | Command | Result | Boundary |
 | --- | --- | --- |
 | `version` | Version of the loaded SDK | Works before runtime dependencies are available |

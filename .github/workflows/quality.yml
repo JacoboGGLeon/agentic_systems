@@ -39,6 +39,8 @@ jobs:
           tests/current/test_skill_distribution.py
           tests/current/test_graph_retry_evidence.py
           tests/current/test_episode_lifecycle.py
+          tests/current/test_retry_window.py
+          tests/current/test_provider_connections.py
           tests/grammar214/test_contracts.py::test_scheduler_does_not_reset_root_deadline_between_retries
           --junitxml=.tmp/windows-portability.xml
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

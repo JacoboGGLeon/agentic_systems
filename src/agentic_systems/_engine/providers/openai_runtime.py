@@ -56,6 +56,21 @@ def openai_environment_snapshot() -> dict[str, Any]:
     }
 
 
+def _connection_options(agent: Any, system: Any) -> dict[str, str]:
+    """Forward explicit per-agent settings and leave unset options to the client."""
+    config = getattr(agent, "runtime_config", None)
+    if config is None:
+        config = getattr(system, "runtime_config", None)
+    options = {}
+    endpoint = getattr(config, "endpoint", None)
+    if endpoint:
+        options["base_url"] = str(endpoint)
+    key = getattr(config, "api_key", None)
+    if key is not None:
+        options["api_key"] = key.get_secret_value() if hasattr(key, "get_secret_value") else str(key)
+    return options
+
+
 class OpenAIRuntimeProvider:
     """Direct OpenAI chat-completions tool-loop provider."""
 
@@ -81,7 +96,7 @@ class OpenAIRuntimeProvider:
     ) -> RunResult:
         messages = _build_messages(agent, input)
         tool_defs = _openai_tools(self._runtime(agent), agent)
-        client = self._client or _openai_module().OpenAI()
+        client = self._client or _openai_module().OpenAI(**_connection_options(agent, self.system))
         return _run_chat_loop(
             client,
             messages,
@@ -100,7 +115,7 @@ class OpenAIRuntimeProvider:
             client = self._async_client
         else:
             openai = _openai_module()
-            client = openai.AsyncOpenAI()
+            client = openai.AsyncOpenAI(**_connection_options(agent, self.system))
         messages = _build_messages(agent, input)
         tool_defs = _openai_tools(self._runtime(agent), agent)
         return await _run_chat_loop_async(
