@@ -13,7 +13,7 @@
 
 **Build intelligent systems in Python and inspect how each decision was made.** Agentic Systems gives you a small computational grammar for combining functions, graphs and language models. You decide which steps follow rules, which call a model and which need independent evaluation.
 
-Imagine a receiving dock. A scanner counts pairs of items. An operator adds one missed pair. A rule converts pairs to units. A model might help interpret a handwritten note, but the arithmetic and the acceptance rule belong in Python. You can give each step its own execution strategy and keep a record of the whole run.
+**Would you pay this $2,500 invoice?** You ordered 100 units at $25 each. The supplier billed all 100. Your warehouse counted 92. Find the discrepancy, investigate the supplier’s promise and test the decision before another invoice arrives.
 
 [Install](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) · [Build the example](#from-zero-to-hero) · [Choose a runtime](#runtime-and-providers) · [Tutorials](#tutorials) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [CLI](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/CLI.md)
 
@@ -43,24 +43,23 @@ Check the reported interpreter and SDK version before continuing. The walkthroug
 
 ## Why Agentic Systems
 
-When the receiving report says seven items, where did the eighth go? Follow the input to each Tool, inspect the order of operations, then check the rule that accepted or rejected the result.
+Which rule flagged the invoice? Can you reproduce the decision after the supplier responds?
 
 Every example below produces a run you can inspect. You can start with one function, reuse it inside an Agent and put the Agent in a System. The same operation can be tested on its own. When a case fails, you can follow its execution record back to the step that produced the value.
 
 ## A grammar you can execute
 
-```text
-Tool                 one operation with structured input
-Skill                a group of operations an actor can use
-
-Agent
-  graph   ───► nodes and edges choose the path through a capability
-  runtime ───► Python or a model executes the capability
-
-System    ───► coordinates capabilities in an application graph
-Environment ► supplies records and controls when a round stops
-Eval      ───► checks a Tool, Agent, System or Environment
-RunResult ───► carries data, errors, usage and execution evidence
+```mermaid
+flowchart LR
+    accTitle: Tools power graph and runtime Agents that compose a System
+    T[Tool] --> G[Graph]
+    T --> K[Skill]
+    K --> R[Runtime]
+    G --> A[Agent]
+    R --> A
+    A --> S[System]
+    S --> E[Environment]
+    S --> V[Eval]
 ```
 
 These pieces can be used independently. You can run a Tool directly, compose Agents without a provider account, or evaluate a System without introducing an Environment.
@@ -73,7 +72,7 @@ These pieces can be used independently. You can run a Tool directly, compose Age
 | Where does a model belong? | Inside any node that needs one. Other nodes can stay deterministic. | In the runtime of the actor that needs it. |
 | What can another workflow reuse? | A capability with its own internal steps. | An actor with its own instructions, Skills and execution limits. |
 
-A **composed Agent** owns a capability such as correcting a count. A **System** owns the application workflow, such as receiving a shipment. Both can use graphs. The distinction is the responsibility you want to expose. A warehouse can reuse the same counter in receiving, inventory and returns.
+A **composed Agent** owns a capability such as reconciling quantities. A **System** owns the application workflow, such as receiving a shipment. Both can use graphs. The distinction is the responsibility you want to expose. A warehouse can reuse the same check in receiving, inventory and returns.
 
 ## What you can build
 
@@ -86,92 +85,113 @@ A **composed Agent** owns a capability such as correcting a count. A **System** 
 
 ## From zero to hero
 
-Save the Python blocks in order in `receiving.py`. Run `python receiving.py` after each section. The input is three scanned pairs. The correction rule adds one missed pair. The expected total is eight individual items.
+Run the blocks in order in one Python file. The investigation works offline. Level 3 also shows how to bring in a model when you have credentials and a request budget.
 
-### 1. Start with one Tool
+### Level 1 — Catch a $200 discrepancy in one call
 
 ```python
 import agentic_systems as toolkit
 
 @toolkit.tool
-def increment(value: int) -> dict:
-    """Include one missed pair in the count."""
-    return {"value": value + 1}
+def reconcile(invoiced: int, received: int, unit_usd: int) -> dict:
+    """Flag billed units missing from the delivery."""
+    if min(invoiced, received, unit_usd) < 0:
+        raise ValueError("Quantities and price must be nonnegative")
+    missing = max(invoiced - received, 0)
+    return {"missing": missing, "disputed_usd": missing * unit_usd}
 
-result = increment.run({"value": 3})
-assert result.ok and result.data == {"value": 4}
+invoice = {"invoiced": 100, "received": 92, "unit_usd": 25}
+
+result = reconcile.run(invoice)
+assert result.ok and result.data == {"missing": 8, "disputed_usd": 200}
 print(result.data)
 ```
 
-**User input** is `{"value": 3}`. **Agentic Systems output** is `{"value": 4}`. The count is still in pairs. If a Tool fails, inspect `result.errors` before reading its data.
+### Level 2 — Give the warehouse its own Agent
 
-### 2. Let a graph control an Agent
+Wrap the same Tool in a graph. The warehouse controls how to check a delivery. Finance can reuse that check without knowing its steps.
 
 ```python
 from pydantic import BaseModel
 
-class Count(BaseModel):
-    value: int
+class Invoice(BaseModel):
+    invoiced: int
+    received: int
+    unit_usd: int
+    missing: int = 0
+    disputed_usd: int = 0
+    action: str = "pending"
 
-steps = toolkit.Graph(Count)
-steps.add_node("add_missed_pair", increment)
-steps.add_edge(toolkit.START, "add_missed_pair")
-steps.add_edge("add_missed_pair", toolkit.END)
+steps = toolkit.Graph(Invoice)
+steps.add_node("compare", reconcile)
+steps.add_edge(toolkit.START, "compare")
+steps.add_edge("compare", toolkit.END)
 
-counter = toolkit.Agent("counter", graph=steps)
-assert counter.run({"value": 3}).data == {"value": 4}
+warehouse = toolkit.Agent("warehouse", graph=steps)
+assert warehouse.run(invoice).data["missing"] == 8
 ```
 
-The graph currently has one path. If a later version needs a second scan, the routing decision belongs inside this capability. See [conditional Agent flows](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/core/02_agent_flows.md).
+### Level 3 — Eight units are missing. What did the supplier promise?
 
-### 3. Give a second Agent a Skill and a runtime
+> Eight units were damaged in transit. We will ship replacements on Friday.
+
+Friday is the **dispatch date**. Promising delivery by Friday would mislead the customer. Give a model the narrow task of reading the note. Keep the amount and the payment recommendation under Python control.
+
+```python
+note = "Eight units were damaged in transit. We will ship replacements on Friday."
+
+def investigate(model):
+    investigator = toolkit.Agent(
+        "investigator",
+        runtime=toolkit.runtime(provider="openai-runtime", model=model,
+                                max_turns=1, max_tokens=256, max_retries=0),
+        framework=toolkit.framework("native"),
+        instructions="Quote the cause and the shipping commitment. Is arrival confirmed?",
+    )
+    return investigator.run(note)
+```
+
+Only calling `investigate(model)` sends the note. See [runtime setup](#runtime-and-providers) first. In the offline workflow, Finance recommends review whenever units are missing. Nothing here moves money.
 
 ```python
 @toolkit.tool
-def unpack_pairs(value: int) -> dict:
-    """Convert pairs to individual items."""
-    return {"value": value * 2}
+def recommend(missing: int, invoiced: int = 0, received: int = 0,
+              unit_usd: int = 0, disputed_usd: int = 0, action: str = 'pending') -> dict:
+    """Send short deliveries to a reviewer."""
+    return {"action": "review" if missing else "clear"}
 
-packing = toolkit.skill(name="packing", tools=(unpack_pairs,))
-unpacker = toolkit.Agent(
-    "unpacker",
-    runtime=toolkit.runtime(provider="python-runtime"),
-    skills=(packing,),
-)
-assert unpacker.run({"value": 4}).data == {"value": 8}
+policy = toolkit.skill(name="payment_policy", tools=(recommend,))
+finance = toolkit.Agent("finance", runtime=toolkit.runtime(provider="python-runtime"),
+                        skills=(policy,))
+assert finance.run({"missing": 8}).data["action"] == "review"
 ```
 
-This Agent has one operation. The Python runtime applies it directly. An Agent takes exactly one of `graph` and `runtime`. Different Agents can make different choices in the same application.
+### Level 4 — Give Finance a decision it can explain
 
-### 4. Connect both Agents in a System
-
-```text
-                 System · receiving
-    ┌───────────────────────────────────────────────┐
-    │   Agent · counter          Agent · unpacker   │
-3 ──┼─► graph ───► increment ─4─► runtime ─► Skill ─┼─► 8
-    │               +1 pair                 ×2      │
-    └───────────────────────────────────────────────┘
-         pairs in                       items out
+```mermaid
+flowchart LR
+    accTitle: Warehouse flags eight units and Finance requests review of USD 200
+    A["100 billed / 92 received"] --> B["Warehouse"]
+    B -->|"8 missing"| C["Finance"]
+    C --> D["Review USD 200"]
 ```
 
 ```python
-workflow = toolkit.Graph(Count)
-workflow.add_node("correct", counter)
-workflow.add_node("unpack", unpacker)
-workflow.add_edge(toolkit.START, "correct")
-workflow.add_edge("correct", "unpack")
-workflow.add_edge("unpack", toolkit.END)
+workflow = toolkit.Graph(Invoice)
+workflow.add_node("count", warehouse)
+workflow.add_node("decide", finance)
+workflow.add_edge(toolkit.START, "count")
+workflow.add_edge("count", "decide")
+workflow.add_edge("decide", toolkit.END)
 
-receiving = toolkit.System("receiving", graph=workflow)
-answer = receiving.run({"value": 3})
-assert answer.ok and answer.data == {"value": 8}
+audit = toolkit.System("invoice_review", graph=workflow)
+answer = audit.run(invoice)
+assert answer.ok and answer.data["action"] == "review"
+assert answer.data["disputed_usd"] == 200
 print(answer.data)
 ```
 
-Order matters here. Adding the missed pair after unpacking would give seven. A test of the individual Tools alone would miss that composition error.
-
-### 5. Inspect a run and recover its evidence
+### Level 5 — Reconstruct the decision without rerunning it
 
 ```python
 assert answer.check_invariants().ok
@@ -182,68 +202,52 @@ assert recovered.usage["inference_requests"] == 0
 print(recovered.execution_id)
 ```
 
-Use `answer.walk()` to inspect the nested executions. Restoring the saved record lets you inspect what happened without invoking either Agent again. Keep sensitive inputs and outputs in an appropriate storage location.
+For recovery after a restart, [capture this case in Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero).
 
-### 6. Evaluate the Tool, the Skill in use and the whole workflow
+### Level 6 — Prove the policy catches the wrong decision
 
 ```python
-def check_quantity(name, target, start, expected):
-    cases = ({"input": {"value": start}, "expected": {"data": {"value": expected}}},)
+def check(name, target, inputs, expected):
+    cases = ({"input": inputs, "expected": {"data": expected}},)
     return toolkit.Eval(name, unit=target, cases=cases).run()
 
-operation = check_quantity("check_increment", increment, 3, 4)
-capability = check_quantity("check_packing", unpacker, 4, 8)
-application = check_quantity("check_receiving", receiving, 3, 8)
+operation = check("amount", reconcile, invoice, {"missing": 8, "disputed_usd": 200})
+capability = check("policy", finance, {"missing": 8}, {"action": "review"})
+expected = dict(invoice, missing=8, disputed_usd=200, action="review")
+application = check("workflow", audit, invoice, expected)
 assert operation.ok and capability.ok and application.ok
 assert operation.usage["tool_calls"] == 1
-
-wrong_order = check_quantity("reject_seven", receiving, 3, 7)
-assert not wrong_order.ok
-assert wrong_order.check_invariants().ok
+wrong = check("premature_clearance", audit, invoice, dict(expected, action="clear"))
+assert not wrong.ok and wrong.check_invariants().ok
 ```
 
-```text
-Tool             3 pairs ──► 4 pairs     PASS
-Agent            4 pairs ──► 8 items     PASS
-System           3 pairs ──► 8 items     PASS
-Negative check   expected 7, received 8  REJECTED
-```
+The Skill runs through Finance. The last Eval deliberately expects clearance and must fail.
 
-Version 2.2.0 adds direct Tool evaluation. A Skill groups Tools and instructions. Evaluate it through an explicit Agent so the test includes the runtime that uses it. The last case deliberately expects seven. The System still returns eight and Eval rejects the expectation. [Inspect failed cases and judge evidence](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/EVALUATION.md).
-
-### 7. Process a sequence of deliveries
+### Level 7 — Stop the batch at $250 in disputes
 
 ```python
-batch = toolkit.Graph(Count)
-batch.add_node("receive", receiving)
-batch.add_edge(toolkit.START, "receive")
-batch.add_edge("receive", toolkit.END)
+batch = toolkit.Graph(Invoice)
+batch.add_node("audit", audit)
+batch.add_edge(toolkit.START, "audit")
+batch.add_edge("audit", toolkit.END)
 
 def update(state, record, result):
-    return {"items": state["items"] + result.data["value"]}
+    return {"usd": state["usd"] + result.data["disputed_usd"]}
 
 def stop(state, result):
-    return state["items"] >= 12
+    return state["usd"] >= 250
 
-deliveries = toolkit.Environment(
-    "deliveries", graph=batch,
-    records=({"value": 3}, {"value": 1}, {"value": 5}),
-    state={"items": 0}, update=update, stop=stop, max_steps=3,
+queue = toolkit.Environment(
+    "queue", graph=batch,
+    records=(invoice, dict(invoice, received=98), dict(invoice, received=90)),
+    state={"usd": 0}, update=update, stop=stop, max_steps=3,
 )
-round_result = deliveries.run()
-assert round_result.ok
-assert len(round_result.data["outputs"]) == 2
-assert round_result.data["summary"]["state"]["items"] == 12
+round_result = queue.run()
+assert round_result.ok and len(round_result.data["outputs"]) == 2
+assert round_result.data["summary"]["state"]["usd"] == 250
 ```
 
-```text
-Record       Pairs    Corrected    Items    Running total
-   1           3          4          8            8
-   2           1          2          4           12  ◄ stop
-   3           5          ·          ·            ·
-```
-
-The first two deliveries yield eight and four items. The stop rule fires at twelve, so the third record stays unprocessed. [Environment walkthrough](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/core/04_environment.md).
+The second invoice adds $50 to the original $200. The third waits for review.
 
 ## Core model
 
@@ -269,28 +273,7 @@ Provider selection determines where inference runs. Framework selection determin
 | `bedrock-runtime` | Bedrock extra, region and either IAM session or API key | [Bedrock](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/providers/03_bedrock.md) |
 | `vllm-runtime` | Client and a separately running compatible endpoint | [vLLM](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/providers/04_vllm_serving.md) |
 
-For example, to give a model a choice of operations, construct an actor and leave execution to a separately budgeted run. This block defines a **factory**. Running the file does not invoke it or send a request.
-
-```python
-def make_assistant(model):
-    operations = toolkit.skill(name="warehouse", tools=(increment, unpack_pairs))
-    return toolkit.Agent(
-        "warehouse_assistant",
-        runtime=toolkit.runtime(
-            provider="openai-runtime", model=model,
-            max_turns=2, max_tool_calls=1, max_tokens=256, max_retries=0,
-        ),
-        framework=toolkit.framework("native"),
-        instructions="Use one operation requested by the operator. Preserve the count.",
-        skills=(operations,),
-    )
-```
-
-```text
-Operator request ──► Agent ──► runtime ──► model
-                      ▲                     │
-                      └── Tool result ◄── chosen operation
-```
+Call `investigate(model)` from Level 3 only after configuring the OpenAI extra and credentials. Check the returned evidence before relying on the interpretation.
 
 With Bedrock, supplying `session=` alone selects IAM. An explicit `api_key=` selects the actor's own bearer credential. Combining both raises an error. Keep credentials outside notebooks and source files. Review [provider boundaries](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/INTEGRATIONS.md) before enabling real calls.
 

@@ -29,7 +29,7 @@ with redirect_stdout(log):
     first = {}
     for block in intro:
         exec(compile(block, 'README:first_tool', 'exec'), first)
-    assert first['result'].ok and first['result'].data == {'value': 4}
+    assert first['result'].ok and first['result'].data == {'missing': 8, 'disputed_usd': 200}
     assert len(steps) == 4
     short = {}
     for step in steps:

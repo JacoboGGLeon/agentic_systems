@@ -15,6 +15,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def check_description(dist, package):
     source = (ROOT / "README.md").read_text(encoding="utf-8")
+    import hashlib
+
+    def static_image(match):
+        diagram = match[1]
+        key = hashlib.sha256(diagram.encode()).hexdigest()[:16]
+        file = f"docs/assets/flow-{key}.png"
+        assert (ROOT / file).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), file
+        title = re.search(r"accTitle: (.+)", diagram)[1]
+        return f"![{title}](https://raw.githubusercontent.com/JacoboGGLeon/{package}/main/{file})"
+
+    description, count = re.subn(r"^```mermaid\n(.*?)\n```$", static_image, source, flags=re.M | re.S)
+    assert count >= 2
+    assert description == (ROOT / "README.pypi.txt").read_text(encoding="utf-8")
+    assert render(description).count("/docs/assets/flow-") == count
+    print(f"{count} Mermaid diagrams matched to PyPI images")
     wheel, = dist.glob(f"{package}-*.whl")
     sdist, = dist.glob(f"{package}-*.tar.gz")
     with zipfile.ZipFile(wheel) as archive:
@@ -27,8 +42,8 @@ def check_description(dist, package):
         message = message_from_bytes(raw)
         assert message["Description-Content-Type"].startswith("text/markdown")
         body = message.get_payload(decode=True).decode("utf-8").replace("\r\n", "\n")
-        assert body.rstrip() == source.rstrip(), message["Name"]
-    for html in (MarkdownIt("gfm-like").render(source), render(source)):
+        assert body.rstrip() == description.rstrip(), message["Name"]
+    for html in (MarkdownIt("gfm-like").render(source), render(description)):
         assert html and "<h1" in html and "<table>" in html and "<pre" in html
         assert "From zero to hero" in html and "Installation" in html
     for target in re.findall(r'\]\(([^)]+)\)|(?:href|src)="([^"]+)"', source):
