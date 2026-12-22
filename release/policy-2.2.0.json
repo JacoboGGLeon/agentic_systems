@@ -1,7 +1,7 @@
 {
   "release": "2.2.0",
   "mode": "offline-verified-feature-release",
-  "reference_commit_sha": "82d4d5a38b82f0c1f76ccf9595033abbd3a1a4fc",
+  "reference_commit_sha": "a50d5315995b7116035197ddbf19c83caea6c29a",
   "reference_python_sha256": {
     "agentic_systems/__init__.py": "61dff4ae6f6ced33dab8edf0ceb843589072068e78ff24edc3c94a280980d35a",
     "agentic_systems/_bundled_skills/agentic-systems/assets/eval_recipes.py": "e92fc4f73a4266dae480f9a3cf1a5489eecb53f54c3a1b58d4bfda028bb89873",
@@ -74,9 +74,9 @@
     "agentic_systems/_engine/providers/bedrock_runtime.py": "6450f06babb7976acb3b3fa5299718bcc7824e6f2dc4b12d89d850598f0981c8",
     "agentic_systems/_engine/providers/conformance.py": "812b98fae6447dac6937a86d6bec0c38a306a23d96077f223228c8f95dcf065b",
     "agentic_systems/_engine/providers/ollama_runtime.py": "668b5f15e99303dfd4163fc16cbf0df1cc6df4556b05abe3ff2e0886c31b22fc",
-    "agentic_systems/_engine/providers/openai_runtime.py": "8407a47e659c0608ca98626ed6babd2d919402837a4ab71d58fd4ac071a510a4",
+    "agentic_systems/_engine/providers/openai_runtime.py": "739c8bb303f5517d2c2028956bdb52b443a246771cb30f49432c85f8640b30ee",
     "agentic_systems/_engine/providers/python_runtime.py": "3abc67b565a0c6bdf08e13586b2eb9ab9b66e67ace2c5f002e17303c666ad354",
-    "agentic_systems/_engine/providers/vllm_runtime.py": "8ab4311549c35e36f858116762e769677815ae4cc6e4df16e07e8fae6a599ba9",
+    "agentic_systems/_engine/providers/vllm_runtime.py": "556f02122e26dd47bafd42a658bb613ced80086c9b0bbf9216c023efabd88473",
     "agentic_systems/_engine/registry.py": "043791ccec2cac937c492293086c3d47e0ccefc19b34d86753e02b7a4c3c08f6",
     "agentic_systems/_engine/results.py": "b767a1e3ee60585cf266452cb3b8b93d1b693e49a18516bfa42c82eaa9e25399",
     "agentic_systems/_engine/schemas/__init__.py": "2d4dbcb35c881e9c95c823d319ec442a563a2c36699636107183baf3f7eef7eb",
@@ -115,6 +115,14 @@
   "stable_init_sha256": "f01d13dec8b4ebb9d9144b31e1b4431493b562003827ea3820b6953c9ab03203",
   "new_live_inference": false,
   "executable_reviews": [
+    {
+      "file": "agentic_systems/_engine/providers/openai_runtime.py",
+      "review": "Forward explicit endpoint and key to native sync and async clients per invocation. Preserve injected clients and default settings. Synthetic credentials stay out of execution evidence."
+    },
+    {
+      "file": "agentic_systems/_engine/providers/vllm_runtime.py",
+      "review": "Resolve native client options from each agent with existing runtime and environment fallbacks. Offline checks cover isolated clients and endpoint-scoped budgets."
+    },
     {
       "file": "agentic_systems/__init__.py",
       "review": "2.2.0 identity and lazy public imports preserving the export list."
