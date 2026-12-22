@@ -1,7 +1,7 @@
 {
   "release": "2.2.0",
   "mode": "offline-verified-feature-release",
-  "reference_commit_sha": "1425ec2e9c533b9e797f325194a9f2de85b78445",
+  "reference_commit_sha": "0fe6d370b7880dc8cb9441fa3b683f3e105c2cac",
   "reference_python_sha256": {
     "agentic_systems/__init__.py": "61dff4ae6f6ced33dab8edf0ceb843589072068e78ff24edc3c94a280980d35a",
     "agentic_systems/_bundled_skills/agentic-systems/assets/eval_recipes.py": "e92fc4f73a4266dae480f9a3cf1a5489eecb53f54c3a1b58d4bfda028bb89873",
@@ -108,7 +108,7 @@
     "agentic_systems/_results.py": "2445cf437c1e74dc24a3b037af6a13e7bf9e071998496fe4bab0a9bc61485b6e",
     "agentic_systems/_session.py": "07fc2a7220d4731800d52539513f0385d8ef6e9378db895f388cdefd4c53392f",
     "agentic_systems/_skill_distribution.py": "dc71554ef228ba8f60dc08326dd5a798d685b59378c1649131c69fd389e9ba39",
-    "agentic_systems/_tools.py": "c92991d124434e59f8da5b7c2bd1c8b6304c252a10bda474cdae83e27731e06d",
+    "agentic_systems/_tools.py": "6b2684aeec4097227d0ec1acb9225ecdcdcadf597726fda8b6c209665ca2f113",
     "agentic_systems/cli.py": "108f42a7f0d34928a31bbc1045db58a9776b9f4218098c81a85a9e88a1eb5d94",
     "agentic_systems/_doctor_providers.py": "5cacd28421d197733b819ef3aac9a78c4d276b0ffb4bd528ba5e70f8985227b9"
   },
@@ -186,17 +186,21 @@
     {
       "file": "agentic_systems/_doctor_providers.py",
       "review": "Local allowlisted configuration presence, explicit model-list and single-provider inference probes, bounded transport and redacted failure reporting. Offline tests use synthetic settings and transport doubles."
+    },
+    {
+      "file": "agentic_systems/_tools.py",
+      "review": "Scope an optional keyword-only Context to one direct Tool call. Keep inherited graph context and existing input schemas. Store fingerprint and sources for explicit calls. Test sync/async isolation and nested overrides."
     }
   ],
   "reference_resource_sha256": {
-    "agentic_systems/_bundled_skills/agentic-systems/SKILL.md": "0ac4361b9f8db702c267c7d1e6928b6aecc7eace002a731adfeb638c26137bea",
+    "agentic_systems/_bundled_skills/agentic-systems/SKILL.md": "b4be5dae88b82f5a6b437dc995cec4a21b82de84f04bd9faf3fce144865c248b",
     "agentic_systems/_bundled_skills/agentic-systems/agents/openai.yaml": "b83891575a774ea0c885548aa033fda695fe7474a1c0aa04bedd04d8716b059a",
     "agentic_systems/_bundled_skills/agentic-systems/assets/application-layout.txt": "5db8619fb603afef4788b9f2e705c6110d5e58ab9efa7e76e782d714e1881508",
     "agentic_systems/_bundled_skills/agentic-systems/assets/logo_agentic_systems.png": "86d004f138b0f0a4e9c19e65ad7860c83ebcc8c2f2be6ad5eefd754e46a721e7",
     "agentic_systems/_bundled_skills/agentic-systems/references/actor-recipes.md": "b354abae4c620ecbe4cdf8c0bc56c75517b001e75b081316f5ad90702de2bfa6",
     "agentic_systems/_bundled_skills/agentic-systems/references/ada-validation.md": "c7c2cfc5a59be1b3890c578d19586730f127370791774c9470b0faee1bf7efb6",
     "agentic_systems/_bundled_skills/agentic-systems/references/conceptual-model.md": "8baec95227d913ee3b08fb750fb7abe39f1cebdeb790ebb7056d40cdde13e021",
-    "agentic_systems/_bundled_skills/agentic-systems/references/execution-results.md": "a6747ee6c8fc12c7d2c0d438567dce9f7bf26a589006d6100a910ecfa3679150",
+    "agentic_systems/_bundled_skills/agentic-systems/references/execution-results.md": "20c6b7281f8936624924f56ac53208c1d95122411c03991e0118951b9a497e2e",
     "agentic_systems/_bundled_skills/agentic-systems/references/project-contract.md": "9dd095decb242a56c2006ce030cee981d093400fb5afe4fe5724e6898e1303f9",
     "agentic_systems/_bundled_skills/agentic-systems/references/provider-framework.md": "c624751a49ad89b649a2109d0faa8b6290c3b21fe6834718a89d240cd0ec6cac",
     "agentic_systems/_bundled_skills/agentic-systems/references/release-distribution.md": "8f1a596bc8c38f07b6bcfd133b19498644587266e4ecb68de81504609cbd4b71",

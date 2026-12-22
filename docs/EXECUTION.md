@@ -6,7 +6,9 @@ Definitions describe work. compile() prepares and validates integrated structure
 |---|---|---|---|---|
 | Agent / System | compile() | run(input=None, *, timeout_s=None) | arun(input=None, *, timeout_s=None) | inspect() |
 | Environment / Eval | compile() | run(*, timeout_s=None) | arun(*, timeout_s=None) | inspect() |
-| Tool | Not exposed | run(input=None) | arun(input=None) | inspect() |
+| Tool | Not exposed | run(input=None, *, context=None) | arun(input=None, *, context=None) | inspect() |
+
+For a Tool declaring `*, context: toolkit.Context`, pass a Context separately from business input. Both `check.run({"quantity": 4}, context=morning)` and `await check.arun({"quantity": 4}, context=morning)` use the supplied snapshot for that invocation. A dictionary passed as context raises TypeError. Omitting it or passing None preserves the surrounding graph context, or an empty Context outside a run. An explicit override leaves the surrounding scope unchanged. The result records its fingerprint and sources in `meta["context"]`. Data returned by the Tool still appears in evidence. Keep secrets out of Context and source identifiers.
 
 Environment uses configured records; Eval uses configured cases. Skills and Context are not executable owners.
 

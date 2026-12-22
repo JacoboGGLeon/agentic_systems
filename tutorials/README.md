@@ -1,20 +1,16 @@
 # Tutorials · Agentic Systems 2.2.0
 
-For [direct Tool evaluation](core/05_eval.md), install [this checkout](../INSTALL.md#run-this-checkout). The PyPI 2.1.11 wheel supports the lesson's Agent examples.
+[Install the SDK](../INSTALL.md#run-this-checkout) and open [your first notebook](core/00_start.ipynb) with a fresh kernel. Run cells in order. The [notebook index](../docs/NOTEBOOKS.md) pairs every executable notebook with its generated reading view.
 
-Start with core/00 and run cells in order. Each lesson exposes input → process → output and executable assertions. Use `import agentic_systems as toolkit`; LangGraph is the sole graph orchestrator.
+[Advanced tutorial: investigate a disputed invoice](../docs/INVOICE_AUDIT.md)
 
-Install the SDK and extras using [installation instructions](../INSTALL.md). Core lessons do not require Studio unless explicitly stated. Linked local Skill resources require the repository. The wheel does not contain these notebooks.
+| Goal | Start here |
+| --- | --- |
+| Build a deterministic application | [Tools and Skills](core/01_tools_skills.md) → [Agents](core/02_agent_flows.md) → [Systems](core/03_system_flows.md) |
+| Check a Tool directly and inspect failures | [Eval](core/05_eval.md) → [Results](core/06_results.md) |
+| Process successive records | [Environment](core/04_environment.md) → [Context and Memory](core/08_context_memory.md) |
+| Add a model or change frameworks | [Providers](providers/00_python.md) · [Orchestration](frameworks/01_langgraph.md) · [Execution controls](api/03_execution_controls.md) |
 
-Begin with **Start → Tools/Skills → Agent → System**. Then choose Environment for successive records, Context/Memory for reference information and history, or Eval for acceptance checks. These are independent choices, not a required stack. Explore providers, frameworks and execution controls afterward. Declarations are visible rather than hidden in an imported experiment.
+Keep the repository layout intact. The wheel contains the SDK and authoring Skill. Notebooks and their local data live in this repository. Skip cells marked `live` or `local-service` unless you have configured the required service and budget. Jupyter's **Run All** executes these cells too.
 
-[Complete English notebook index and Markdown reading views](../docs/NOTEBOOKS.md).
-
-- [Core](core/00_start.md): deterministic operations, composition, episodes, evaluation and evidence.
-- [Providers](providers/00_python.md): Python offline; OpenAI, Bedrock and Ollama live profiles; vLLM/GPU preparation.
-- [Frameworks](frameworks/01_langgraph.md): orchestration, native/OpenAI Agents/Strands actors and local continuation.
-- [API](api/01_runtime_framework.md): independent runtime/framework selection, contracts, fixture judges and shared deadlines.
-
-Provider configuration is not proof of live access. A fixture judge verifies a protocol, not language-model reasoning. MCP/A2A uses a separate local-services profile. A timeout does not kill a worker or undo external effects. Continuations are process-local.
-
-[API signatures](../docs/API_214_SURFACE.md) · [Examples](../examples/README.md) · [Documentation](../docs/README.md).
+[API signatures](../docs/API_214_SURFACE.md) · [Examples](../examples/README.md) · [Documentation](../docs/README.md)

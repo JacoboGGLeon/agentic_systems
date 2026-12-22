@@ -149,9 +149,9 @@ skill(*, name, description='', tools=(), instructions='', version='0.1.0', metad
 tool(function=None, /, *, name=None, description=None, input_schema=None, output_schema=None, metadata=None)
 ```
 
-- arun(self, input=None)
+- arun(self, input=None, *, context=None)
 - inspect(self)
-- run(self, input=None)
+- run(self, input=None, *, context=None)
 
 ## Returned objects and node protocol
 

@@ -201,7 +201,8 @@ def validate_distribution_narrative(
     def normalize(value: str) -> str:
         return value.replace("\r\n", "\n").rstrip()
 
-    if normalize(wheel_readme) != normalize(canonical):
+    packaged = canonical if readme else (ROOT / "README.pypi.txt").read_text(encoding="utf-8")
+    if normalize(wheel_readme) != normalize(packaged):
         raise ValueError("Wheel long description does not match the canonical README")
     if normalize(sdist_readme) != normalize(canonical):
         raise ValueError("Sdist README does not match the canonical README")

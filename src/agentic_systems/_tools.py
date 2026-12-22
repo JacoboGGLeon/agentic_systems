@@ -32,7 +32,7 @@ class _Tool:
                 "input_schema": self._input_schema.model_json_schema() if self._input_schema else None,
                 "output_schema": self._output_schema.model_json_schema() if self._output_schema else None}
 
-    def _to_engine(self):
+    def _to_engine(self, *, context=None):
         from ._engine.tools.tool import Tool
         signature = inspect.signature(self._function)
         annotations = inspect.get_annotations(self._function, eval_str=True)
@@ -53,7 +53,10 @@ class _Tool:
         def execute(*args, **kwargs):
             if contextual:
                 active = _active_execution.get()
-                kwargs["context"] = active.semantic if active is not None else Context({})
+                if context is not None:
+                    kwargs["context"] = context
+                else:
+                    kwargs["context"] = active.semantic if active is not None else Context({})
             raw = self._function(*args, **kwargs)
             source = raw.model_dump(mode="python") if hasattr(raw, "model_dump") else raw
             def finite(value):
@@ -73,12 +76,19 @@ class _Tool:
         return Tool(execute, name=self.name, description=self.description,
                     input_schema=self._input_schema, output_schema=self._output_schema, metadata=dict(self.metadata))
 
-    def run(self, input=None):
-        output = _from_engine(self._to_engine().run(input))
-        return _record_child(replace(output, meta={**output.meta, "name": self.name, "kind": "tool"}))
+    def run(self, input=None, *, context=None):
+        """Run with an optional Context scoped to this invocation."""
+        if context is not None and not isinstance(context, Context):
+            raise TypeError("Tool context must be a Context or None")
+        output = _from_engine(self._to_engine(context=context).run(input))
+        meta = {**output.meta, "name": self.name, "kind": "tool"}
+        if context is not None:
+            meta["context"] = {"fingerprint": context.fingerprint, "sources": list(context.sources)}
+        return _record_child(replace(output, meta=meta))
 
-    async def arun(self, input=None):
-        return await asyncio.to_thread(self.run, input)
+    async def arun(self, input=None, *, context=None):
+        """Run in a worker with the same context and evidence contract as run."""
+        return await asyncio.to_thread(self.run, input, context=context)
 
     def __call__(self, state):
         """Use a Tool directly as a LangGraph node; bind only declared inputs."""

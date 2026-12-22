@@ -2,6 +2,9 @@
 
 Use the [maintained lesson](../validation/provider_framework_conformance/README.md) for requirements, source and execution. This directory keeps earlier links working.
 
+<details>
+<summary>Earlier material and validation history</summary>
+
 ## Previous revision
 
 ### Tres actores con Python · 2.1.4
@@ -16,3 +19,5 @@ Esta prueba usa python-runtime, sin inferencia.
 [Declaración](example.py) · [Matriz live y pendientes](../../docs/LEARNING_VALIDATION_214.md).
 
 [Validación histórica dev5 de Pydantic y human_results](../../revisions/2.1.4/contracts-dev5/REPORT.md). Las revisiones previas se conservan como evidencia histórica.
+
+</details>

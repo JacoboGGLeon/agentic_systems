@@ -10,12 +10,13 @@ Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/ac
 
 ## Published SDK
 
-The [2.1.11 release](https://pypi.org/project/agentic-systems/2.1.11/) remains available with its [matching examples](https://github.com/JacoboGGLeon/agentic_systems/releases/tag/v2.1.11). Use a separate environment for that release and Wallet 1.4.1. The lessons in this checkout target 2.2.0.
+For a version listed on [PyPI](https://pypi.org/project/agentic-systems/), install the matching distribution with `python -m pip install "agentic-systems==2.2.0"`. Otherwise [run this checkout](#run-this-checkout) or install the verified wheel from a local directory. Check `agentic-systems version` before following the [first lesson](docs/ONBOARDING_FIRST_RUN.md).
 
 ## Optional Wallet candidate
 
-For the paired candidate, use a fresh Python 3.11–3.14 environment. Put both
-verified wheels in the current directory. This path works before publication.
+Follow the [invoice investigation](docs/INVOICE_AUDIT.md) to check the Environment stop rule and inspect Tool lineage offline.
+
+Use Python 3.11–3.14 for Systems 2.2.0 with Wallet 1.5.0. For a pair available on your index, install `"agentic-systems==2.2.0" "agentic-wallet[monitor]==1.5.0"` together with pip. Omit `[monitor]` for the Python API alone. If using local distributions, place both verified wheels in the current directory.
 
 ```bash
 python -m pip install ./agentic_systems-2.2.0-py3-none-any.whl "./agentic_wallet-1.5.0-py3-none-any.whl[monitor]"
@@ -29,7 +30,7 @@ another process with the same working directory to verify persistence.
 
 ```python
 import agentic_systems as toolkit
-import agentic_wallet as aw
+import agentic_wallet as walletkit
 
 @toolkit.tool
 def increment(value: int) -> dict:
@@ -40,20 +41,25 @@ actor = toolkit.Agent(
     "counter", runtime=toolkit.runtime(provider="python-runtime"),
     skills=(toolkit.skill(name="math", tools=(increment,)),),
 )
-with aw.capture(path="./my-wallet") as wallet:
+wallet = walletkit.activate(path="./my-wallet")
+try:
     result = actor.run({"value": 2})
     assert result.ok and result.data["value"] == 3
     assert wallet.execution(result.execution_id).evidence() == result.evidence()
+finally:
+    wallet.deactivate()
 ```
 
 ```python
-import agentic_wallet as aw
+import agentic_wallet as walletkit
 
-reader = aw.open(path="./my-wallet")
+reader = walletkit.open(path="./my-wallet")
 history = reader.history()
 assert history.total == 1
 assert reader.execution(history[0].id).evidence()["data"]["value"] == 3
 ```
+
+With an existing destination, `walletkit.activate()` captures subsequent supported runs in this process. For a temporary destination use `with walletkit.capture(path="./research") as research:`. A boto3 session supplied to Wallet storage selects S3 access. A session supplied to a Systems Bedrock runtime selects IAM for inference. Neither operation starts a notebook kernel.
 
 For CLI checks see [Wallet and SDK diagnostics](docs/CLI.md#wallet-and-sdk-diagnostics).
 For authoring, install the SDK skill with `agentic-systems skill install`

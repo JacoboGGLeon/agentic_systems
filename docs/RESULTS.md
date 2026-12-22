@@ -1,5 +1,7 @@
 # RunResult · 2.2.0
 
+In the [invoice investigation](INVOICE_AUDIT.md), the Environment stops after two invoices. Filter the steps from `result.lineage().to_dict()` by kind and title to find both calls to `reconcile`. Compare their individual outputs with the final state. After a restart, use `reader.execution(execution_id).result().lineage()` with a compatible Wallet capture.
+
 Agent, System, Environment and Eval executions return RunResult. Tools also return it through run/arun. A graph node call instead participates in the graph-update protocol.
 
 | Method | Return type | Purpose |

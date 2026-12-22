@@ -1,6 +1,8 @@
 # Changelog
 
-## 2.2.0 (in preparation)
+## 2.2.0
+
+- Run a Tool directly with a keyword-only Context in sync and async code. Follow the bakery workflow from the first Tool to a composed System and test the result offline. Use the [notebook guide](docs/NOTEBOOKS.md) for runnable lessons.
 
 - Evaluate a Tool directly with Eval. Evaluate a Skill through an explicit Agent.
 - Improve CLI dependency diagnostics, Skill delivery and offline notebook execution.

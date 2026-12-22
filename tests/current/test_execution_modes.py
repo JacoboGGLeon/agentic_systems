@@ -32,7 +32,7 @@ def test_owner_and_compiled_signatures_and_results():
         configured = isinstance(unit, (sdk.Environment, sdk.Eval))
         owners = [unit] if unit is step else [unit, unit.compile()]
         for owner in owners:
-            params = "(input=None)" if unit is step else (
+            params = "(input=None, *, context=None)" if unit is step else (
                 "(*, timeout_s=None)" if configured and owner is unit else "(input=None, *, timeout_s=None)"
             )
             assert str(inspect.signature(owner.run)) == str(inspect.signature(owner.arun)) == params
