@@ -3,7 +3,7 @@
 
 # Qwen and vLLM: preparation · 2.2.0
 
-Declaring a model artifact or server does not start a GPU process or download weights. [Prepare WSL](../../docs/VLLM_GPU_214.md). A missing endpoint is reported as pending.
+Declaring a model artifact or server does not start a GPU process or download weights. [Prepare WSL](../../docs/VLLM_GPU_214.md). Confirm that /v1/models lists Qwen/Qwen3-0.6B and that the server supports named tool calls. The live cell explicitly requests the required Tool on the first turn. The contract checks that certify received the supplied value.
 
 Run only the untagged setup and parameter cells offline. Jupyter’s Run All also executes cells tagged `live`. Check credentials, endpoint and the allowed request budget before continuing.
 
@@ -42,7 +42,7 @@ def certify(value: int) -> dict:
 capability = toolkit.skill(name='evidence', tools=(certify,))
 actor_framework = 'native'
 runtime = toolkit.runtime(provider='vllm-runtime', model='Qwen/Qwen3-0.6B', endpoint='http://127.0.0.1:8000/v1', api_key='vllm', max_tokens=512, max_retries=0)
-actor = toolkit.Agent('verification', runtime=runtime, framework=toolkit.framework(actor_framework), skills=(capability,), instructions='Call certify once with the supplied value. The Tool output is the result.', contract={'tool_expectation': {'all_of': ['certify']}, 'completion': 'when_required_tools_satisfied'}, policy={'repair': False})
+actor = toolkit.Agent('verification', runtime=runtime, framework=toolkit.framework(actor_framework), skills=(capability,), instructions='Call certify once with the supplied value. The Tool output is the result.', contract={'tool_expectation': {'all_of': ['certify']}, 'completion': 'when_required_tools_satisfied'}, policy={'repair': False, 'tool_choice': 'required'})
 result = actor.run({'value': 37}, timeout_s=120)
 events = [event for node in result.walk() for event in node.tool_events]
 assert result.ok and result.check_invariants().ok, result.evidence()
