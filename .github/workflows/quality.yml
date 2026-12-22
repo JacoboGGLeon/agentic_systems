@@ -57,11 +57,13 @@ jobs:
           python-version: '3.14'
       - name: Check release and learning version coherence
         run: python scripts/check_learning_docs.py
-      - run: python -m pip install 'setuptools>=69' wheel twine 'pydantic>=2.7,<3'
+      - run: python -m pip install 'setuptools>=69' wheel twine 'readme-renderer[md]' 'markdown-it-py[linkify]' 'pydantic>=2.7,<3'
       - run: python scripts/build_candidate.py .tmp/current
       - name: Build optional applications
         run: python -m pip wheel --no-deps --no-build-isolation --no-index --wheel-dir .tmp/current/dist ./examples/agentic_systems_studio ./integrations/ada
       - run: python -m twine check --strict .tmp/current/dist/*
+      - name: Verify packaged description and learning ZIP
+        run: python scripts/check_package_docs.py .tmp/current/dist
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: current-candidate-bytes

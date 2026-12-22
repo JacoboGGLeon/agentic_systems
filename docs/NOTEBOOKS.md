@@ -4,6 +4,8 @@
 
 The offline validator skips cells tagged `live` or `local-service`. In Jupyter, skip these cells manually. Check the model, credentials, endpoints and budget before using services. The payment and time series lessons also have explicit switches that default to offline execution.
 
+[SDK guide](README.md) · [Example catalog](../examples/README.md) · [Archived notebooks and recorded versions](ARCHIVE.md)
+
 ## First operations
 
 | Lesson | Resources and scope | Open |

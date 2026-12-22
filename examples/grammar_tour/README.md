@@ -2,6 +2,9 @@
 
 Use the [maintained lesson](../flow_semantics/README.md) for requirements, source and execution. This directory keeps earlier links working.
 
+<details>
+<summary>Earlier material and validation history</summary>
+
 ## Previous revision
 
 ### Seis flujos con una gramática · 2.1.4
@@ -23,3 +26,5 @@ No se ejecuta inferencia.
 [Validación histórica dev5](../../docs/LEARNING_VALIDATION_214.md).
 
 [Validación histórica dev5 de Pydantic y human_results](../../revisions/2.1.4/contracts-dev5/REPORT.md). Las revisiones previas se conservan como evidencia histórica.
+
+</details>

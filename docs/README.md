@@ -1,8 +1,8 @@
 # Agentic Systems documentation · 2.2.0
 
-Start with [installation](../INSTALL.md) and [one Tool, two Agents and a System](ONBOARDING_FIRST_RUN.md). Then [evaluate a Tool or a Skill used by an Agent](EVALUATION.md). Follow [the window comparison](WINDOW_COMPARISON.md) when you want a longer example with memory and evaluation.
+[Install](../INSTALL.md) · [First run](ONBOARDING_FIRST_RUN.md) · [Notebook index](NOTEBOOKS.md) · [Examples by task](../examples/README.md)
 
-[Published SDK 2.1.11](https://pypi.org/project/agentic-systems/2.1.11/) · [Checkout changes and planned features](../ROADMAP.md) · [Historical validation](VALIDATION_218.md)
+Start with [one Tool, two Agent modes and a System](ONBOARDING_FIRST_RUN.md). The [window comparison](WINDOW_COMPARISON.md) adds a decision rule, episode history and evaluation to a working application.
 
 ## Choose the next concept you need
 
@@ -18,24 +18,19 @@ Start with [installation](../INSTALL.md) and [one Tool, two Agents and a System]
 | When do I need successive records? | [Environment](ENVIRONMENT_214.md) |
 | How do reference data, history and sessions differ? | [Context and Memory](CONTEXT_MEMORY.md) |
 | Where are the signatures? | [API surface](API_214_SURFACE.md) |
-| What changed from 2.1.8? | [Migration](MIGRATION_218_TO_219.md) |
 
-## Learn by executing
+## Run and inspect
 
-[Core lessons](../tutorials/README.md) introduce Tools, Skills, Agents and Systems. Add Environment for episodes, Context/Memory for reference information and history, or Eval for acceptance. These are independent choices; an application does not need every object.
+| Task | Guide |
+| --- | --- |
+| Diagnose an installation, install a Skill or inspect public exports | [CLI](CLI.md) |
+| Use the SDK with ChatGPT or Codex | [Authoring Skill](AUTHORING_SKILL.md) |
+| Keep evidence after a kernel restart | [Wallet installation and readback](../INSTALL.md#optional-wallet-candidate) |
+| Apply model constraints and inspect decisions | [Actor contracts](ACTOR_CONTRACTS.md) |
+| Understand implementation boundaries | [Architecture](ARCHITECTURE.md) and [core boundaries](CORE_BOUNDARIES.md) |
 
-Use the [notebook index](NOTEBOOKS.md) for executable sources and generated reading views. The [example catalog](../examples/README.md) groups applications by task. The time-series [application source](../examples/time_series_discovery_219/ADA_Time_Series_Discovery_219_Core.ipynb) targets 2.2.0; its [recorded-output viewer](../examples/time_series_discovery_219/Recorded_Outputs.ipynb) intentionally preserves historical 2.1.8 runs.
+## Release information
 
-## Build with ChatGPT or Codex
+[Changes in 2.2.0](RELEASE_NOTES_220.md) · [Validation scope](VALIDATION_220.md) · [Publishing procedure](RELEASE_PUBLISHING.md) · [Roadmap](../ROADMAP.md)
 
-[Compare bundled, ADA and personal copies before updating](AUTHORING_SKILL.md). The [repository Skill](../skills/agentic-systems/SKILL.md) includes the ADA revision. The original PyPI wheel bundles the earlier 2.1.11 copy. The [CLI](CLI.md) inspects, installs or exports the copy in your installed SDK. It helps coding assistants author applications. At runtime, `toolkit.skill(...)` groups an application's Tools.
-
-[Historical 2.1.11 authoring Skill](https://github.com/JacoboGGLeon/agentic_systems/releases/download/v2.1.11/agentic-systems-skill-2.1.11.zip) · For 2.2.0, export the ZIP from the installed SDK. Installation/export does not automatically register a personal ChatGPT Skill. Notebooks and optional Studio/ADA packages remain separate resources.
-
-## Advanced references and evidence
-
-[Actor contracts](ACTOR_CONTRACTS.md) document existing advanced options. The 2.2.0 introductory path uses Tool validation, instructions and external Evals without explicit Agent contracts or policies. The [roadmap](../ROADMAP.md) describes additional planned coverage.
-
-[Release notes](RELEASE_NOTES_220.md), [validation scope](VALIDATION_220.md) and [publishing](RELEASE_PUBLISHING.md) describe current status. Historical acceptance, including [2.1.8 validation](VALIDATION_218.md), retains its recorded version and hashes. Reports and snapshots in revisions/ and examples/history/ are archival. Stable `_214` guide URLs remain available; they do not introduce a second supported grammar.
-
-[Archive guide and inventory](ARCHIVE.md) · [Unavailable historical links](inventory/missing-links.csv)
+[Archive and migrations](ARCHIVE.md) groups earlier releases, recorded outputs, campaign evidence and original inventories. Some current guides keep an older filename to preserve their public URL.

@@ -19,3 +19,16 @@ Use the [current documentation](README.md) for installation and the [notebook gu
 | [Tests guide](../tests/README.md) | The two unavailable machine reports are identified in the guide. The surviving summary is linked separately. |
 
 The example catalog keeps historical validation paths and hashes, including the absent grammar-dev8/closure/examples-offline.json. Use each entry’s primary source and execution profile to repeat its current checks. Avoid attaching a fresh result to an older hash.
+
+
+## Releases, migrations and recorded runs
+
+| Looking for | Preserved material |
+| --- | --- |
+| Earlier installation | [Systems 2.1.11](https://pypi.org/project/agentic-systems/2.1.11/) and [matching assets](https://github.com/JacoboGGLeon/agentic_systems/releases/tag/v2.1.11) for Wallet 1.4.1 |
+| Migration guides | [1.1 to 2.0](MIGRATION_1_1_TO_2_0.md) · [2.1.7 to 2.1.8](MIGRATION_217_TO_218.md) · [2.1.8 to 2.1.9](MIGRATION_218_TO_219.md) |
+| Time series | [Recorded results](../examples/time_series_discovery_219/Recorded_Outputs.ipynb) and [2.1.8 validation](VALIDATION_218.md) |
+| Original authoring bundle | [2.1.11 Skill](https://github.com/JacoboGGLeon/agentic_systems/releases/download/v2.1.11/agentic-systems-skill-2.1.11.zip) |
+| Historical ADA run | [Systems 2.1.11 with Wallet 1.4.1](VALIDATION_ADA_2026-12-17.md) |
+
+Earlier URLs under `examples/patterns` and `examples/applications` point to the maintained lesson. Start new work from the [example catalog](../examples/README.md).
