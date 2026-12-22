@@ -34,6 +34,7 @@ def _response(request):
 @pytest.mark.parametrize("framework", ["native", "openai-agents", "strands"])
 @pytest.mark.parametrize("ambient", [None, "synthetic-environment"])
 def test_explicit_key_reaches_signed_transport(monkeypatch, framework, ambient):
+    monkeypatch.delenv("AWS_EC2_METADATA_DISABLED", raising=False)
     monkeypatch.setenv("OPENAI_AGENTS_DISABLE_TRACING", "1")
     monkeypatch.setenv("AWS_ENDPOINT_URL_BEDROCK_RUNTIME", "https://wrong.invalid")
     monkeypatch.delenv("AWS_BEARER_TOKEN_BEDROCK", raising=False)
@@ -56,6 +57,9 @@ def test_explicit_key_reaches_signed_transport(monkeypatch, framework, ambient):
 
 
 def test_two_actors_and_environment_fallback_are_independent(monkeypatch):
+    # The fallback actor uses boto3's default session. Keep its metadata
+    # discovery offline even under mutmut, which runs pytest directly.
+    monkeypatch.setenv("AWS_EC2_METADATA_DISABLED", "true")
     monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "synthetic-ambient")
     actors = [_agent("qwen-first", "synthetic-first"), _agent("qwen-second", "synthetic-second"),
               _agent("qwen-ambient", None)]
@@ -63,6 +67,7 @@ def test_two_actors_and_environment_fallback_are_independent(monkeypatch):
     seen = {}
 
     def intercept(client, request):
+        assert request.url.startswith("https://bedrock-runtime.us-east-2.amazonaws.com/model/")
         name = request.url.split("/model/")[1].split("/")[0]
         gate.wait(timeout=15)
         assert os.environ["AWS_BEARER_TOKEN_BEDROCK"] == "synthetic-ambient"
