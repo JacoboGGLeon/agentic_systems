@@ -14,6 +14,8 @@ For a version listed on [PyPI](https://pypi.org/project/agentic-systems/), insta
 
 ## Optional Wallet candidate
 
+Follow the [invoice investigation](README.md#from-zero-to-hero) to check the Environment stop rule and inspect Tool lineage offline.
+
 Use Python 3.11–3.14 for Systems 2.2.0 with Wallet 1.5.0. For a pair available on your index, install `"agentic-systems==2.2.0" "agentic-wallet[monitor]==1.5.0"` together with pip. Omit `[monitor]` for the Python API alone. If using local distributions, place both verified wheels in the current directory.
 
 ```bash

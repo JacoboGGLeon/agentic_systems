@@ -249,6 +249,30 @@ assert round_result.data["summary"]["state"]["usd"] == 250
 
 The second invoice adds $50 to the original $200. The third waits for review.
 
+### Level 8 — Trace $250 back to two Tool calls
+
+```mermaid
+flowchart LR
+    accTitle: Two invoices reach the review limit and leave a trace for the reviewer
+    A["Environment"] --> B["Invoice 1 · USD 200"]
+    A --> C["Invoice 2 · USD 50"]
+    B --> D["Stop at USD 250"]
+    C --> D
+    D --> E["Inspect lineage"]
+```
+
+```python
+trace = round_result.lineage(question="Why did the queue stop?").to_dict()
+assert trace["execution_id"] == round_result.execution_id
+checks = [step for step in trace["steps"]
+          if step["kind"] == "tool" and step["title"] == "reconcile"]
+amounts = [step["evidence"]["output"]["data"]["disputed_usd"] for step in checks]
+assert amounts == [200, 50]
+print(amounts)
+```
+
+Each step has an ID. Use it to distinguish the two calls to `reconcile`. The [lineage guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RESULTS.md) covers the structured record. [Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero) shows how to inspect it after a restart.
+
 ## Core model
 
 | What changes over time? | Where it belongs |

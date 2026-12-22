@@ -170,7 +170,19 @@ If a judge callback calls an actor and strict JSON parsing fails, inspect result
 for the unchanged model response and original parser error. Failed parsing remains a
 failed evaluation; it is not a valid negative verdict. Never strip/repair output merely
 to make acceptance pass, and do not invent scores. Use a simulated malformed response
-to test this path offline before real inference. Wallet 1.4.0 pins Systems 2.1.10;
+to test this path offline before real inference.
+
+## Wallet integration
+
+Pair Systems 2.2.0 with Wallet 1.5.0 on Python 3.11 through 3.14. Import
+`agentic_wallet as walletkit`. Use `walletkit.activate(path="./my-wallet")`
+before the first run and `wallet.deactivate()` on the returned handle in
+`finally`. Direct Tool and Environment runs are roots. Inspect nested Tools
+through `reader.execution(execution_id).result().lineage().to_dict()` after
+reopening the same destination with `walletkit.open`. A notebook restart
+requires a new activation to capture additional runs.
+
+Wallet 1.4.0 pins Systems 2.1.10;
 Wallet 1.4.1 requires Systems 2.1.10 or 2.1.11. Use an isolated environment for that pair.
 Do not bypass dependency constraints to combine it with 2.2.0. Its original logo and
 public capture, readback, budget and monitor guidance ship in the Wallet skill ZIP.
