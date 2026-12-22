@@ -33,7 +33,7 @@ with redirect_stdout(log):
     assert first['episodes'].ok and first['episodes'].check_invariants().ok
     assert first['half_dozen'].usage['inference_requests'] == 0
     shown = re.findall(r'```text\n(.*?)\n```', markdown, re.S)
-    assert len(shown) == 5 and log.getvalue().splitlines() == '\n'.join(shown).splitlines()
+    assert len(shown) == 6 and log.getvalue().splitlines() == '\n'.join(shown).splitlines()
     advanced = (ROOT / 'docs/INVOICE_AUDIT.md').read_text(encoding='utf-8')
     audit_log = io.StringIO()
     audit_scope = {}

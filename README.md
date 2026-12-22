@@ -173,6 +173,17 @@ None / check / ask
 12 / check / ask owner
 ```
 
+To check the same price at the counter without starting the whole System, pass the menu directly to the Tool. In a notebook you can also use `await check.arun({"quantity": 4}, context=morning)`.
+
+```python
+quote = check.run({"quantity": 4}, context=morning)
+print("Counter quote:", quote.data["total"], "MXN")
+```
+
+```text
+Counter quote: 72 MXN
+```
+
 All three runs completed. Only one bag went across the counter. The lineage shows exactly where the other two stopped.
 
 ### “Me das media docena, por favor?”

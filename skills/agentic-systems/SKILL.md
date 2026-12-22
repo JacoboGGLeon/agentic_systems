@@ -84,7 +84,7 @@ are not isolated. Do not describe Eval as a general sandbox or a side-effect-fre
 Context holds immutable finite JSON and source identifiers; Memory stores
 bounded local episodes. State holds business channels; lineage explains actual
 work. Tools request context with `*, context: toolkit.Context`; LangGraph nodes
-use the same keyword-only context: toolkit.Context. No clients or credentials in Context or state.
+use the same keyword-only context: toolkit.Context. Pass `context=toolkit.Context({...})` to direct Tool.run or Tool.arun calls in 2.2.0. Omit it to inherit a graph's context. Keep reference data separate from business input. No clients or credentials in Context or state.
 
 compile prepares without inference. Agent/System run(input); Environment/Eval
 run their configured records/cases. arun is the async form. Return RunResult;

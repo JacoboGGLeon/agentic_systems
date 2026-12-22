@@ -1,6 +1,6 @@
 # Execution and evidence · 2.2.0
 
-Agent/System: compile(), run(input=None, *, timeout_s=None), arun(input=None, *, timeout_s=None), inspect(). Environment/Eval have the same methods but run/arun use configured records/cases, not a supplied input. Tool has run/arun(input=None), inspect(), no public compile.
+Agent/System: compile(), run(input=None, *, timeout_s=None), arun(input=None, *, timeout_s=None), inspect(). Environment/Eval have the same methods but run/arun use configured records/cases, not a supplied input. Tool has run/arun(input=None, *, context=None), inspect(), no public compile.
 
 compile prepares without inference. owner.run compiles internally. The compiled object also exposes resume(paused,value) and aresume, requiring the same program/process. Eval does not allow pause. arun is an asynchronous interface, not a declaration of graph parallelism.
 
