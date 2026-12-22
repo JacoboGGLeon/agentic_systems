@@ -29,9 +29,20 @@ with redirect_stdout(log):
     first = {}
     for block in intro:
         exec(compile(block, 'README:first_tool', 'exec'), first)
-    assert first['result'].ok and first['result'].data == {'missing': 8, 'disputed_usd': 200}
+    assert first['result'].ok and first['result'].data == {'quantity': 4, 'status': 'ready'}
+    assert first['episodes'].ok and first['episodes'].check_invariants().ok
+    assert first['half_dozen'].usage['inference_requests'] == 0
     shown = re.findall(r'```text\n(.*?)\n```', markdown, re.S)
-    assert len(shown) == 7 and log.getvalue().splitlines() == shown
+    assert len(shown) == 5 and log.getvalue().splitlines() == '\n'.join(shown).splitlines()
+    advanced = (ROOT / 'docs/INVOICE_AUDIT.md').read_text(encoding='utf-8')
+    audit_log = io.StringIO()
+    audit_scope = {}
+    with redirect_stdout(audit_log):
+        for block in re.findall(r'```python\n(.*?)\n```', advanced, re.S):
+            exec(compile(block, 'INVOICE_AUDIT', 'exec'), audit_scope)
+    assert audit_scope['result'].ok and audit_scope['result'].data == {'missing': 8, 'disputed_usd': 200}
+    receipts = re.findall(r'```text\n(.*?)\n```', advanced, re.S)
+    assert len(receipts) == 7 and audit_log.getvalue().splitlines() == receipts
     assert len(steps) == 4
     short = {}
     for step in steps:
@@ -95,6 +106,18 @@ for target in re.findall(r'\]\(([^)]+)\)', markdown):
     prefix = 'https://github.com/JacoboGGLeon/agentic_systems/'
     if target.startswith(prefix) and '/main/' in target:
         assert (ROOT / target.split('/main/', 1)[1].split('#')[0]).exists(), target
+# Keep the live boundary offline and test the actual model-to-graph handoff.
+import boto3
+
+with patch.dict(os.environ, config):
+    for quantity, status in [(6, "ready"), (None, "ask"), (12, "ask owner"), (8, "ready")]:
+        reply = {"output": {"message": {"role": "assistant", "content": [
+            {"text": json.dumps({"quantity": quantity})}]}}, "stopReason": "end_turn",
+            "usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2}}
+        with patch.object(BaseClient, "_make_api_call", return_value=reply) as call:
+            order = first["take_order"]("Order", boto3.Session(region_name="us-east-1"), "amazon.nova-pro-v1:0")
+            assert order.ok and order.data["status"] == status, (order.data, order.errors)
+            assert call.call_count == 1
 assert blocked_attempts() == 0
 report = {'sdk_version': toolkit.__version__, 'readme_sha256': hashlib.sha256(markdown.encode()).hexdigest(),
           'python_blocks': len(blocks) + len(intro), 'local_output': log.getvalue(),

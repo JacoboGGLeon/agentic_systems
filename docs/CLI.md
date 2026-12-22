@@ -4,7 +4,7 @@ The SDK installs `agentic-systems`. Run it in the environment containing the SDK
 
 ## Wallet and SDK diagnostics
 
-Follow the [invoice investigation](../README.md#from-zero-to-hero) to check the Environment stop rule and inspect Tool lineage offline.
+Follow the [invoice investigation](INVOICE_AUDIT.md) to check the Environment stop rule and inspect Tool lineage offline.
 
 With the [paired wheels](../INSTALL.md#optional-wallet-candidate), use
 `agentic-systems doctor` to inspect SDK dependencies and provider configuration

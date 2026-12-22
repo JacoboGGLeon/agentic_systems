@@ -2,6 +2,8 @@
 
 [Install the SDK](../INSTALL.md#run-this-checkout) and open [your first notebook](core/00_start.ipynb) with a fresh kernel. Run cells in order. The [notebook index](../docs/NOTEBOOKS.md) pairs every executable notebook with its generated reading view.
 
+[Advanced tutorial: investigate a disputed invoice](../docs/INVOICE_AUDIT.md)
+
 | Goal | Start here |
 | --- | --- |
 | Build a deterministic application | [Tools and Skills](core/01_tools_skills.md) → [Agents](core/02_agent_flows.md) → [Systems](core/03_system_flows.md) |

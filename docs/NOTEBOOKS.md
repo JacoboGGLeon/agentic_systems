@@ -2,7 +2,7 @@
 
 [Prepare the environment](../INSTALL.md) and keep the repository layout intact. Start with a fresh kernel for each lesson. Select **Read** for the generated Markdown view or **Run** for the source notebook. The [short walkthrough](ONBOARDING_FIRST_RUN.md) needs only the base SDK.
 
-For a short [Environment and lineage exercise](../README.md#from-zero-to-hero), run the invoice example in a fresh kernel. [Optional Wallet capture](../INSTALL.md#optional-wallet-candidate) lets you recover it after restarting.
+For a short [Environment and lineage exercise](INVOICE_AUDIT.md), run the invoice example in a fresh kernel. [Optional Wallet capture](../INSTALL.md#optional-wallet-candidate) lets you recover it after restarting.
 
 The offline validator skips cells tagged `live` or `local-service`. In Jupyter, skip these cells manually. Check the model, credentials, endpoints and budget before using services. The payment and time series lessons also have explicit switches that default to offline execution.
 

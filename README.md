@@ -13,11 +13,11 @@
 
 **Build intelligent systems in Python and inspect how each decision was made.** Agentic Systems gives you a small computational grammar for combining functions, graphs and language models. You decide which steps follow rules, which call a model and which need independent evaluation.
 
-**The truck has left. The invoice is for $2,500. Your team can only find $2,300 worth of stock.**
+**Eight conchas left. A customer asks for half a dozen. Another wants twelve.**
 
-You have an afternoon to work out what happened before Finance closes the payment run.
+Build a bakery where the cashier understands the customer, Inventory checks the shelf and only the owner can authorize another batch.
 
-[Install](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) · [Build the example](#from-zero-to-hero) · [Choose a runtime](#runtime-and-providers) · [Tutorials](#tutorials) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [CLI](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/CLI.md)
+[Install](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) · [Build the example](#from-zero-to-hero) · [Choose a runtime](#runtime-and-providers) · [Tutorials](#tutorials) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [CLI](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/CLI.md) · [Skill](https://github.com/JacoboGGLeon/agentic_systems/blob/main/skills/agentic-systems/SKILL.md)
 
 ## Installation
 
@@ -45,7 +45,7 @@ Check the reported interpreter and SDK version before continuing. The walkthroug
 
 ## Why Agentic Systems
 
-Which rule flagged the invoice? Can you reproduce the decision after the supplier responds?
+How do you explain why one order reached the baker and another stopped at the counter?
 
 Every example below produces a run you can inspect. You can start with one function, reuse it inside an Agent and put the Agent in a System. The same operation can be tested on its own. When a case fails, you can follow its execution record back to the step that produced the value.
 
@@ -74,7 +74,7 @@ These pieces can be used independently. You can run a Tool directly, compose Age
 | Where does a model belong? | Inside any node that needs one. Other nodes can stay deterministic. | In the runtime of the actor that needs it. |
 | What can another workflow reuse? | A capability with its own internal steps. | An actor with its own instructions, Skills and execution limits. |
 
-A **composed Agent** owns a capability such as reconciling quantities. A **System** owns the application workflow, such as receiving a shipment. Both can use graphs. The distinction is the responsibility you want to expose. A warehouse can reuse the same check in receiving, inventory and returns.
+A **composed Agent** owns a capability such as checking stock. A **System** connects that capability to the rest of the order process. Both can use graphs.
 
 ## What you can build
 
@@ -87,263 +87,207 @@ A **composed Agent** owns a capability such as reconciling quantities. A **Syste
 
 ## From zero to hero
 
-### Level 1 — The driver has already left
+### Eight conchas on the counter
 
-It's your first afternoon covering the receiving desk. A truck has just pulled away when Maya from Finance calls.
+A concha is a sweet Mexican bread with a shell-shaped topping. At opening time you have eight, at 18 pesos each. Your first customer wants four.
 
-> “I've got a hundred units at $25 each. Can I put this one through?”
-
-The receiving slip says 92. You reach for a calculator, then remember there are two more invoices in your inbox. You write the check once.
-
-*Run the Python blocks in order in one file. Everything works offline. The optional model in Level 3 stays idle until you call it.*
+Save the Python blocks in order as `bakery.py`. The walkthrough runs offline. Each customer starts with the same eight conchas so you can compare decisions. No stock is deducted and no payment is taken.
 
 ```python
 import agentic_systems as toolkit
 
 @toolkit.tool
-def reconcile(invoiced: int, received: int, unit_usd: int) -> dict:
-    """Flag billed units missing from the delivery."""
-    if min(invoiced, received, unit_usd) < 0:
-        raise ValueError("Quantities and price must be nonnegative")
-    missing = max(invoiced - received, 0)
-    return {"missing": missing, "disputed_usd": missing * unit_usd}
+def prepare(quantity: int) -> dict:
+    """Record a prepared order."""
+    return {"quantity": quantity, "status": "ready"}
 
-invoice = {"invoiced": 100, "received": 92, "unit_usd": 25}
-
-result = reconcile.run(invoice)
-assert result.ok and result.data == {"missing": 8, "disputed_usd": 200}
-print(f"{result.data['missing']} units short. ${result.data['disputed_usd']} in dispute.")
+result = prepare.run({"quantity": 4})
+print(result.data)
 ```
 
 ```text
-8 units short. $200 in dispute.
+{'quantity': 4, 'status': 'ready'}
 ```
 
-“Give me ten minutes,” you tell Maya.
+### “Could I have some conchas?”
 
-### Level 2 — Did someone miss a pallet?
+Your hand is already reaching for a bag. How many should go in it? The cashier needs to ask. And if someone orders twelve, the owner has to decide whether to bake more.
 
-You walk back to the dock. The crew checks the staging area and counts again. Still 92.
+Give Inventory its own graph and Skill. The System decides when the baker can start.
 
-That second count matters. Your code can check the arithmetic, but someone had to look behind the forklift. You give the warehouse its own Agent so the next shift can run the same check against its count.
+```mermaid
+flowchart TD
+    accTitle: Only confirmed orders reach the baker
+    A[Customer] --> B[Inventory]
+    B -->|Quantity missing| C[Ask how many]
+    B -->|Enough stock| D[Prepare the order]
+    B -->|Short on bread| E[Ask the owner]
+```
 
 ```python
 from pydantic import BaseModel
 
-class Invoice(BaseModel):
-    invoiced: int
-    received: int
-    unit_usd: int
-    missing: int = 0
-    disputed_usd: int = 0
-    action: str = "pending"
+class Order(BaseModel):
+    quantity: int | None = None
+    status: str = "new"
+    total: int = 0
 
-steps = toolkit.Graph(Invoice)
-steps.add_node("compare", reconcile)
-steps.add_edge(toolkit.START, "compare")
-steps.add_edge("compare", toolkit.END)
+@toolkit.tool(input_schema=Order)
+def check(order: Order, *, context: toolkit.Context) -> dict:
+    """Check availability before promising an order."""
+    n = order.quantity
+    if n is None or n <= 0:
+        return {"status": "ask"}
+    if n > context.data["stock"]:
+        return {"status": "ask owner"}
+    return {"status": "confirmed", "total": n * context.data["price"]}
 
-warehouse = toolkit.Agent("warehouse", graph=steps)
-count = warehouse.run(invoice)
-assert count.ok and count.data["missing"] == 8
+morning = toolkit.Context({"price": 18, "stock": 8})
+
+inventory = toolkit.Graph(Order)
+inventory.add_node("check", check)
+inventory.add_edge(toolkit.START, "check")
+inventory.add_edge("check", toolkit.END)
+stock = toolkit.Agent("Inventory", graph=inventory,
+                      skills=(toolkit.skill(name="availability", tools=(check,)),))
+
+flow = toolkit.Graph(Order)
+flow.add_node("inventory", stock)
+flow.add_node("prepare", prepare)
+flow.add_edge(toolkit.START, "inventory")
+flow.add_conditional_edges("inventory",
+    lambda order: "prepare" if order.status == "confirmed" else toolkit.END,
+    ["prepare", toolkit.END])
+flow.add_edge("prepare", toolkit.END)
+bakery = toolkit.System("bakery", graph=flow, context=morning)
+
+for n in (4, None, 12):
+    order = bakery.run({"quantity": n})
+    tools = [s["title"] for s in order.lineage().to_dict()["steps"] if s["kind"] == "tool"]
+    print(n, " / ", " -> ".join(tools), " / ", order.data["status"], sep="")
 ```
 
-### Level 3 — “Can I promise the customer Friday?”
+```text
+4 / check -> prepare / ready
+None / check / ask
+12 / check / ask owner
+```
 
-Sales is already drafting the email. A message from the supplier has just landed.
+All three runs completed. Only one bag went across the counter. The lineage shows exactly where the other two stopped.
+
+### “Me das media docena, por favor?”
+
+Customers rarely hand you a Python dictionary. A cashier with a model runtime can turn *media docena* into six. Give it only the customer's words. Inventory still owns the price and the stock check.
 
 ```python
-note = "Eight units were damaged in transit. We will ship replacements on Friday."
+class Quantity(BaseModel):
+    quantity: int | None
 
-def investigate(model):
-    investigator = toolkit.Agent(
-        "investigator",
-        runtime=toolkit.runtime(provider="openai-runtime", model=model,
-                                max_turns=1, max_tokens=256, max_retries=0),
-        framework=toolkit.framework("native"),
-        instructions="Quote the cause and the shipping commitment. Is arrival confirmed?",
+def take_order(text, session, model):
+    cashier = toolkit.Agent(
+        "Cashier", framework=toolkit.framework("native"),
+        runtime=toolkit.runtime(provider="bedrock-runtime", session=session,
+                                region="us-east-1", model=model, max_tokens=128,
+                                max_turns=1, max_tool_calls=0, max_retries=0),
+        instructions="Extract the quantity of conchas as JSON. Use null if missing.",
+        contract={"output_schema": Quantity.model_json_schema()},
     )
-    return investigator.run(note)
+    parsed = cashier.run({"text": text})
+    if not parsed.ok:
+        return parsed
+    return bakery.run(Quantity.model_validate(parsed.data).model_dump())
 ```
 
-Read the last sentence as if your name were going on that email. **The replacements leave on Friday. Nobody has said when they'll arrive.**
-
-You call Sales back. “Tell them we'll have a dispatch update on Friday. Leave the delivery date open.”
-
-That's your reading of the note. To get a second opinion, [configure a model](#runtime-and-providers) and call `investigate(model)`. That optional call sends the note to the provider. The example continues offline.
-
-Maya is still on the line. “So what do I do with the invoice?” The rule at your desk is simple. Any shortage goes to review.
+Only calling `take_order` uses Bedrock. See [runtime setup](#runtime-and-providers) before sending a request. To follow the half-dozen order offline, use the quantity observed in the original notebook.
 
 ```python
-@toolkit.tool
-def recommend(missing: int, invoiced: int = 0, received: int = 0,
-              unit_usd: int = 0, disputed_usd: int = 0, action: str = 'pending') -> dict:
-    """Send short deliveries to a reviewer."""
-    return {"action": "review" if missing else "clear"}
-
-policy = toolkit.skill(name="payment_policy", tools=(recommend,))
-finance = toolkit.Agent("finance", runtime=toolkit.runtime(provider="python-runtime"),
-                        skills=(policy,))
-decision = finance.run({"missing": count.data["missing"]})
-assert decision.ok and decision.data["action"] == "review"
-print(f"Finance recommendation: {decision.data['action']}")
+half_dozen = bakery.run({"quantity": 6})
+print(half_dozen.data["status"], half_dozen.data["total"], "MXN")
 ```
 
 ```text
-Finance recommendation: review
+ready 108 MXN
 ```
 
-### Level 4 — Maya wants the numbers in writing
+**What happened with five customer messages?** Five independent prompts in a personal SageMaker Studio run used Amazon Nova Pro in `us-east-1`, Systems 2.1.11 and Wallet 1.4.1. The notebook used a Spanish schema and a single graph. These are recorded results, separate from the offline examples above.
 
-“Which amount am I questioning? The whole invoice?”
+| Customer message | Quantity | What happened |
+| --- | ---: | --- |
+| Quiero cuatro conchas | 4 | Prepared for 72 pesos |
+| Hola, quiero conchas, por favor | Unknown | Asked how many |
+| Necesito doce conchas | 12 | Referred to the owner |
+| Me das media docena de conchas, por favor | 6 | Prepared for 108 pesos |
+| ¿Me preparas ocho conchas? | 8 | Prepared for 144 pesos |
 
-You connect the warehouse Agent and Finance in one System. Now the recommendation travels with the count that triggered it.
+The five requests used 783 input tokens and 75 output tokens. The last customer could take all eight. Asking for even one more would have sent the order to the owner.
 
-```mermaid
-flowchart LR
-    accTitle: Warehouse flags eight units and Finance requests review of USD 200
-    A["100 billed / 92 received"] --> B["Warehouse"]
-    B -->|"8 missing"| C["Finance"]
-    C --> D["Review USD 200"]
-```
+### The owner brings out a fresh tray
+
+The owner counts 20 conchas. Can the customer who asked for twelve come back now? Change the Context and keep the graph.
 
 ```python
-workflow = toolkit.Graph(Invoice)
-workflow.add_node("count", warehouse)
-workflow.add_node("decide", finance)
-workflow.add_edge(toolkit.START, "count")
-workflow.add_edge("count", "decide")
-workflow.add_edge("decide", toolkit.END)
-
-audit = toolkit.System("invoice_review", graph=workflow)
-answer = audit.run(invoice)
-assert answer.ok and answer.data["action"] == "review"
-assert answer.data["disputed_usd"] == 200
-print(f"Received {answer.data['received']} of {answer.data['invoiced']}. "
-      f"Amount to {answer.data['action']}: ${answer.data['disputed_usd']}.")
+fresh = toolkit.Context({"price": 18, "stock": 20})
+restocked = toolkit.System("restocked", graph=flow, context=fresh)
+dozen = restocked.run({"quantity": 12})
+print(dozen.data["status"], dozen.data["total"], "MXN")
 ```
 
 ```text
-Received 92 of 100. Amount to review: $200.
+ready 216 MXN
 ```
 
-Maya opens a review for the eight missing units. The System hasn't issued a payment.
+### At closing time, a ticket is one peso off
 
-### Level 5 — What if the count changes tomorrow?
-
-The replacements might arrive next week. By then the warehouse screen could show all 100 units. Maya needs a record of what you knew **today**.
+Someone wrote 73 pesos on the first ticket. Replay the three opening scenarios in an Environment and test both prices with an Eval.
 
 ```python
-assert answer.check_invariants().ok
-snapshot = answer.evidence()
-recovered = toolkit.RunResult(**snapshot)
-assert recovered.evidence() == snapshot
-assert recovered.usage["inference_requests"] == 0
-print(f"Original decision: {recovered.data['action']}. "
-      f"Model requests: {recovered.usage['inference_requests']}.")
+day = toolkit.Graph(Order)
+day.add_node("order", bakery)
+day.add_edge(toolkit.START, "order")
+day.add_edge("order", toolkit.END)
+shift = toolkit.Environment("shift", graph=day,
+    records=tuple({"quantity": n} for n in (4, None, 12)),
+    state={"count": 0}, update=lambda state, record, result: {"count": state["count"] + 1})
+episodes = shift.run()
+print(episodes.data["summary"]["state"]["count"], "orders checked")
+
+def correct_price(price):
+    case = {"input": {"quantity": 4}, "expected": {"data": {
+        "quantity": 4, "status": "ready", "total": price}}}
+    return toolkit.Eval("price", unit=bakery, cases=(case,)).run()
+
+for price in (72, 73):
+    print(price, "accepted" if correct_price(price).ok else "rejected")
 ```
 
 ```text
-Original decision: review. Model requests: 0.
+3 orders checked
+72 accepted
+73 rejected
 ```
 
-The snapshot reconstructs the original decision in memory. [Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero) keeps it available after Python exits.
+Four times eighteen is 72. The ticket needs correcting. Tomorrow the owner wants to see the original calculation, even after you shut down Python.
 
-### Level 6 — “Would this have caught last month's mistake?”
+### Keep the receipt
 
-Last month somebody cleared a short delivery. Before trusting the workflow with the rest of the inbox, Maya asks you to try to reproduce that mistake. You test the calculation, the Finance Skill through its Agent and the complete System. Then you give the last test a deliberately wrong answer.
+With the [paired Wallet installation](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md#optional-wallet-candidate), add this function to `bakery.py`. It captures a fresh set of three orders. Earlier runs stay in memory.
 
 ```python
-def check(name, target, inputs, expected):
-    cases = ({"input": inputs, "expected": {"data": expected}},)
-    return toolkit.Eval(name, unit=target, cases=cases).run()
+def save_shift():
+    from pathlib import Path
+    import agentic_wallet as walletkit
 
-operation = check("amount", reconcile, invoice, {"missing": 8, "disputed_usd": 200})
-capability = check("policy", finance, {"missing": 8}, {"action": "review"})
-expected = dict(invoice, missing=8, disputed_usd=200, action="review")
-application = check("workflow", audit, invoice, expected)
-assert operation.ok and capability.ok and application.ok
-assert operation.usage["tool_calls"] == 1
-wrong = check("premature_clearance", audit, invoice, dict(expected, action="clear"))
-assert not wrong.ok and wrong.check_invariants().ok
-print(f"Review accepted: {application.ok}. Clearance accepted: {wrong.ok}.")
+    with walletkit.capture(path="./my-wallet") as wallet:
+        for n in (4, None, 12):
+            order = bakery.run({"quantity": n})
+            if n == 4:
+                Path("receipt.txt").write_text(order.execution_id, encoding="utf-8")
+        print(wallet.history().total, "orders saved")
 ```
 
-```text
-Review accepted: True. Clearance accepted: False.
-```
+In a fresh folder with `bakery.py`, run `python -c "from bakery import save_shift; save_shift()"`. The last line reads **3 orders saved**. Keep `receipt.txt` and `my-wallet` together.
 
-The failed Eval is the one Maya wanted to see. The workflow caught the premature clearance.
-
-### Level 7 — The second invoice changes the afternoon
-
-Two more invoices are waiting. Each bills 100 units. The receiving slips say 98 and 90. Maya asks you to stop as soon as the day's disputed total reaches $250 so she can review the cases together.
-
-You put all three invoices in an Environment. It starts with the original delivery and carries the running total from one invoice to the next.
-
-```python
-batch = toolkit.Graph(Invoice)
-batch.add_node("audit", audit)
-batch.add_edge(toolkit.START, "audit")
-batch.add_edge("audit", toolkit.END)
-
-def update(state, record, result):
-    return {"usd": state["usd"] + result.data["disputed_usd"]}
-
-def stop(state, result):
-    return state["usd"] >= 250
-
-queue = toolkit.Environment(
-    "queue", graph=batch,
-    records=(invoice, dict(invoice, received=98), dict(invoice, received=90)),
-    state={"usd": 0}, update=update, stop=stop, max_steps=3,
-)
-round_result = queue.run()
-assert round_result.ok and len(round_result.data["outputs"]) == 2
-total = round_result.data["summary"]["state"]["usd"]
-assert total == 250
-print(f"Stopped after {len(round_result.data['outputs'])} invoices. ${total} in dispute.")
-```
-
-```text
-Stopped after 2 invoices. $250 in dispute.
-```
-
-### Level 8 — Where did the extra $50 come from?
-
-Maya remembers the $200. Now her screen says $250. You open the lineage and follow the two calls to `reconcile`.
-
-```mermaid
-flowchart LR
-    accTitle: Two invoices reach the review limit and leave a trace for the reviewer
-    A["Environment"] --> B["Invoice 1 · USD 200"]
-    A --> C["Invoice 2 · USD 50"]
-    B --> D["Stop at USD 250"]
-    C --> D
-    D --> E["Inspect lineage"]
-```
-
-```python
-trace = round_result.lineage(question="Why did the queue stop?").to_dict()
-assert trace["execution_id"] == round_result.execution_id
-checks = [step for step in trace["steps"]
-          if step["kind"] == "tool" and step["title"] == "reconcile"]
-amounts = [step["evidence"]["output"]["data"]["disputed_usd"] for step in checks]
-assert amounts == [200, 50]
-print(" + ".join(f"${amount}" for amount in amounts), "=", f"${sum(amounts)}")
-```
-
-```text
-$200 + $50 = $250
-```
-
-The second delivery was two units short. At $25 each, those two units brought the batch exactly to Maya's limit. The third invoice is still waiting.
-
-At the start of your shift you had a calculator and a phone call. By closing time the next shift can run the same checks, challenge a decision and trace every dollar back to a delivery.
-
-Then Maya asks one last question. **“Can I open this tomorrow after you log off?”**
-
-[Pick up the story in Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero) · [Explore lineage](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RESULTS.md)
+[Open the same receipt in Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero) · [Advanced tutorial: investigate an invoice discrepancy](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/INVOICE_AUDIT.md)
 
 ## Core model
 
@@ -369,7 +313,7 @@ Provider selection determines where inference runs. Framework selection determin
 | `bedrock-runtime` | Bedrock extra, region and either IAM session or API key | [Bedrock](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/providers/03_bedrock.md) |
 | `vllm-runtime` | Client and a separately running compatible endpoint | [vLLM](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/providers/04_vllm_serving.md) |
 
-Call `investigate(model)` from Level 3 only after configuring the OpenAI extra and credentials. Check the returned evidence before relying on the interpretation.
+For the optional cashier, install the Bedrock extra and supply a boto3 session with access to your chosen model in us-east-1. Agree on a request budget before calling `take_order`.
 
 With Bedrock, supplying `session=` alone selects IAM. An explicit `api_key=` selects the actor's own bearer credential. Combining both raises an error. Keep credentials outside notebooks and source files. Review [provider boundaries](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/INTEGRATIONS.md) before enabling real calls.
 
@@ -405,7 +349,7 @@ agentic-systems skill install
 agentic-systems skill export agentic-systems-skill-2.2.0.zip
 ```
 
-The authoring Skill helps a person build software with ChatGPT or Codex. The runtime Skill in the receiving example gives an Agent its operations. [Authoring guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/AUTHORING_SKILL.md).
+The authoring Skill helps a person build software with ChatGPT or Codex. The runtime Skill in the bakery example gives an Agent its operations. [Authoring guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/AUTHORING_SKILL.md).
 
 ## Tutorials
 
