@@ -1,7 +1,7 @@
 {
   "release": "2.2.0",
   "mode": "offline-verified-feature-release",
-  "reference_commit_sha": "7a55123e3d4e7ba9452bfcf9b27235208f696a42",
+  "reference_commit_sha": "1425ec2e9c533b9e797f325194a9f2de85b78445",
   "reference_python_sha256": {
     "agentic_systems/__init__.py": "61dff4ae6f6ced33dab8edf0ceb843589072068e78ff24edc3c94a280980d35a",
     "agentic_systems/_bundled_skills/agentic-systems/assets/eval_recipes.py": "e92fc4f73a4266dae480f9a3cf1a5489eecb53f54c3a1b58d4bfda028bb89873",
@@ -71,7 +71,7 @@
     "agentic_systems/_engine/providers/bedrock/models.py": "0b2909ac7b7f61c09c626b437a59cd3ac8458ac04e960fe400575658c062cb20",
     "agentic_systems/_engine/providers/bedrock/schema.py": "3443f1327f7802f1c2824fed5b6c5d10c7a6a0bb5b98da03473b21e902f300c2",
     "agentic_systems/_engine/providers/bedrock/tools.py": "58acadd841d15e00003dad7ee54593ac95f233b1d4adf3f0818ce82a4780ffaf",
-    "agentic_systems/_engine/providers/bedrock_runtime.py": "6450f06babb7976acb3b3fa5299718bcc7824e6f2dc4b12d89d850598f0981c8",
+    "agentic_systems/_engine/providers/bedrock_runtime.py": "795f992475387a924838a449c06866c3d267908c8bfee9dc49609a1b21910943",
     "agentic_systems/_engine/providers/conformance.py": "812b98fae6447dac6937a86d6bec0c38a306a23d96077f223228c8f95dcf065b",
     "agentic_systems/_engine/providers/ollama_runtime.py": "668b5f15e99303dfd4163fc16cbf0df1cc6df4556b05abe3ff2e0886c31b22fc",
     "agentic_systems/_engine/providers/openai_runtime.py": "739c8bb303f5517d2c2028956bdb52b443a246771cb30f49432c85f8640b30ee",
@@ -92,7 +92,7 @@
     "agentic_systems/_engine/skills/__init__.py": "24768319043945c4b9b5ca448c4dce1757d93d29823d752bbbee88528cc526d7",
     "agentic_systems/_engine/skills/loader.py": "198f955ec6951a92c19d58e17030282503b3640177762f3fdaa3287a566df38b",
     "agentic_systems/_engine/skills/skill.py": "c735abd8d7dfda2c2aa57be1494aed03e9041b5f437365c5e8f5100527379f8c",
-    "agentic_systems/_engine/system.py": "e1765f72aeae7b3a25a87bd3c51f0f2308a4c803829eebdaa4df16672e9ad22b",
+    "agentic_systems/_engine/system.py": "9ccd9c87ce6faa70929cf4eb005baf04904b18f6d4cf50782b8457344a378603",
     "agentic_systems/_engine/tools/__init__.py": "1bcd0d6c2aae603c7df4f2f36a339b619236e6b3ae207f7ee209a86605d5a1a1",
     "agentic_systems/_engine/tools/decorators.py": "a111ffb4e6d6ca22554668faa948ddd5e2a6fab465dd5f13c8164a4ed49c6635",
     "agentic_systems/_engine/tools/events.py": "ac39c9bcc0c0db855410af040bf748b358c2efc6a83125860a3bc06e2cd8e2b9",
@@ -165,7 +165,11 @@
     },
     {
       "file": "agentic_systems/_engine/system.py",
-      "review": "Remove an unused os import."
+      "review": "Remove an unused os import and forward the actor's explicit Bedrock credential or borrowed IAM session when creating the native provider."
+    },
+    {
+      "file": "agentic_systems/_engine/providers/bedrock_runtime.py",
+      "review": "Use an isolated botocore token provider for explicit keys, without ambient credentials or endpoint overrides. Preserve borrowed IAM sessions and the existing environment fallback."
     },
     {
       "file": "agentic_systems/_engine/core/scheduler.py",

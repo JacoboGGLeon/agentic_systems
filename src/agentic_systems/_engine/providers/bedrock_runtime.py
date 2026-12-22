@@ -13,6 +13,10 @@ from typing import Dict, Optional
 
 import boto3
 from botocore.config import Config
+from botocore.credentials import CredentialResolver
+from botocore.session import Session
+from botocore.tokens import ScopedEnvTokenProvider
+from pydantic import SecretStr
 
 from ..defaults import DEFAULT_AWS_REGION
 from .bedrock.converse import _ConverseMixin
@@ -40,6 +44,18 @@ def _bedrock_streaming_from_environment() -> bool:
     )
 
 
+def _key_session(region_name: str | None, key: SecretStr) -> boto3.Session:
+    """Isolate this actor's Bedrock token from ambient tokens and IAM discovery."""
+    core = Session()
+    core.register_component("credential_provider", CredentialResolver([]))
+    core.register_component(
+        "token_provider",
+        ScopedEnvTokenProvider(core, environ={"AWS_BEARER_TOKEN_BEDROCK": key.get_secret_value()}),
+    )
+    core.set_default_client_config(Config(signature_version="bearer", ignore_configured_endpoint_urls=True))
+    return boto3.Session(botocore_session=core, region_name=region_name)
+
+
 class BedrockRuntime(
     _IdentityMixin,
     _ToolsMixin,
@@ -57,6 +73,7 @@ class BedrockRuntime(
         temperature_default: float = 0.0,
         logger_name: str = "agentic_systems",
         session=None,
+        api_key: SecretStr | None = None,
     ) -> None:
         self.model_id = model_id
         self.max_tokens_default = max_tokens_default
@@ -68,11 +85,15 @@ class BedrockRuntime(
                 level=logging.INFO, format="%(levelname)s - %(message)s"
             )
 
-        self.session = session if session is not None else boto3.Session(region_name=region_name)
-        bedrock_api_key = (os.getenv("AWS_BEARER_TOKEN_BEDROCK") or "").strip()
-        self.auth_mode = (
-            "bedrock-api-key" if session is None and bedrock_api_key else "aws-credential-chain"
-        )
+        if api_key is not None:
+            if session is not None:
+                raise ValueError("Bedrock session and api_key are mutually exclusive")
+            self.session = _key_session(region_name, api_key)
+            self.auth_mode = "bedrock-api-key"
+        else:
+            self.session = session if session is not None else boto3.Session(region_name=region_name)
+            bearer = (os.getenv("AWS_BEARER_TOKEN_BEDROCK") or "").strip()
+            self.auth_mode = "bedrock-api-key" if session is None and bearer else "aws-credential-chain"
         self.streaming = _bedrock_streaming_from_environment()
         self.region_name = (
             self.session.region_name

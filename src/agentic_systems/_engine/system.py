@@ -678,10 +678,16 @@ class AgenticSystem:
                 "Install with: pip install 'agentic-systems[bedrock]'."
             ) from exc
         previous_runtime = self._runtime
+        connection = {}
+        if self.runtime_config is not None:
+            if self.runtime_config.session is not None:
+                connection["session"] = self.runtime_config.session
+            if self.runtime_config.api_key is not None:
+                connection["api_key"] = self.runtime_config.api_key
         runtime = BedrockRuntime(
             model_id=self.model,
             region_name=self.region,
-            **({"session": self.runtime_config.session} if self.runtime_config is not None and self.runtime_config.session is not None else {}),
+            **connection,
             max_tokens_default=getattr(previous_runtime, "max_tokens_default", 800),
             temperature_default=getattr(previous_runtime, "temperature_default", 0.0),
         )
