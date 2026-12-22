@@ -99,10 +99,13 @@ include = ["agentic_systems*"]
 
 [tool.pytest.ini_options]
 filterwarnings = [
+    "error:.*agentic_systems[.]cli.*found in sys[.]modules:RuntimeWarning",
+    "error::pytest.PytestUnraisableExceptionWarning",
+    "error::pytest.PytestUnhandledThreadExceptionWarning",
     "ignore:'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16:DeprecationWarning:agents\\.run",
 ]
 pythonpath = ["src"]
-testpaths = ["tests/v214_graph", "tests/grammar214", "tests/learning214", "tests/release/test_release_publication.py", "examples/agentic_systems_studio/tests", "tests/current"]
+testpaths = ["tests/v214_graph", "tests/grammar214", "tests/learning214", "tests/release/test_release_publication.py", "tests/release/test_tutorial_semantic_contract.py", "examples/agentic_systems_studio/tests", "tests/current"]
 cache_dir = ".tmp/pytest_cache"
 
 [tool.ruff]

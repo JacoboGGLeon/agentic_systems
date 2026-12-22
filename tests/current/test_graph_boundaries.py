@@ -107,6 +107,8 @@ def test_resume_does_not_repeat_completed_tools_or_owner_calls():
 
 
 def test_cli_module_entrypoint_and_framework_option_serialization(monkeypatch, capsys):
+    # A fresh python -m invocation has no cached CLI from earlier tests.
+    monkeypatch.delitem(sys.modules, "agentic_systems.cli", raising=False)
     monkeypatch.setattr(sys, "argv", ["agentic-systems", "version"])
     with pytest.raises(SystemExit) as result:
         runpy.run_module("agentic_systems.cli", run_name="__main__")

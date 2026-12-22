@@ -138,6 +138,8 @@ jobs:
           # The project scan excludes _engine. Run the full engine separately.
           python -m ruff check --isolated src/agentic_systems/_engine
           python -m ruff check scripts/check_layer_coverage.py
+          python -m ruff check scripts/thread_trace.py scripts/check_thread_trace.py scripts/update_tutorial_contract.py tests/release/test_tutorial_semantic_contract.py
+          python scripts/update_tutorial_contract.py --check
       - run: python scripts/check_secrets.py
       - run: python scripts/check_catalog.py
       - run: python scripts/check_learning_docs.py
@@ -146,6 +148,9 @@ jobs:
       - name: Type-check schemas, framework configuration and normalization strictly
         run: python -m pyright
       - run: lint-imports
+      - name: Verify thread tracing under contention
+        if: matrix.python-version == '3.11'
+        run: python scripts/check_thread_trace.py
       - name: Measure SDK and engine separately on the canonical source suite
         run: |
           python scripts/test_offline_214.py --source -p pytest_cov --cov=agentic_systems --cov-config=quality/coverage-layers.ini --cov-report=json:.tmp/current-evidence/layers.json --junitxml=.tmp/current-evidence/source-tests.xml
@@ -160,6 +165,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           python "$GITHUB_WORKSPACE/scripts/smoke_release.py"
+            python -I -W error::RuntimeWarning -m agentic_systems.cli version
           agentic-systems version
           agentic-systems api
           agentic-systems doctor
