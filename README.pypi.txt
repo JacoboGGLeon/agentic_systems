@@ -13,7 +13,9 @@
 
 **Build intelligent systems in Python and inspect how each decision was made.** Agentic Systems gives you a small computational grammar for combining functions, graphs and language models. You decide which steps follow rules, which call a model and which need independent evaluation.
 
-**Would you pay this $2,500 invoice?** You ordered 100 units at $25 each. The supplier billed all 100. Your warehouse counted 92. Find the discrepancy, investigate the supplier’s promise and test the decision before another invoice arrives.
+**The truck has left. The invoice is for $2,500. Your team can only find $2,300 worth of stock.**
+
+You have an afternoon to work out what happened before Finance closes the payment run.
 
 [Install](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) · [Build the example](#from-zero-to-hero) · [Choose a runtime](#runtime-and-providers) · [Tutorials](#tutorials) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [CLI](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/CLI.md)
 
@@ -74,9 +76,15 @@ A **composed Agent** owns a capability such as reconciling quantities. A **Syste
 
 ## From zero to hero
 
-Run the blocks in order in one Python file. The investigation works offline. Level 3 also shows how to bring in a model when you have credentials and a request budget.
+### Level 1 — The driver has already left
 
-### Level 1 — Catch a $200 discrepancy in one call
+It's your first afternoon covering the receiving desk. A truck has just pulled away when Maya from Finance calls.
+
+> “I've got a hundred units at $25 each. Can I put this one through?”
+
+The receiving slip says 92. You reach for a calculator, then remember there are two more invoices in your inbox. You write the check once.
+
+*Run the Python blocks in order in one file. Everything works offline. The optional model in Level 3 stays idle until you call it.*
 
 ```python
 import agentic_systems as toolkit
@@ -93,12 +101,20 @@ invoice = {"invoiced": 100, "received": 92, "unit_usd": 25}
 
 result = reconcile.run(invoice)
 assert result.ok and result.data == {"missing": 8, "disputed_usd": 200}
-print(result.data)
+print(f"{result.data['missing']} units short. ${result.data['disputed_usd']} in dispute.")
 ```
 
-### Level 2 — Give the warehouse its own Agent
+```text
+8 units short. $200 in dispute.
+```
 
-Wrap the same Tool in a graph. The warehouse controls how to check a delivery. Finance can reuse that check without knowing its steps.
+“Give me ten minutes,” you tell Maya.
+
+### Level 2 — Did someone miss a pallet?
+
+You walk back to the dock. The crew checks the staging area and counts again. Still 92.
+
+That second count matters. Your code can check the arithmetic, but someone had to look behind the forklift. You give the warehouse its own Agent so the next shift can run the same check against its count.
 
 ```python
 from pydantic import BaseModel
@@ -117,14 +133,13 @@ steps.add_edge(toolkit.START, "compare")
 steps.add_edge("compare", toolkit.END)
 
 warehouse = toolkit.Agent("warehouse", graph=steps)
-assert warehouse.run(invoice).data["missing"] == 8
+count = warehouse.run(invoice)
+assert count.ok and count.data["missing"] == 8
 ```
 
-### Level 3 — Eight units are missing. What did the supplier promise?
+### Level 3 — “Can I promise the customer Friday?”
 
-> Eight units were damaged in transit. We will ship replacements on Friday.
-
-Friday is the **dispatch date**. Promising delivery by Friday would mislead the customer. Give a model the narrow task of reading the note. Keep the amount and the payment recommendation under Python control.
+Sales is already drafting the email. A message from the supplier has just landed.
 
 ```python
 note = "Eight units were damaged in transit. We will ship replacements on Friday."
@@ -140,7 +155,13 @@ def investigate(model):
     return investigator.run(note)
 ```
 
-Only calling `investigate(model)` sends the note. See [runtime setup](#runtime-and-providers) first. In the offline workflow, Finance recommends review whenever units are missing. Nothing here moves money.
+Read the last sentence as if your name were going on that email. **The replacements leave on Friday. Nobody has said when they'll arrive.**
+
+You call Sales back. “Tell them we'll have a dispatch update on Friday. Leave the delivery date open.”
+
+That's your reading of the note. To get a second opinion, [configure a model](#runtime-and-providers) and call `investigate(model)`. That optional call sends the note to the provider. The example continues offline.
+
+Maya is still on the line. “So what do I do with the invoice?” The rule at your desk is simple. Any shortage goes to review.
 
 ```python
 @toolkit.tool
@@ -152,10 +173,20 @@ def recommend(missing: int, invoiced: int = 0, received: int = 0,
 policy = toolkit.skill(name="payment_policy", tools=(recommend,))
 finance = toolkit.Agent("finance", runtime=toolkit.runtime(provider="python-runtime"),
                         skills=(policy,))
-assert finance.run({"missing": 8}).data["action"] == "review"
+decision = finance.run({"missing": count.data["missing"]})
+assert decision.ok and decision.data["action"] == "review"
+print(f"Finance recommendation: {decision.data['action']}")
 ```
 
-### Level 4 — Give Finance a decision it can explain
+```text
+Finance recommendation: review
+```
+
+### Level 4 — Maya wants the numbers in writing
+
+“Which amount am I questioning? The whole invoice?”
+
+You connect the warehouse Agent and Finance in one System. Now the recommendation travels with the count that triggered it.
 
 ![Warehouse flags eight units and Finance requests review of USD 200](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/docs/assets/flow-306dcd67c49a3b8e.png)
 
@@ -171,10 +202,19 @@ audit = toolkit.System("invoice_review", graph=workflow)
 answer = audit.run(invoice)
 assert answer.ok and answer.data["action"] == "review"
 assert answer.data["disputed_usd"] == 200
-print(answer.data)
+print(f"Received {answer.data['received']} of {answer.data['invoiced']}. "
+      f"Amount to {answer.data['action']}: ${answer.data['disputed_usd']}.")
 ```
 
-### Level 5 — Reconstruct the decision without rerunning it
+```text
+Received 92 of 100. Amount to review: $200.
+```
+
+Maya opens a review for the eight missing units. The System hasn't issued a payment.
+
+### Level 5 — What if the count changes tomorrow?
+
+The replacements might arrive next week. By then the warehouse screen could show all 100 units. Maya needs a record of what you knew **today**.
 
 ```python
 assert answer.check_invariants().ok
@@ -182,12 +222,19 @@ snapshot = answer.evidence()
 recovered = toolkit.RunResult(**snapshot)
 assert recovered.evidence() == snapshot
 assert recovered.usage["inference_requests"] == 0
-print(recovered.execution_id)
+print(f"Original decision: {recovered.data['action']}. "
+      f"Model requests: {recovered.usage['inference_requests']}.")
 ```
 
-For recovery after a restart, [capture this case in Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero).
+```text
+Original decision: review. Model requests: 0.
+```
 
-### Level 6 — Prove the policy catches the wrong decision
+The snapshot reconstructs the original decision in memory. [Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero) keeps it available after Python exits.
+
+### Level 6 — “Would this have caught last month's mistake?”
+
+Last month somebody cleared a short delivery. Before trusting the workflow with the rest of the inbox, Maya asks you to try to reproduce that mistake. You test the calculation, the Finance Skill through its Agent and the complete System. Then you give the last test a deliberately wrong answer.
 
 ```python
 def check(name, target, inputs, expected):
@@ -202,11 +249,20 @@ assert operation.ok and capability.ok and application.ok
 assert operation.usage["tool_calls"] == 1
 wrong = check("premature_clearance", audit, invoice, dict(expected, action="clear"))
 assert not wrong.ok and wrong.check_invariants().ok
+print(f"Review accepted: {application.ok}. Clearance accepted: {wrong.ok}.")
 ```
 
-The Skill runs through Finance. The last Eval deliberately expects clearance and must fail.
+```text
+Review accepted: True. Clearance accepted: False.
+```
 
-### Level 7 — Stop the batch at $250 in disputes
+The failed Eval is the one Maya wanted to see. The workflow caught the premature clearance.
+
+### Level 7 — The second invoice changes the afternoon
+
+Two more invoices are waiting. Each bills 100 units. The receiving slips say 98 and 90. Maya asks you to stop as soon as the day's disputed total reaches $250 so she can review the cases together.
+
+You put all three invoices in an Environment. It starts with the original delivery and carries the running total from one invoice to the next.
 
 ```python
 batch = toolkit.Graph(Invoice)
@@ -227,12 +283,18 @@ queue = toolkit.Environment(
 )
 round_result = queue.run()
 assert round_result.ok and len(round_result.data["outputs"]) == 2
-assert round_result.data["summary"]["state"]["usd"] == 250
+total = round_result.data["summary"]["state"]["usd"]
+assert total == 250
+print(f"Stopped after {len(round_result.data['outputs'])} invoices. ${total} in dispute.")
 ```
 
-The second invoice adds $50 to the original $200. The third waits for review.
+```text
+Stopped after 2 invoices. $250 in dispute.
+```
 
-### Level 8 — Trace $250 back to two Tool calls
+### Level 8 — Where did the extra $50 come from?
+
+Maya remembers the $200. Now her screen says $250. You open the lineage and follow the two calls to `reconcile`.
 
 ![Two invoices reach the review limit and leave a trace for the reviewer](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/docs/assets/flow-9e64eb162bf4de92.png)
 
@@ -243,10 +305,20 @@ checks = [step for step in trace["steps"]
           if step["kind"] == "tool" and step["title"] == "reconcile"]
 amounts = [step["evidence"]["output"]["data"]["disputed_usd"] for step in checks]
 assert amounts == [200, 50]
-print(amounts)
+print(" + ".join(f"${amount}" for amount in amounts), "=", f"${sum(amounts)}")
 ```
 
-Each step has an ID. Use it to distinguish the two calls to `reconcile`. The [lineage guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RESULTS.md) covers the structured record. [Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero) shows how to inspect it after a restart.
+```text
+$200 + $50 = $250
+```
+
+The second delivery was two units short. At $25 each, those two units brought the batch exactly to Maya's limit. The third invoice is still waiting.
+
+At the start of your shift you had a calculator and a phone call. By closing time the next shift can run the same checks, challenge a decision and trace every dollar back to a delivery.
+
+Then Maya asks one last question. **“Can I open this tomorrow after you log off?”**
+
+[Pick up the story in Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero) · [Explore lineage](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RESULTS.md)
 
 ## Core model
 

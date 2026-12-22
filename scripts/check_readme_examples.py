@@ -30,6 +30,8 @@ with redirect_stdout(log):
     for block in intro:
         exec(compile(block, 'README:first_tool', 'exec'), first)
     assert first['result'].ok and first['result'].data == {'missing': 8, 'disputed_usd': 200}
+    shown = re.findall(r'```text\n(.*?)\n```', markdown, re.S)
+    assert len(shown) == 7 and log.getvalue().splitlines() == shown
     assert len(steps) == 4
     short = {}
     for step in steps:
