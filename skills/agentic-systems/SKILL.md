@@ -227,6 +227,14 @@ Wallet 1.4.1 requires Systems 2.1.10 or 2.1.11. Use an isolated environment for 
 Do not bypass dependency constraints to combine it with 2.2.0. Its original logo and
 public capture, readback, budget and monitor guidance ship in the Wallet skill ZIP.
 
+Keep Tools independently callable and evaluable. Group related Tools and instructions in a Skill. Express order, branching and retries with Graph edges. A Graph can run Tools directly. Assign a graph to an Agent for a reusable responsibility or use a runtime Agent for model-driven choices. Coordinate participants in a System. A nested Tool.run() call does not create a separate node in the enclosing graph.
+
+## London bakery walkthrough
+
+[Run the London bakery notebook](https://github.com/JacoboGGLeon/agentic_systems/blob/main/examples/bakery/London.ipynb). Use the Systems checkout. Run `python -m examples.bakery.checks` for prices and consent. With the paired packages, run `python -m examples.bakery.saturday NEW_DIRECTORY` for the offline journey. The Python receptionist replays fixtures. A graph planner tries regular then miniature pastries. A request for clarification cannot authorize preparation. Use a fresh destination each time.
+
+Six regular pastries and a loaf exceed 300 MXN. Three vanilla minis, three chocolate minis and one traditional loaf cost GBP 10.50 or 264.60 MXN at the example rate including the fee. A new rate of 25 gives 275.63 MXN. Treat the two live model examples as historical measurements. Reopening a receipt requires no inference.
+
 ## Published ADA validation · 2026-12-17
 
 The published Systems 2.1.11 / Wallet 1.4.1 pair passed focused Bedrock IAM, S3
