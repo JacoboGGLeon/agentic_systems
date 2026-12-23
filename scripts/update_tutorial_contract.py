@@ -10,7 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def inventory():
     with (ROOT / "docs/inventory/active-notebooks.csv").open(encoding="utf-8", newline="") as stream:
-        return list(csv.DictReader(stream))
+        lessons = list(csv.DictReader(stream))
+    # Keep the original validated inventory byte-for-byte intact.
+    with (ROOT / "docs/inventory/additional-notebooks.csv").open(encoding="utf-8", newline="") as stream:
+        lessons.extend(csv.DictReader(stream))
+    return lessons
 
 
 def validate_code(tree, public, *, tutorial, allow_async_client=False):
