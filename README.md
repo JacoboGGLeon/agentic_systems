@@ -346,6 +346,8 @@ Explore the [Studio example](https://github.com/JacoboGGLeon/agentic_systems/blo
 
 **[Download the Agentic Systems 2.2.0 Skill for ChatGPT or Codex (.zip)](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/downloads/agentic-systems-skill-2.2.0.zip)**
 
+The ZIP guides your assistant. Install the [Python packages](#installation) separately. Check the active environment with `python -m pip show agentic-systems` or `%pip show agentic-systems` in a notebook. This guide targets Systems 2.2.0.
+
 ```bash
 agentic-systems api
 agentic-systems doctor --text

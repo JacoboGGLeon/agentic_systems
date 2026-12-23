@@ -16,6 +16,46 @@ to copy it into `.agents/skills/agentic-systems`, or `agentic-systems skill expo
 for a manual import. These commands do not register a personal ChatGPT skill or install
 runtime dependencies. Inspect `agentic-systems skill info` for the installed bundle identity.
 
+## Check the active Python first
+
+Importing this Skill does not install the Python packages. Before writing or
+running version-specific code, check the user's actual interpreter or notebook
+kernel once. Run this read-only snippet there when available. If you only have
+a separate sandbox, ask for the output from the target instead. Do not infer
+the user's versions from your sandbox. Skip setup for conceptual questions.
+
+```python
+import sys
+from importlib.metadata import PackageNotFoundError, version
+
+print(sys.executable, sys.version.split()[0])
+if not ((3, 10) <= sys.version_info[:2] <= (3, 14)):
+    print("Use a tested Python 3.10 through 3.14 environment.")
+for package, target in {'agentic-systems': '2.2.0'}.items():
+    try:
+        installed = version(package)
+    except PackageNotFoundError:
+        installed = "missing"
+    status = "OK" if installed == target else "check compatibility"
+    print(f"{package}: {installed} (guide {target}) - {status}")
+```
+
+Report missing packages or mismatches before suggesting examples. If the
+versions match, continue without reinstalling. If Wallet is active, check its version too. Pair this SDK with Wallet 1.5.0 on Python 3.11 through 3.14. Keep Wallet 1.4.1 with Systems 2.1.10 or 2.1.11 in a separate environment.
+Respect project pins. Never silently replace or downgrade dependencies.
+
+If setup is needed, explain the difference and offer this command in a fresh
+environment only after verifying the versions exist on the chosen index:
+
+```bash
+python -m pip install "agentic-systems==2.2.0"
+```
+
+Use the printed interpreter in place of `python`. In a notebook use `%pip install`
+with the same pins, then restart the kernel and repeat the check. Before
+publication use matching verified local wheels or explain what is unavailable.
+Do not install without permission. Check signatures after installation.
+
 ## Choose the smallest useful design
 
 1. State the user's input, expected business output and one rejection case.
