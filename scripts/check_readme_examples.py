@@ -33,7 +33,7 @@ with redirect_stdout(log):
     assert first['episodes'].ok and first['episodes'].check_invariants().ok
     assert first['half_dozen'].usage['inference_requests'] == 0
     shown = re.findall(r'```text\n(.*?)\n```', markdown, re.S)
-    assert len(shown) == 6 and log.getvalue().splitlines() == '\n'.join(shown).splitlines()
+    assert len(shown) == 7 and log.getvalue().splitlines() == '\n'.join(shown).splitlines()
     advanced = (ROOT / 'docs/INVOICE_AUDIT.md').read_text(encoding='utf-8')
     audit_log = io.StringIO()
     audit_scope = {}
@@ -118,6 +118,17 @@ with patch.dict(os.environ, config):
             order = first["take_order"]("Order", boto3.Session(region_name="us-east-1"), "amazon.nova-pro-v1:0")
             assert order.ok and order.data["status"] == status, (order.data, order.errors)
             assert call.call_count == 1
+    for confirmed in (False, True):
+        answer = {"loaves": 1 if confirmed else None, "conchas": 6 if confirmed else None,
+                  "flavor": "chocolate" if confirmed else None, "budget_mxn": 300, "question": None if confirmed else "Which tray?"}
+        reply["output"]["message"]["content"][0]["text"] = json.dumps(answer)
+        runtime = toolkit.runtime(provider="bedrock-runtime", session=boto3.Session(region_name="us-east-1"),
+                                  region="us-east-1", model="amazon.nova-pro-v1:0", max_retries=0)
+        with patch.object(BaseClient, "_make_api_call", return_value=reply) as call:
+            parsed = first["interpret"]("One loaf and six conchas" if confirmed else "Those", runtime)
+            assert parsed.ok and call.call_count == 1
+            basket = first["Basket"].model_validate(parsed.data)
+            assert first["quote_basket"](basket) == (shown[4].splitlines()[0] if confirmed else "Which tray?")
 assert blocked_attempts() == 0
 report = {'sdk_version': toolkit.__version__, 'readme_sha256': hashlib.sha256(markdown.encode()).hexdigest(),
           'python_blocks': len(blocks) + len(intro), 'local_output': log.getvalue(),
@@ -125,7 +136,7 @@ report = {'sdk_version': toolkit.__version__, 'readme_sha256': hashlib.sha256(ma
           'walkthrough_sha256': hashlib.sha256(walkthrough.encode()).hexdigest(),
           'local_result_and_trajectory': 'PASS', 'environment_stop_and_memory': 'PASS',
           'negative_controls': 'PASS', 'native_two_tool_simulation': 'PASS',
-          'simulated_converse_calls': len(calls), 'real_inference_requests': 0,
+          'simulated_converse_calls': len(calls) + 6, 'real_inference_requests': 0,
           'live_model_acceptance': 'NOT RUN'}
 out = ROOT / '.tmp/readme-validation'
 out.mkdir(parents=True, exist_ok=True)
