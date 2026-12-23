@@ -17,7 +17,7 @@
 
 Build a bakery where the cashier understands the customer, Inventory checks the shelf and only the owner can authorize another batch.
 
-[Install](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) · [Build the example](#from-zero-to-hero) · [Choose a runtime](#runtime-and-providers) · [Tutorials](#tutorials) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [CLI](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/CLI.md) · [Skill](https://github.com/JacoboGGLeon/agentic_systems/blob/main/skills/agentic-systems/SKILL.md)
+[Install](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) · [Build the example](#from-zero-to-hero) · [Choose a runtime](#runtime-and-providers) · [Tutorials](#tutorials) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [CLI](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/CLI.md) · [Skill](https://github.com/JacoboGGLeon/agentic_systems/blob/main/skills/agentic-systems/SKILL.md) · [Download ChatGPT/Codex Skill (.zip)](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/downloads/agentic-systems-skill-2.2.0.zip)
 
 ## Installation
 
@@ -209,7 +209,7 @@ def take_order(text, session, model):
     return bakery.run(Quantity.model_validate(parsed.data).model_dump())
 ```
 
-Only calling `take_order` uses Bedrock. See [runtime setup](#runtime-and-providers) before sending a request. To follow the half-dozen order offline, use the quantity observed in the original notebook.
+Calling `take_order` uses Bedrock. See [runtime setup](#runtime-and-providers) before sending a request. To follow the half-dozen order offline, use the quantity observed in the original notebook.
 
 ```python
 half_dozen = bakery.run({"quantity": 6})
@@ -231,6 +231,88 @@ ready 108 MXN
 | ¿Me preparas ocho conchas? | 8 | Prepared for 144 pesos |
 
 The five requests used 783 input tokens and 75 output tokens. The last customer could take all eight. Asking for even one more would have sent the order to the owner.
+
+### “Give me media docena, please?”
+
+Ana has lived in London for eleven months. She misses Mexico most on Sunday evenings, when her family sends photos of the bread they’ve picked out for supper. This week her brother sends a different photo. A Mexican bakery has just opened two stops from her flat.
+
+On the first morning of November she gets there before the doors open. She wants to put something beside her grandmother’s photograph. She also promised her flatmates breakfast.
+
+> **Ana:** One for the ofrenda, like the one with the little bones on top. And those over there… give me media docena, please? I’ve got 300 pesos left on my card.
+>
+> **Cashier:** ¿Un pan de muerto para la ofrenda? And which ones did you mean for breakfast? I can’t see where you’re pointing.
+>
+> **Ana:** Sí, uno. And six of the chocolate conchas.
+
+The little bones are strips of dough. That clue and the occasion suggest *pan de muerto*. The word *those* tells a text-only cashier nothing about which tray Ana meant. A fluent translation would leave exactly the same gap.
+
+Give an Agent the shop’s menu and the conversation. Let it suggest an interpretation, ask for missing details and wait for Ana to confirm the basket. The dialogue above is illustrative. Calling this optional function uses your configured runtime.
+
+```python
+class Basket(BaseModel):
+    loaves: int | None
+    conchas: int | None
+    flavor: str | None
+    budget_mxn: int | None
+    question: str | None
+
+def interpret(dialogue, runtime):
+    clerk = toolkit.Agent(
+        "LondonCashier", runtime=runtime,
+        instructions=(
+            "Menu: pan de muerto (loaves), chocolate conchas, vanilla conchas. "
+            "Understand English and Mexican Spanish together. Use cultural clues "
+            "to suggest an item, then ask for confirmation. Never guess what a "
+            "gesture means. Keep card balance separate from quantities. "
+            "Use null for uncertain fields and ask one natural follow-up. "
+            "Set question to null only after the customer confirms the order."
+        ),
+        contract={"output_schema": Basket.model_json_schema()},
+    )
+    return clerk.run({"text": dialogue})
+```
+
+**Can she afford it?** The London till says £12. Ana’s phone says 288 MXN. She’s about to tap her card when the cashier asks whether her bank charges a conversion fee.
+
+Try the confirmed order offline. Save the next block as `london.py`. The prices, exchange rate and fee are fictional. The Tool calculates in pence and centavos, rounding the fee to the nearest centavo.
+
+```python
+import agentic_systems as toolkit
+
+terms = toolkit.Context({"mxn_per_gbp": 24, "fee_percent": 5})
+
+@toolkit.tool
+def london_quote(loaves: int, conchas: int, *, context: toolkit.Context) -> dict:
+    """Quote the confirmed basket without charging a card."""
+    pence = 300 * loaves + 150 * conchas
+    base = pence * context.data["mxn_per_gbp"]
+    fee = (base * context.data["fee_percent"] + 50) // 100
+    return {"pence": pence, "base": base, "fee": fee, "total": base + fee}
+```
+
+For a successful Agent result, use `Basket.model_validate(result.data)`. Here we supply the confirmed details directly. Compare the original order with five conchas.
+
+```python
+basket = Basket(loaves=1, conchas=6, flavor="chocolate", budget_mxn=300, question=None)
+
+def quote_basket(order):
+    if order.question or None in (order.loaves, order.conchas, order.flavor, order.budget_mxn):
+        return order.question or "Could you confirm the order and budget?"
+    bill = london_quote.run({"loaves": order.loaves, "conchas": order.conchas},
+                            context=terms).data
+    balance = order.budget_mxn * 100 - bill["total"]
+    return f'{order.conchas} conchas: {bill["total"]/100:.2f} MXN, balance {balance/100:+.2f} MXN'
+
+print(quote_basket(basket))
+print(quote_basket(basket.model_copy(update={"conchas": 5})))
+```
+
+```text
+6 conchas: 302.40 MXN, balance -2.40 MXN
+5 conchas: 264.60 MXN, balance +35.40 MXN
+```
+
+The card fee added 14.40 pesos. “Five, then. We’ll share the last one.” Ana keeps the pan de muerto. [See how Wallet explains the difference the next morning](https://github.com/JacoboGGLeon/agentic_wallet#where-did-the-extra-1440-pesos-come-from).
 
 ### The owner brings out a fresh tray
 
@@ -324,7 +406,7 @@ Provider selection determines where inference runs. Framework selection determin
 | `bedrock-runtime` | Bedrock extra, region and either IAM session or API key | [Bedrock](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/providers/03_bedrock.md) |
 | `vllm-runtime` | Client and a separately running compatible endpoint | [vLLM](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/providers/04_vllm_serving.md) |
 
-For the optional cashier, install the Bedrock extra and supply a boto3 session with access to your chosen model in us-east-1. Agree on a request budget before calling `take_order`.
+For the optional cashier, install the Bedrock extra and supply a boto3 session with access to your chosen model in us-east-1. Agree on a request budget before calling `take_order` or `interpret`.
 
 With Bedrock, supplying `session=` alone selects IAM. An explicit `api_key=` selects the actor's own bearer credential. Combining both raises an error. Keep credentials outside notebooks and source files. Review [provider boundaries](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/INTEGRATIONS.md) before enabling real calls.
 
@@ -343,6 +425,10 @@ Wallet can capture runs on disk or in S3. Inference credentials and storage acce
 Explore the [Studio example](https://github.com/JacoboGGLeon/agentic_systems/blob/main/examples/agentic_systems_studio/README.md) to see how an application presents runs and results. Its dependencies and setup are documented separately.
 
 ## CLI and authoring Skill
+
+**[Download the Agentic Systems 2.2.0 Skill for ChatGPT or Codex (.zip)](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/downloads/agentic-systems-skill-2.2.0.zip)**
+
+The ZIP guides your assistant. Install the [Python packages](#installation) separately. Check the active environment with `python -m pip show agentic-systems` or `%pip show agentic-systems` in a notebook. This guide targets Systems 2.2.0.
 
 ```bash
 agentic-systems api
