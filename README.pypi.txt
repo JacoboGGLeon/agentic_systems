@@ -168,9 +168,19 @@ Counter quote: 72 MXN
 
 All three runs completed. Only one bag went across the counter. The lineage shows exactly where the other two stopped.
 
-### “Me das media docena, por favor?”
+### “Give me media docena, please?”
 
-Customers rarely hand you a Python dictionary. A cashier with a model runtime can turn *media docena* into six. Give it only the customer's words. Inventory still owns the price and the stock check.
+It’s Ana’s first November in London. On her way home she catches the smell of orange blossom and doubles back. There, behind the glass, is the round loaf her grandmother used to leave on the ofrenda.
+
+“Could I have one of those? I don’t know what you call it here. In Mexico we say *pan de muerto*.”
+
+“So do we,” says the cashier.
+
+Ana spots the conchas on the next tray. Her flatmates have never tried one. “And those? Give me media docena, please?”
+
+**One loaf and six conchas.** Feed the whole conversation to a cashier that only knows how to count conchas and you risk selling Ana the wrong bread. The cashier rings up the loaf separately and sends just the second request to the concha counter.
+
+Let’s try that second request with our original Mexican menu. The model translates *media docena* into a number. Inventory decides whether there’s enough bread and calculates the price in pesos.
 
 ```python
 class Quantity(BaseModel):
