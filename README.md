@@ -13,9 +13,7 @@
 
 **Build intelligent systems in Python and inspect how each decision was made.** Agentic Systems gives you a small computational grammar for combining functions, graphs and language models. You decide which steps follow rules, which call a model and which need independent evaluation.
 
-**Eight conchas left. A customer asks for half a dozen. Another wants twelve.**
-
-Build a bakery where the cashier understands the customer, Inventory checks the shelf and only the owner can authorize another batch.
+**“Give me media docena, please?”** A customer switches languages halfway through an order. Can a London bakery keep breakfast for six within her budget?
 
 [Install](https://github.com/JacoboGGLeon/agentic_systems/blob/main/INSTALL.md) · [Build the example](#from-zero-to-hero) · [Choose a runtime](#runtime-and-providers) · [Tutorials](#tutorials) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [CLI](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/CLI.md) · [Skill](https://github.com/JacoboGGLeon/agentic_systems/blob/main/skills/agentic-systems/SKILL.md) · [Download ChatGPT/Codex Skill (.zip)](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/downloads/agentic-systems-skill-2.2.0.zip)
 
@@ -45,7 +43,7 @@ Check the reported interpreter and SDK version before continuing. The walkthroug
 
 ## Why Agentic Systems
 
-How do you explain why one order reached the baker and another stopped at the counter?
+Which parts of a bilingual order need a model, and which should follow exact rules?
 
 Every example below produces a run you can inspect. You can start with one function, reuse it inside an Agent and put the Agent in a System. The same operation can be tested on its own. When a case fails, you can follow its execution record back to the step that produced the value.
 
@@ -86,6 +84,109 @@ A **composed Agent** owns a capability such as checking stock. A **System** conn
 | A notebook that keeps an audit trail | Which run can be read after a kernel restart | [Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) |
 
 ## From zero to hero
+
+<!-- london-start -->
+### Chapter I · “Give me media docena, please?”
+
+November is almost here. Marisol has spent eleven months in London. On Sunday her brother sends a photo of the bread the family bought for their *ofrenda* back in Mexico.
+
+“Where’s mine?” she writes back.
+
+He drops a pin. A Mexican bakery has just opened two stops away.
+
+At the counter she can smell orange blossom. The bakery is automated, and the screen greets her in English. She gets halfway through the order before she slips into Spanish.
+
+> One of those with little bones for the ofrenda. Give me media docena of something sweet, please.
+
+The little bones are strips of dough. They suggest *pan de muerto*. They tell the cashier nothing about which filling Marisol likes. The system pauses.
+
+> **Bakery**  ¿Pan de muerto tradicional sin relleno? ¿Qué sabores y presupuesto prefieres?
+>
+> **Marisol**  ¡Ese mero! One person doesn't eat chocolate. Surprise me. Máximo 300 MXN.
+
+```mermaid
+flowchart TD
+    accTitle: From a bilingual request to a basket Marisol can approve
+    A[Marisol speaks] --> B[Reception · runtime Agent]
+    B --> C{Preferences confirmed?}
+    C -->|Ask| A
+    C -->|Yes| D[Planner · graph Agent]
+    D --> E[Check stock, price and card fee]
+    E --> F{Within 300 MXN?}
+    F -->|Regulars exceed budget| G[Try six minis]
+    G --> H[Show revised total]
+    F -->|Yes| H
+    H --> I{Marisol approves?}
+    I -->|Yes| J[Prepare in the simulated shop]
+    I -->|No| K[Leave stock unchanged]
+```
+
+### The two pesos that change the order
+
+A traditional loaf costs £3. Six regular conchas at £1.50 bring the total to £12. At 24 pesos to the pound, Marisol expects to spend 288 pesos. Her card adds 5%.
+
+Try the price check in a fresh Python session. This small Tool uses integer pence and centavos. No credentials are needed.
+
+```python
+import agentic_systems as toolkit
+
+@toolkit.tool
+def breakfast(unit_pence: int) -> dict:
+    """Price a loaf and six pastries with a simulated conversion fee."""
+    base = (300 + 6 * unit_pence) * 24
+    total = base + (base * 5 + 50) // 100
+    return {"centavos": total, "fits": total <= 30000}
+
+for price in (150, 125):
+    result = breakfast.run({"unit_pence": price})
+    print(f"{result.data['centavos'] / 100:.2f} MXN", result.data["fits"])
+```
+
+```text
+302.40 MXN False
+264.60 MXN True
+```
+
+There are six people waiting for breakfast. Selling five conchas would solve the arithmetic and leave someone out. Tomás, the owner, also bakes a smaller size. His planner checks the shelf and finds three vanilla minis and three chocolate minis.
+
+### What the model gets to decide
+
+In the [complete example](https://github.com/JacoboGGLeon/agentic_systems/tree/main/examples/bakery), an Agent with a runtime interprets the conversation. A second Agent follows a graph to find a basket that respects servings, flavours, inventory and budget. A System connects them. An Environment updates stock only after explicit approval.
+
+Give the price rule a regression test before opening the shop. Continue in the same session.
+
+```python
+check = toolkit.Eval("Breakfast", unit=breakfast, cases=tuple(
+    {"input": {"unit_pence": price},
+     "expected": {"data": {"centavos": total, "fits": fits}}}
+    for price, total, fits in [(150, 30240, False), (125, 26460, True)]
+))
+assert check.run().ok
+```
+
+We ran the same scripted exchange three ways. Both live models extracted six servings, at least one vanilla option and a 300 MXN limit. We evaluated the saved interpretations without asking the models again. The offline route replays reviewed answers.
+
+| Reception | Model requests | First decision | Revised quote |
+| --- | ---: | --- | ---: |
+| Python fixture | 0 | Ask | 264.60 MXN |
+| GPT-4.1 mini locally via OpenAI | 2 | Ask | 264.60 MXN |
+| Nova Pro via Bedrock IAM in Studio | 2 | Ask | 264.60 MXN |
+
+“Perfect. I’ll take them.”
+
+Marisol leaves with seven pastries in one paper bag and 35.40 pesos left in her breakfast budget. The conversation used real inference in the two online runs. Prices, consent and preparation were simulated. No card was charged.
+
+**Why four Tools for one quote?** Marisol changes the size of the conchas. The till needs a new subtotal, but it already understands her order. In the [notebook](https://github.com/JacoboGGLeon/agentic_systems/blob/main/examples/bakery/London.ipynb), each Tool has one job. A Skill groups the four Tools and their instructions. The Graph connects them and decides when to loop back. You can run that route directly or give a pricing Agent responsibility for it. The System coordinates that Agent with the one listening to Marisol.
+
+A week later she wants the same assortment. Tomás has a different question. How much did it cost the bakery to understand her?
+
+**[Continue in Agentic Wallet → The invisible receipt](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero)**
+<!-- london-end -->
+
+<details>
+<summary>Earlier tutorial · Three orders at the eight-concha counter</summary>
+
+The following independent exercises use different prices and receipts. Start in a new directory.
 
 ### Eight conchas on the counter
 
@@ -382,6 +483,8 @@ In a fresh folder with `bakery.py`, run `python -c "from bakery import save_shif
 
 [Open the same receipt in Wallet](https://github.com/JacoboGGLeon/agentic_wallet#from-zero-to-hero) · [Advanced tutorial: investigate an invoice discrepancy](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/INVOICE_AUDIT.md)
 
+</details>
+
 ## Core model
 
 | What changes over time? | Where it belongs |
@@ -449,6 +552,8 @@ agentic-systems skill export agentic-systems-skill-2.2.0.zip
 The authoring Skill helps a person build software with ChatGPT or Codex. The runtime Skill in the bakery example gives an Agent its operations. [Authoring guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/AUTHORING_SKILL.md).
 
 ## Tutorials
+
+[Run the London bakery notebook](https://github.com/JacoboGGLeon/agentic_systems/blob/main/examples/bakery/London.ipynb) with the paired packages in a fresh kernel.
 
 1. [Start offline](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/core/00_start.md) and build [Tools and Skills](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/core/01_tools_skills.md).
 2. Compose [Agents](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/core/02_agent_flows.md) and [Systems](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/core/03_system_flows.md).

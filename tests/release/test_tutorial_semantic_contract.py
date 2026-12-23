@@ -1,5 +1,6 @@
 """Check current lessons against the loaded SDK, including opt-in cells statically."""
 import ast
+import json
 
 import pytest
 
@@ -37,3 +38,12 @@ def test_tutorial_contract(row):
 def test_rejects_invalid_lessons(code, reason):
     with pytest.raises(ValueError, match=reason):
         validate_code(ast.parse(code), set(toolkit.__all__), tutorial=True)
+
+
+def test_bakery_translations_execute_the_same_code():
+    def code(path):
+        notebook = json.loads((ROOT / path).read_bytes())
+        return ["".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"]
+
+    english = code("examples/bakery/London.ipynb")
+    assert english and english == code("docs/es/Londres.ipynb")

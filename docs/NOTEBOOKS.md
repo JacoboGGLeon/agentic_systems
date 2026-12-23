@@ -8,6 +8,10 @@ The offline validator skips cells tagged `live` or `local-service`. In Jupyter, 
 
 [SDK guide](README.md) · [Example catalog](../examples/README.md) · [Archived notebooks and recorded versions](ARCHIVE.md)
 
+## London bakery
+
+[Read](../examples/bakery/London.md) · [Run](../examples/bakery/London.ipynb) · Compare two offers, simulate inventory and optionally continue in Wallet.
+
 ## First operations
 
 | Lesson | Resources and scope | Open |

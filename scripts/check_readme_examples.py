@@ -20,7 +20,16 @@ markdown = (ROOT / 'README.md').read_text(encoding='utf-8')
 walkthrough = (ROOT / 'docs/WINDOW_COMPARISON.md').read_text(encoding='utf-8')
 first_run = (ROOT / 'docs/ONBOARDING_FIRST_RUN.md').read_text(encoding='utf-8')
 steps = re.findall(r'```python\n(.*?)\n```', first_run, re.S)
-intro = re.findall(r'```python\n(.*?)\n```', markdown, re.S)
+story = markdown.split('<!-- london-start -->')[1].split('<!-- london-end -->')[0]
+legacy = markdown.replace(story, '')
+intro = re.findall(r'```python\n(.*?)\n```', legacy, re.S)
+story_log = io.StringIO()
+with redirect_stdout(story_log):
+    demo = {}
+    for block in re.findall(r'```python\n(.*?)\n```', story, re.S):
+        exec(compile(block, 'README:London', 'exec'), demo)
+    assert demo['check'].run().ok
+    assert story_log.getvalue().strip() == re.search(r'```text\n(.*?)\n```', story, re.S)[1]
 blocks = re.findall(r'```python\n(.*?)\n```', walkthrough, re.S)
 model = next(block for block in blocks if 'runtime = toolkit.runtime(' in block)
 namespace = {}
@@ -32,7 +41,7 @@ with redirect_stdout(log):
     assert first['result'].ok and first['result'].data == {'quantity': 4, 'status': 'ready'}
     assert first['episodes'].ok and first['episodes'].check_invariants().ok
     assert first['half_dozen'].usage['inference_requests'] == 0
-    shown = re.findall(r'```text\n(.*?)\n```', markdown, re.S)
+    shown = re.findall(r'```text\n(.*?)\n```', legacy, re.S)
     assert len(shown) == 7 and log.getvalue().splitlines() == '\n'.join(shown).splitlines()
     advanced = (ROOT / 'docs/INVOICE_AUDIT.md').read_text(encoding='utf-8')
     audit_log = io.StringIO()

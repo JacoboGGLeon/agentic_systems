@@ -1,5 +1,9 @@
 # Tutorials · Agentic Systems 2.2.0
 
+**Try changing the exchange rate.** Run the quote Tool with the same subtotal and a different rate. Then follow the full route in the notebook. A Skill makes the Tools available together. The Graph supplies order, branches and retries. Give each operation its own node when you need to see its result in the trace. A Graph can run Tools directly. Wrap it in an Agent when pricing is a responsibility you want to reuse across Systems.
+
+[London bakery](../examples/bakery/London.ipynb) combines a runtime Agent, a graph Agent and an Environment. Use the paired Wallet installation to carry the receipts into a second kernel.
+
 [Install the SDK](../INSTALL.md#run-this-checkout) and open [your first notebook](core/00_start.ipynb) with a fresh kernel. Run cells in order. The [notebook index](../docs/NOTEBOOKS.md) pairs every executable notebook with its generated reading view.
 
 [Advanced tutorial: investigate a disputed invoice](../docs/INVOICE_AUDIT.md)

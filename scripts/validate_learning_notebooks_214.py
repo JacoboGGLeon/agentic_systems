@@ -55,7 +55,7 @@ if args.no_write_source and args.profile == "offline":
     work = destination / "workspace"
     work.mkdir()
     shutil.copyfile(ROOT / "pyproject.toml", work / "pyproject.toml")
-    for relative_dir in ("tutorials", "examples/common_graph", "examples/portable_skills/assets",
+    for relative_dir in ("tutorials", "examples/bakery", "examples/common_graph", "examples/portable_skills/assets",
                          "examples/time_series_discovery_219/outputs"):
         if (ROOT / relative_dir).is_dir():
             shutil.copytree(ROOT / relative_dir, work / relative_dir,
