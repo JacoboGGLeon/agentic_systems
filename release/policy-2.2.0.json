@@ -10,7 +10,7 @@
     "agentic_systems/_configuration.py": "e2f66b7a2255f68300c9bb76b629708f2fc5e501ca1afda18bd505690a28fdde",
     "agentic_systems/_context.py": "a36077215626cba7d2f1c370eeaf13e67f23a8616dd1a9428b4e752e6333a1b4",
     "agentic_systems/_continuation.py": "8900ef073f3dbdeee2f6e35353d7a49faa0cf314d08715d6c439efb87e4d7022",
-    "agentic_systems/_contracts.py": "8c04a9db2b347c308df5257d69fec3b87e3f5f9f762351d2f8ead143a8086184",
+    "agentic_systems/_contracts.py": "2e44ab2fc5f52262815a129e65289f8419d300a136ac6d84934440062a572f38",
     "agentic_systems/_control.py": "ac27150838050d969a2f6b7c551a349248557dc03fcee18070867e1c23e30840",
     "agentic_systems/_doctor.py": "e3074ce9e714fe9e5cd0019623bf1733498416bc6b9988f1a9317d91252a0536",
     "agentic_systems/_engine/__init__.py": "c7bfcb8808fa17de98656a57758fcffc428d05210f437c8f9b6c62f96a7cd9f6",
@@ -133,7 +133,7 @@
     },
     {
       "file": "agentic_systems/_contracts.py",
-      "review": "Use common strict execution and JSON object validation, including schema handling."
+      "review": "Use common strict execution and JSON object validation, including schema handling. Add nonblank authored Skill instructions to model actor prompts with Agent/contract precedence; Python runtime remains unchanged. Local provider/adapter boundary regression and native three-provider closeout."
     },
     {
       "file": "agentic_systems/_doctor.py",
@@ -225,5 +225,5 @@
     "Wallet 1.4.1 excludes Systems 2.2.0. No joint acceptance is claimed.",
     "Independent review, successful quality and mutation on the same main commit, and immutable candidate promotion are required before publication."
   ],
-  "authorization": "Preparation and offline branch validation only. This record grants no authorization for live inference, integration or publication."
+  "authorization": "Preparation and offline verification of the Tokyo release candidate; production publication authorized by the owner on 2026-12-25 UTC, only through the existing release gates and manual environment approvals."
 }

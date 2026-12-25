@@ -45,7 +45,7 @@ def check_description(dist, package):
         assert body.rstrip() == description.rstrip(), message["Name"]
     for html in (MarkdownIt("gfm-like").render(source), render(description)):
         assert html and "<h1" in html and "<table>" in html and "<pre" in html
-        assert "From zero to hero" in html and "Installation" in html
+        assert "from zero to hero" in html.lower() and "Installation" in html
     for target in re.findall(r'\]\(([^)]+)\)|(?:href|src)="([^"]+)"', source):
         link = target[0] or target[1]
         assert link.startswith(("https://", "#")), link

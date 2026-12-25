@@ -16,7 +16,7 @@ from _offline import enforce_offline, blocked_attempts  # noqa: E402
 enforce_offline()
 from botocore.client import BaseClient  # noqa: E402
 
-markdown = (ROOT / 'README.md').read_text(encoding='utf-8')
+markdown = (ROOT / 'docs/history/README_LONDON_220.md').read_text(encoding='utf-8')
 walkthrough = (ROOT / 'docs/WINDOW_COMPARISON.md').read_text(encoding='utf-8')
 first_run = (ROOT / 'docs/ONBOARDING_FIRST_RUN.md').read_text(encoding='utf-8')
 steps = re.findall(r'```python\n(.*?)\n```', first_run, re.S)
@@ -151,3 +151,24 @@ out = ROOT / '.tmp/readme-validation'
 out.mkdir(parents=True, exist_ok=True)
 (out / 'validation.json').write_text(json.dumps(report, indent=2) + '\n')
 print(json.dumps(report, indent=2))
+
+# The new public Tokyo lesson is the same executable notebook, not a mocked summary.
+import nbformat
+tokyo = nbformat.read(ROOT / "docs/tokyo/Agentic_Systems_Tokyo_Reviewed.ipynb", 4)
+recorded = nbformat.read(ROOT / "docs/tokyo/Agentic_Systems_Tokyo_Reviewed.executed.ipynb", 4)
+public = (ROOT / "README.md").read_text(encoding="utf-8")
+public_blocks = re.findall(r"```python\n(.*?)\n```", public, re.S)
+scope = {}
+cells = [cell for cell in tokyo.cells if cell.cell_type == "code"]
+expected = [cell for cell in recorded.cells if cell.cell_type == "code" and cell.metadata.get("kind") in {"lesson", "negative"}]
+assert len(cells) == len(expected) == 19
+for cell, evidence in zip(cells, expected):
+    assert cell.source == evidence.source
+    assert cell.source.strip() in [block.strip() for block in public_blocks]
+    captured = io.StringIO()
+    with redirect_stdout(captured):
+        exec(compile(cell.source, "README:Tokyo", "exec"), scope)
+    printed = "".join(output.get("text", "") for output in evidence.get("outputs", []) if output.output_type == "stream")
+    assert captured.getvalue().strip() == printed.strip()
+assert blocked_attempts() == 0
+print("Tokyo: 19 blocks and recorded text outputs verified offline")

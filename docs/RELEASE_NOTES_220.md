@@ -2,6 +2,8 @@
 
 ## What changes for applications
 
+Model-backed Agents now receive authored, nonblank Skill instructions together with their own instructions. Agent instructions, contracts and policies take precedence. Graphs and Python-runtime Agents follow Python code rather than model prompts. The Tokyo bakery walkthrough demonstrates the grammar with offline evidence.
+
 For Bedrock, an explicit `runtime(api_key=...)` now selects the actor's own bearer token even when `AWS_BEARER_TOKEN_BEDROCK` is set. The SDK uses a dedicated session and ignores endpoint overrides from AWS profiles and the environment for this key. Without an explicit key or session, the environment token and the usual AWS credential chain remain available. Supply `session=...` alone to select IAM. The SDK rejects a session combined with an explicit key.
 
 An Eval can now run a decorated Tool directly. Existing Agent, System and Environment targets keep their call signatures. Skill evaluation still uses an explicit Agent so that its runtime, instructions and Tool selection are part of the test. See [evaluation examples](EVALUATION.md).
