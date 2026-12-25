@@ -126,6 +126,19 @@ def _invoke_actor_with_connection(owner, config, selected_framework, contract, p
     if config.max_tokens is not None:
         private_policy["max_tokens"] = config.max_tokens
     instructions = owner.instructions
+    if config.provider != "python-runtime":
+        skill_instructions = [
+            {"skill": skill.name, "instructions": skill.instructions}
+            for skill in owner.skills
+            if skill.instructions.strip()
+        ]
+        if skill_instructions:
+            instructions += (
+                "\n\nApply the following authored guidance to the corresponding Skills. "
+                "Agent instructions, contracts and policies take precedence if guidance conflicts. "
+                "Skill instructions:\n"
+                + json.dumps(skill_instructions, ensure_ascii=False)
+            )
     from ._context import _active_execution
     active = _active_execution.get()
     if active is not None and (active.semantic.data or active.semantic.episodes or active.semantic.lineage):
