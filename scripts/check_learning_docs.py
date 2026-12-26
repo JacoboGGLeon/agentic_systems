@@ -2,6 +2,7 @@
 import ast
 import csv
 import json
+import hashlib
 from pathlib import Path
 import re
 from urllib.parse import unquote
@@ -22,6 +23,32 @@ def project_version(root):
 
 
 VERSION = r'\d+\.\d+\.\d+(?:\.dev\d+)?'
+
+
+def learning_profiles(root):
+    """Explicit historical artifacts, not a regex waiver or compatibility claim."""
+    path = root / 'quality/learning-profiles.json'
+    if not path.is_file():
+        return {}
+    profile = json.loads(path.read_text(encoding='utf-8'))
+    assert profile['format_version'] == 1, 'Unsupported learning profile'
+    assert profile['sdk_version'] == project_version(root), 'Stale learning profile SDK'
+    assert profile['baseline_commit'] == '84c8ad9211e12d13234f8476ac7b0ee2592927a4'
+    assert profile['compatibility_claim'] is False
+    for relative, record in profile['historical'].items():
+        member = Path(relative)
+        assert not member.is_absolute() and '..' not in member.parts and '\\' not in relative
+        data = (root / member).read_bytes().replace(b'\r\n', b'\n')
+        if 'prefix_bytes' in record:
+            assert relative in {'README.md', 'README.pypi.txt'}, 'Only approved READMEs have an additive appendix'
+            appendix = data[record['prefix_bytes']:].decode('utf-8')
+            assert '## Optional native MCP · local 2.4 candidate' in appendix
+            assert profile['sdk_version'] in appendix
+            assert set(re.findall(VERSION, appendix)) <= {record['version'], profile['sdk_version']}
+            data = data[:record['prefix_bytes']]
+        assert hashlib.sha256(data).hexdigest() == record['sha256'], ('Historical artifact changed', relative)
+        assert record['version'] == '2.2.0', ('Unsupported historical profile', relative)
+    return profile['historical']
 
 
 def release_pages(root, version):
@@ -83,9 +110,12 @@ def check_links(root, page, text):
 
 def check(root=ROOT):
     version = project_version(root)
+    historical = learning_profiles(root)
+    def target(path):
+        return historical.get(path.relative_to(root).as_posix(), {}).get('version', version)
     for folder in ('', 'examples/agentic_systems_studio', 'integrations/ada', 'examples/order_fulfillment'):
         project = root / folder / 'pyproject.toml'
-        assert tomllib.loads(project.read_text(encoding='utf-8'))['project']['version'] == version, project
+        assert tomllib.loads(project.read_text(encoding='utf-8'))['project']['version'] == target(project), project
     manifests = [root / 'pyproject.toml']
     for directory in ('examples', 'integrations', 'tutorials'):
         manifests.extend(path for pattern in ('pyproject.toml', 'requirements*.txt')
@@ -93,9 +123,11 @@ def check(root=ROOT):
                          if not {'history', 'build', 'dist'} & set(path.relative_to(root).parts))
     for manifest in manifests:
         pins = SDK_PIN.findall(manifest.read_text(encoding='utf-8'))
-        assert all(pin == version for pin in pins), (manifest, pins, version)
-    catalog = json.loads((root / 'examples/catalog.json').read_text(encoding='utf-8'))
-    assert catalog['current_api_version'] == version
+        assert all(pin == target(manifest) for pin in pins), (manifest, pins, target(manifest))
+    catalog_path = root / 'examples/catalog.json'
+    catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
+    catalog_version = target(catalog_path)
+    assert catalog['current_api_version'] == catalog_version
     pages = [root / p for p in ('README.md', 'INSTALL.md', 'docs/README.md',
              'docs/API.md', 'docs/API_214.md', 'docs/API_214_SURFACE.md',
              'docs/CLI.md', 'docs/ACTOR_CONTRACTS.md', 'docs/EXAMPLES_GUIDE.md',
@@ -106,8 +138,8 @@ def check(root=ROOT):
              'docs/STATUS_214.md', 'docs/RUNRESULT_CONTRACT.md',
              'docs/MIGRATION_218_TO_219.md', 'docs/NARRATIVE_CONTRACT.md', 'ROADMAP.md')]
     for entry in catalog['entries']:
-        assert entry['api_version'] == version, entry['id']
-        assert entry['target_sdk_version'] == version, entry['id']
+        assert entry['api_version'] == catalog_version, entry['id']
+        assert entry['target_sdk_version'] == catalog_version, entry['id']
         path = entry.get('entrypoint')
         if path and (root / path).is_file():
             pages.append((root / path).parent / 'README.md')
@@ -118,8 +150,8 @@ def check(root=ROOT):
         text = page.read_text(encoding='utf-8')
         if page in current:
             pins = SDK_PIN.findall(text)
-            assert all(pin == version for pin in pins), (page, pins, version)
-        check_page_version(page, text, version)
+            assert all(pin == target(page) for pin in pins), (page, pins, target(page))
+        check_page_version(page, text, target(page))
         assert 'Generate a complete offline project' not in text, page
         check_links(root, page, text)
     notebooks = sorted((root / 'tutorials').rglob('*.ipynb')) + sorted(
@@ -131,16 +163,17 @@ def check(root=ROOT):
         assert guide.count(f"[Read](../{relative.removesuffix('.ipynb')}.md)") == 1, path
         notebook = json.loads(path.read_text(encoding='utf-8'))
         metadata = notebook['metadata']['agentic_systems']
-        assert metadata['target_sdk_version'] == version, path
+        assert metadata['target_sdk_version'] == target(path), path
         for cell in notebook['cells']:
             if cell['cell_type'] != 'code':
                 continue
             source = ''.join(cell['source'])
             compile(source, str(path), 'exec', ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
             pins = re.findall(r"__version__\s*==\s*['\"]([^'\"]+)['\"]", source)
-            assert all(pin == version for pin in pins), (path, pins, version)
+            assert all(pin == target(path) for pin in pins), (path, pins, target(path))
     return {'pages_checked': len(pages), 'current_pages': len(current), 'notebooks_checked': len(notebooks),
-            'inference_executed': False}
+            'inference_executed': False, 'historical_artifacts_verified': len(historical),
+            'historical_compatibility_claim': False}
 
 
 if __name__ == '__main__':

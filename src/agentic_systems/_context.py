@@ -1,6 +1,5 @@
 """Semantic snapshots and explicit, process-local episodic memory."""
 from __future__ import annotations
-
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -13,6 +12,14 @@ from ._results import RunResult, _json, _redact
 
 _active_execution = ContextVar("agentic_execution", default=None)
 _memory_scope = ContextVar("agentic_memory_scope", default=None)
+
+
+def remaining_execution_seconds() -> float | None:
+    """Internal transport boundary: share only the current deadline, never Context data."""
+    active = _active_execution.get()
+    if active is None or active.remaining_s is None:
+        return None
+    return float(active.remaining_s)
 
 
 @contextmanager

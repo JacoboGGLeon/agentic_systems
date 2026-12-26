@@ -22,7 +22,9 @@ os.environ.setdefault("AWS_EC2_METADATA_DISABLED", "true")
 import pytest  # noqa: E402
 
 os.chdir(ROOT)
-with coverage_guard(enabled=any(arg.startswith("--cov=") for arg in sys.argv[1:])):
+coverage_class = getattr(sys.modules.get("coverage"), "Coverage", None)
+coverage_active = coverage_class is not None and coverage_class.current() is not None
+with coverage_guard(enabled=coverage_active or any(arg.startswith("--cov=") for arg in sys.argv[1:])):
     status = pytest.main(["-c", str(ROOT / "pyproject.toml"), "-q", "-o", "pythonpath=", *sys.argv[1:]])
 if blocked_attempts():
     print("Offline guard diagnostics:", blocked_details())

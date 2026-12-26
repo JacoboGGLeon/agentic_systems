@@ -5,7 +5,7 @@ The fifteen original toolkit concepts, two optional MCP factories, five original
 ## mcp_server
 
 ```python
-mcp_server(*, name, tools)
+mcp_server(*, name: 'str', tools: 'Iterable[object]', resources: 'Mapping[str, Any] | None' = None) -> '_Server'
 ```
 
 Declare selected native Tools with explicit Pydantic input/output contracts. Construction does not start a service. `run(*, host='127.0.0.1', port=8765)` runs the optional MCP server explicitly. The initial profile is stateless JSON Streamable HTTP, protocol 2025-11-25, loopback only.
@@ -13,10 +13,10 @@ Declare selected native Tools with explicit Pydantic input/output contracts. Con
 ## mcp_client
 
 ```python
-mcp_client(*, url, timeout_s=5)
+mcp_client(*, url: 'str', timeout_s: 'float' = 5) -> '_Client'
 ```
 
-Use as a context manager. `discover()` returns metadata only. `tool(name, *, input_schema, output_schema)` explicitly authorizes a selected Tool and returns a native adapter. `inspect()` returns safe request correlation. No automatic Context/Memory transfer, redirects, replay, or inference. See [MCP](MCP_240.md) for constraints.
+Use as a context manager. `discover()` returns metadata only. `tool(name, *, input_schema, output_schema)` explicitly authorizes a selected Tool and returns a native adapter. `discover_resources()` and `read_resource(uri)` select application JSON resources separately. `inspect()` returns safe request correlation. No automatic Context/Memory transfer, redirects, replay, or inference. See [MCP](MCP_240.md) for constraints.
 
 ## Agent
 

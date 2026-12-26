@@ -133,8 +133,12 @@ fail_under = 100
 exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",
-    "\\.\\.\\.",
+    "^\\s*\\.\\.\\.\\s*(?:#.*)?$",
+    "^\\s*(?:async\\s+)?def\\s+.*:\\s*\\.\\.\\.\\s*(?:#.*)?$",
 ]
+
+[tool.coverage.paths]
+source = ["src/agentic_systems", "*/site-packages/agentic_systems"]
 
 [tool.mutmut]
 debug = true

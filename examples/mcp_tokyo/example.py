@@ -47,6 +47,8 @@ class Order(BaseModel):
 
 def run(url="http://127.0.0.1:8765/mcp"):
     with toolkit.mcp_client(url=url, timeout_s=5) as client:
+        client.discover_resources()
+        menu = toolkit.Context(client.read_resource("mcp://tokyo/menu"), sources=("mcp://tokyo/menu",))
         inventory = client.discover()
         assert {item["name"] for item in inventory} == {"quote", "check_budget"}
         remote_quote = client.tool("quote", input_schema=QuoteInput, output_schema=QuoteOutput)
@@ -59,8 +61,9 @@ def run(url="http://127.0.0.1:8765/mcp"):
                                skills=(toolkit.skill(name="quote-only", tools=(remote_quote,)),))
         assert single.run({"quantity": 6}).ok
         graph = toolkit.Graph(Order)
-        graph.add_node("quote", pricing.tools[0])
-        graph.add_node("budget", pricing.tools[1])
+        assert pricing.tools[0] is pricing.tools["quote"]
+        graph.add_node("quote", pricing.tools["quote"])
+        graph.add_node("budget", pricing.tools["check_budget"])
         graph.add_edge(toolkit.START, "quote")
         graph.add_edge("quote", "budget")
         graph.add_edge("budget", toolkit.END)
@@ -69,7 +72,7 @@ def run(url="http://127.0.0.1:8765/mcp"):
         outer.add_node("pricing", agent)
         outer.add_edge(toolkit.START, "pricing")
         outer.add_edge("pricing", toolkit.END)
-        system = toolkit.System("tokyo", graph=outer)
+        system = toolkit.System("tokyo", graph=outer, context=menu)
         result = system.run({"quantity": 6, "budget_cents": 30000})
         assert result.ok and result.data["total_cents"] == 26460 and result.data["within_budget"] is True
         assert result.check_invariants().ok
@@ -91,6 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8765)
     options = parser.parse_args()
     if options.mode == "server":
-        toolkit.mcp_server(name="tokyo", tools=(quote, check_budget)).run(port=options.port)
+        toolkit.mcp_server(name="tokyo", tools=(quote, check_budget),
+                           resources={"mcp://tokyo/menu": {"unit_cents": 4410, "currency": "MXN"}}).run(port=options.port)
     else:
         run(f"http://127.0.0.1:{options.port}/mcp")

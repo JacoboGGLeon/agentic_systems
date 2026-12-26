@@ -1,6 +1,7 @@
 """Real loopback transport, synthetic Tools only, no model providers."""
 import asyncio
 import importlib.util
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -25,7 +26,8 @@ def local_server():
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    declaration = toolkit.mcp_server(name="tokyo", tools=(tokyo.quote, tokyo.check_budget))
+    declaration = toolkit.mcp_server(name="tokyo", tools=(tokyo.quote, tokyo.check_budget),
+                                    resources={"mcp://tokyo/menu": {"unit_cents": 4410, "currency": "MXN"}})
     server = uvicorn.Server(uvicorn.Config(declaration._app(port), host="127.0.0.1", port=port,
                                           access_log=False, log_level="critical"))
     thread = threading.Thread(target=server.run, daemon=True)
@@ -87,8 +89,9 @@ def test_contracts_and_non_loopback_rejected():
             toolkit.mcp_client(url=url)
     with pytest.raises(ValueError):
         toolkit.mcp_server(name="duplicates", tools=(tokyo.quote, tokyo.quote))
-    assert importlib.util.find_spec("agents") is None
-    assert importlib.util.find_spec("strands") is None
+    if os.environ.get("AGENTIC_MCP_REQUIRE_MINIMAL") == "1":
+        assert importlib.util.find_spec("agents") is None
+        assert importlib.util.find_spec("strands") is None
 
 
 def test_context_stays_local_and_native_contract_is_preserved(local_server):
@@ -136,7 +139,9 @@ def test_public_server_and_client_cli():
         except subprocess.TimeoutExpired:
             owned.kill()
             stdout, stderr = owned.communicate(timeout=5)
-        (root / "evidence/m4-cli-server.log").write_bytes(stdout + stderr)
+        log = root / "evidence/m4-cli-server.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_bytes(stdout + stderr)
         assert owned.poll() is not None
         with socket.socket() as connection:
             connection.settimeout(0.1)

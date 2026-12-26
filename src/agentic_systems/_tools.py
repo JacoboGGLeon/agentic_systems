@@ -12,9 +12,51 @@ import sys
 from types import MappingProxyType
 import uuid
 import weakref
+from typing import Any, Callable, Iterable
 
 from ._results import _from_engine, _json, _record_child
 from ._context import Context, _active_execution
+from ._tool_sequence import ToolSequence
+
+
+def transport_tools(items: Iterable[object]) -> tuple[_Tool, ...]:
+    """Internal transport boundary: validate native identity without publishing its class."""
+    selected = tuple(items)
+    if any(not isinstance(item, _Tool) for item in selected):
+        raise TypeError("Transport bindings require native Tools")
+    return tuple(item for item in selected if isinstance(item, _Tool))
+
+
+def transport_tool(function: Callable[..., Any], *, name: str,
+                   input_schema: type[Any], output_schema: type[Any],
+                   receipt: Callable[[], dict[str, Any] | None]) -> _Tool:
+    """Internal generic adapter hook, independent of any protocol or provider.
+
+    Keep instrumentation inside the native Tool module so transports do not
+    subclass or mutate private runtime classes. One event is enriched, not added.
+    """
+    class InstrumentedTool(_Tool):
+        def _to_engine(self, *, context: Any = None) -> Any:
+            engine = super()._to_engine(context=context)
+            original = engine.run
+            def run(input_payload: Any = None, context: Any = None) -> Any:
+                try:
+                    output = original(input_payload, context)
+                finally:
+                    # Consume scoped transport evidence even if local validators
+                    # interrupt execution; a later failed input has no old RPC.
+                    evidence = receipt()
+                if evidence is not None:
+                    output.meta.update(evidence)
+                    for event in output.tool_events:
+                        event.meta.update(evidence)
+                return output
+            engine.run = run
+            return engine
+    native = tool(function, name=name, description=f"Explicitly authorized remote Tool {name}",
+                  input_schema=input_schema, output_schema=output_schema, metadata={"retryable": False})
+    return InstrumentedTool(native.name, native.description, native._function,
+                            native._input_schema, native._output_schema, native.metadata)
 
 
 @dataclass(frozen=True)
@@ -127,11 +169,14 @@ def tool(function=None, /, *, name=None, description=None, input_schema=None, ou
 @dataclass(frozen=True)
 class _Skill:
     name: str
-    tools: tuple
+    tools: ToolSequence[_Tool]
     instructions: str
     description: str
     version: str
     metadata: object
+
+    def __post_init__(self):
+        object.__setattr__(self, "tools", ToolSequence(self.tools))
 
     def inspect(self):
         return {"name": self.name, "description": self.description, "version": self.version,
