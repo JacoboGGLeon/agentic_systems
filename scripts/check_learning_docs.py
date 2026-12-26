@@ -103,6 +103,27 @@ def check_links(root, page, text):
             assert anchor in slugs, (page, target)
 
 
+def check_notebook_sdk_assertions(path, source, version):
+    """Inspect executable SDK version assertions without rewriting recorded outputs."""
+    def sdk_version(node):
+        if isinstance(node, ast.Attribute):
+            return node.attr == '__version__'
+        return (isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute))
+                and (node.func.id if isinstance(node.func, ast.Name) else node.func.attr) == 'version'
+                and len(node.args) == 1 and isinstance(node.args[0], ast.Constant)
+                and node.args[0].value == 'agentic-systems')
+
+    tree = compile(source, str(path), 'exec', ast.PyCF_ONLY_AST | ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assert) and isinstance(node.test, ast.Compare):
+            values = [node.test.left, *node.test.comparators]
+            for left, operator, right in zip(values, node.test.ops, values[1:]):
+                if isinstance(operator, ast.Eq):
+                    for expression, literal in ((left, right), (right, left)):
+                        if sdk_version(expression) and isinstance(literal, ast.Constant):
+                            assert literal.value == version, (path, literal.value, version)
+
+
 def check(root=ROOT):
     version = project_version(root)
     for folder in ('', 'examples/agentic_systems_studio', 'integrations/ada', 'examples/order_fulfillment'):
@@ -159,8 +180,7 @@ def check(root=ROOT):
                 continue
             source = ''.join(cell['source'])
             compile(source, str(path), 'exec', ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
-            pins = re.findall(r"__version__\s*==\s*['\"]([^'\"]+)['\"]", source)
-            assert all(pin == version for pin in pins), (path, pins, version)
+            check_notebook_sdk_assertions(path, source, version)
     frozen = frozen_fixture_pages(root)
     for page in frozen:
         check_links(root, page, page.read_text(encoding='utf-8'))

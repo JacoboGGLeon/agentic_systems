@@ -34,6 +34,27 @@ def test_uninstalled_guard_cannot_claim_an_active_proof(tmp_path):
     assert not boundary.verify_active(tmp_path)
 
 
+@pytest.mark.parametrize('change', ['caller', 'argv', 'object', 'identity'])
+def test_posix_spawn_requires_a_verified_popen_worker_bridge(monkeypatch, change):
+    # Synthetic frames test the matcher on Windows too; Linux CI exercises the
+    # actual os.posix_spawn event when mutmut starts its worker interpreter.
+    code = (lambda: None).__code__
+    monkeypatch.setattr(boundary, '_POSIX_SPAWN_CODE', code)
+    process = object.__new__(boundary._POPEN_TYPE)
+    command = [str(Path(sys.executable).resolve()), '-m', 'mutmut.workers.spawn_worker']
+    frame = SimpleNamespace(f_code=code, f_locals={'self': process, 'args': command})
+    assert boundary.permitted_posix_spawn(sys.executable, command, frame)
+    if change == 'caller':
+        frame.f_code = test_posix_spawn_requires_a_verified_popen_worker_bridge.__code__
+    if change == 'argv':
+        command.append('--unapproved')
+    if change == 'object':
+        frame.f_locals['self'] = object()
+    if change == 'identity':
+        frame.f_locals['args'] = list(command)
+    assert not boundary.permitted_posix_spawn(sys.executable, command, frame)
+
+
 def test_spoofed_environment_fails_closed_before_normal_hook(monkeypatch, tmp_path):
     spec = importlib.util.spec_from_file_location('offline_adapter_test', ROOT / 'tutorials/_offline.py')
     offline = importlib.util.module_from_spec(spec)

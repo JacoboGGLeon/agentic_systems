@@ -86,6 +86,12 @@ def execute_policy_precheck(tmp_path, monkeypatch, *, discover, reviewed, count,
     assert lines[0] == "python - <<'PY'" and lines[-1] == 'PY'
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv('CATALOGUE_DISCOVERY', 'true' if discover else 'false')
+    # CI deliberately runs this precheck on 3.14 before installing packages.
+    # The cross-version test suite uses the same TOML parser API on 3.10.
+    import sys
+    if sys.version_info < (3, 11):
+        import tomli
+        monkeypatch.setitem(sys.modules, 'tomllib', tomli)
     exec(compile('\n'.join(lines[1:-1]), '<actual-ci-policy-precheck>', 'exec'), {})
 
 

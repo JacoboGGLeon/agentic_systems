@@ -10,6 +10,22 @@ import socket
 import sys
 
 _proof = None
+_POPEN_TYPE = subprocess.Popen
+_POSIX_SPAWN_CODE = getattr(getattr(_POPEN_TYPE, '_posix_spawn', None), '__code__', None)
+_SOCKETPAIR_CODES = frozenset(
+    operation.__code__
+    for operation in (getattr(socket, '_fallback_socketpair', None), socket.socketpair)
+    if getattr(operation, '__code__', None) is not None
+    and operation.__globals__ is socket.__dict__
+    and Path(operation.__code__.co_filename).resolve() == Path(socket.__file__).resolve()
+)
+
+
+def permitted_posix_spawn(executable, command, frame):
+    return (_POSIX_SPAWN_CODE is not None and frame.f_code is _POSIX_SPAWN_CODE
+            and isinstance(frame.f_locals.get('self'), _POPEN_TYPE)
+            and command is frame.f_locals.get('args')
+            and permitted_process(executable, command))
 
 
 def verify_active(root):
@@ -93,9 +109,8 @@ def install(root):
             raise Proof()
         if event.startswith('socket.') and event not in {'socket.__new__', 'socket.gethostname'}:
             frame = sys._getframe(1)
-            fallback = getattr(socket, '_fallback_socketpair', None)
             selfpipe = False
-            if fallback is not None and frame.f_code is fallback.__code__:
+            if frame.f_code in _SOCKETPAIR_CODES:
                 listener = frame.f_locals.get('lsock')
                 if event == 'socket.bind' and args[0] is listener:
                     selfpipe = args[1] in {('127.0.0.1', 0), ('::1', 0)}
@@ -116,7 +131,13 @@ def install(root):
                 record('housekeeping', 'urllib3_ipv6_capability_bind')
             if not selfpipe and not ipv6_probe:
                 deny(event)
-        if event in {'os.system', 'os.exec', 'os.spawn', 'os.posix_spawn'}:
+        if event == 'os.posix_spawn':
+            if (not permitted_posix_spawn(args[0], args[1], sys._getframe(1))
+                    or not Path.cwd().resolve().is_relative_to(root / 'project')
+                    or args[2].get('MUTATION_OFFLINE_ROOT') != str(root)):
+                deny(event)
+            record('worker', event)
+        if event in {'os.system', 'os.exec', 'os.spawn'}:
             deny(event)
         if event == 'subprocess.Popen':
             executable, command = args[:2]

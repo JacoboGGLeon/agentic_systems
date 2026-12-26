@@ -67,3 +67,20 @@ def test_recorded_versions_are_independent_of_target(tmp_path):
     check_page(record, "# Published-wheel ADA validation · 2.1.11 target", "2.2.0")
     with pytest.raises(AssertionError):
         check_page(record, "# Published-wheel ADA validation · 2.2.0 target", "2.2.0")
+
+
+@pytest.mark.parametrize('source', [
+    "assert toolkit.__version__ == '2.2.0'",
+    "assert version('agentic-systems') == '2.2.0', 'Restart kernel.'",
+    "assert '2.2.0' == version('agentic-systems')",
+])
+def test_stale_notebook_sdk_assertions_are_rejected(tmp_path, source):
+    with pytest.raises(AssertionError):
+        checks['check_notebook_sdk_assertions'](tmp_path / 'demo.ipynb', source, '2.3.0rc1')
+
+
+def test_notebook_sdk_assertions_preserve_unrelated_and_recorded_versions(tmp_path):
+    checks['check_notebook_sdk_assertions'](tmp_path / 'demo.ipynb',
+        "assert version('agentic-systems') == '2.3.0rc1'\n"
+        "recorded_sdk_version = '2.2.0'\n"
+        "assert version('another-package') == '2.2.0'", '2.3.0rc1')

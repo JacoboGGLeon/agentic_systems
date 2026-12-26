@@ -1,6 +1,6 @@
 # Agentic Systems 2.3.0rc1 release notes
 
-This is a local, unpublished release candidate. It adds portable declarative
+This is an unpublished package release candidate, reviewed through a draft PR. It adds portable declarative
 Skill packages while retaining the existing construction and execution grammar.
 
 | Area | 2.2.0 | 2.3.0rc1 |

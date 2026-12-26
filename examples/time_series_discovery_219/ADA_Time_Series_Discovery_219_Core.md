@@ -37,7 +37,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import agentic_systems as toolkit
 
-assert version('agentic-systems') == '2.2.0', 'Install the pinned SDK and restart kernel.'
+assert version('agentic-systems') == '2.3.0rc1', 'Install the pinned SDK and restart kernel.'
 RUN_BEDROCK = False
 LIVE_FRAMEWORKS = ("openai-agents",)  # Only pending profile. Or ("native",) / ("native", "openai-agents").
 # No OpenAI API key: Bedrock remains the provider.
