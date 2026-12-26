@@ -2,6 +2,11 @@
 
 ## Gate closure in progress: cycle 16, 2.3.0rc1
 
+Detailed campaign logs and ledgers are retained locally and are not distributed
+with the source checkout. Their inline paths below identify local evidence;
+they are not downloadable repository hyperlinks. CI logs/artifacts and the
+scoped summaries/hashes provide the portable validation record.
+
 The owner authorized closing documentation, Markdown rendering, CI and mutation
 while preserving Tokyo and keeping Wallet separate. Active version pins,
 optional app metadata and learning targets now use RC1. All 36 notebooks retain
@@ -347,7 +352,7 @@ this offline cycle neither opens that .env nor uses the request allocation.
 
 ## Cycle 3 — authorized live campaign, partial result
 
-Final evidence: [live campaign report](../evidence/skills-230/live3/REPORT-FINAL.md)
+Final evidence: live campaign report (`evidence/skills-230/live3/REPORT-FINAL.md`, retained locally)
 and `evidence/skills-230/live3/ledger-final.json`. The initial automatic launch
 rejection was resolved by Jacobo's direct confirmation in this chat. No process
 started or budget was consumed by the rejected launch. The existing ledger was
@@ -377,8 +382,8 @@ the SQLite integrity, counts, usage, claim and exact artifact/gate hashes.
 
 ## Cycle 4 — offline guard correction, no live retest
 
-[Isolated harness report](../evidence/skills-230/live4/REPORT.md) and
-[proposed later retest](../evidence/skills-230/live4/RETEST_PROPOSAL.md).
+Isolated harness report (`evidence/skills-230/live4/REPORT.md`, retained locally) and
+proposed later retest (`evidence/skills-230/live4/RETEST_PROPOSAL.md`, retained locally).
 The revised harness is entirely in `evidence/skills-230/live4`; all 39 files of
 the original `live3` tree remain byte-identical, including real ledger **19/36**,
 claim, scripts, gate and report. The wheel remains `d0047912…`. No credentials
@@ -403,7 +408,7 @@ were not spent and are not automatic permission for retests.
 
 ## Cycle 5 — directly authorized five-cell live retest
 
-[Final retest report](../evidence/skills-230/live5/REPORT-FINAL.md),
+Final retest report (`evidence/skills-230/live5/REPORT-FINAL.md`, retained locally),
 `results.json`, `campaign.sqlite3` and `ledger-audit.json` preserve the separate
 campaign. After automatic review rejected the delegated approval before process
 creation, Jacobo directly confirmed these five cases and limits in this chat.
@@ -436,8 +441,8 @@ live action or publication occurred.
 
 ## Cycle 6 — offline diagnosis of IAM, local Ollama and vLLM
 
-[Diagnosis](../evidence/skills-230/offline6/REPORT.md) and
-[next-cycle preparation](../evidence/skills-230/offline6/NEXT-CYCLE.md) preserve
+Diagnosis (`evidence/skills-230/offline6/REPORT.md`, retained locally) and
+next-cycle preparation (`evidence/skills-230/offline6/NEXT-CYCLE.md`, retained locally) preserve
 the distinction between live gaps and synthetic contract checks. Final targeted
 suite: **113 PASS, exit 0**, actual requests zero. No .env/credentials, services
 or IAM refresh were accessed. The 18-cell gzip/deflate actual-SDK/stub matrix
