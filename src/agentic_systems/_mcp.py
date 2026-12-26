@@ -144,13 +144,16 @@ def _resource_data(value: Any) -> dict[str, Any]:
     return _object(_decode(encoded))
 
 
-def _schema(schema: Any) -> dict[str, Any]:
-    from jsonschema import Draft202012Validator
+def _schema(schema: Any, *, allow_draft7: bool = False) -> dict[str, Any]:
+    from jsonschema import Draft7Validator, Draft202012Validator
     _json_bytes(schema)
     schema = _object(schema)
     if schema.get("type") != "object":
         raise ValueError("MCP initial profile requires an object schema")
-    if schema.get("$schema", "https://json-schema.org/draft/2020-12/schema") not in {
+    dialect = schema.get("$schema", "https://json-schema.org/draft/2020-12/schema")
+    draft7 = allow_draft7 and dialect in {"http://json-schema.org/draft-07/schema#",
+                                        "https://json-schema.org/draft-07/schema#"}
+    if not draft7 and dialect not in {
         "https://json-schema.org/draft/2020-12/schema", "http://json-schema.org/draft/2020-12/schema"
     }:
         raise ValueError("MCP requires JSON Schema 2020-12")
@@ -166,18 +169,21 @@ def _schema(schema: Any) -> dict[str, Any]:
             for value in cast(list[Any], item):
                 walk(value)
     walk(schema)
-    Draft202012Validator.check_schema(schema)
+    (Draft7Validator if draft7 else Draft202012Validator).check_schema(schema)
     return cast(dict[str, Any], schema)
 
 
 def _validate(schema: dict[str, Any], value: Any) -> None:
-    from jsonschema import Draft202012Validator
+    from jsonschema import Draft7Validator, Draft202012Validator
     from referencing import Registry
     _json_bytes(value)
     try:
         class Validator(Protocol):
             def validate(self, instance: Any) -> None: ...
-        validator = cast(Validator, Draft202012Validator(schema, registry=Registry()))
+        selected = Draft7Validator if schema.get("$schema") in {
+            "http://json-schema.org/draft-07/schema#", "https://json-schema.org/draft-07/schema#"
+        } else Draft202012Validator
+        validator = cast(Validator, selected(schema, registry=Registry()))
         validator.validate(value)
     except Exception:
         raise _ProtocolError("MCP schema validation failed") from None
@@ -186,6 +192,207 @@ def _validate(schema: dict[str, Any], value: Any) -> None:
 def _physical_transport() -> httpx.AsyncBaseTransport:
     httpx, _ = _dependencies()
     return httpx.AsyncHTTPTransport(retries=0)
+
+
+_EVENT_LIMIT = 64 * 1024
+_EVENT_COUNT = 128
+_SSE_LIMIT = _LIMIT
+
+
+class _SessionTransport:
+    """Own exactly one endpoint-bound session without publishing its identifier."""
+
+    def __init__(self, url: str, inner: httpx.AsyncBaseTransport, timeout_s: float) -> None:
+        self.url = _endpoint(url)
+        self.inner = inner
+        self.timeout_s = timeout_s
+        self._sid: str | None = None
+        self._initialized = False
+        self._closed = False
+        self.controls: list[dict[str, Any]] = []
+
+    async def __aenter__(self) -> _SessionTransport:
+        await self.inner.__aenter__()
+        return self
+
+    async def __aexit__(self, *args: Any) -> None:
+        await self.aclose()
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        import anyio
+        httpx, _ = _dependencies()
+        if self._closed or str(request.url) != self.url or request.method != "POST":
+            raise _ProtocolError("MCP session destination or lifecycle denied")
+        if any(h in request.headers for h in ("mcp-session-id", "last-event-id", "authorization",
+                                              "cookie", "proxy-authorization")):
+            raise _ProtocolError("MCP caller session or credential injection denied")
+        body = await request.aread()
+        message = _object(_decode(body))
+        method = message.get("method")
+        initialize = method == "initialize"
+        if initialize == self._initialized:
+            raise _ProtocolError("MCP session initialization order denied")
+        headers = dict(request.headers)
+        if self._sid is not None:
+            headers["mcp-session-id"] = self._sid
+        physical = httpx.Request("POST", self.url, headers=headers, content=body,
+                                 extensions=request.extensions)
+        try:
+            with anyio.fail_after(self.timeout_s):
+                response = await self.inner.handle_async_request(physical)
+                try:
+                    if response.status_code not in (200, 202):
+                        raise _ProtocolError("MCP session HTTP failure or redirect")
+                    if ("set-cookie" in response.headers or
+                            response.headers.get("content-encoding", "identity") != "identity"):
+                        raise _ProtocolError("MCP session cookie or encoded response denied")
+                    ids = response.headers.get_list("mcp-session-id")
+                    proposed: str | None = ids[0] if len(ids) == 1 else None
+                    if ids and (len(ids) != 1 or not proposed or len(proposed) > 128 or
+                                any(ord(c) < 33 or ord(c) > 126 for c in proposed)):
+                        raise _ProtocolError("MCP invalid session identifier")
+                    if not initialize and ids and proposed != self._sid:
+                        raise _ProtocolError("MCP session rotation denied")
+                    mime = response.headers.get("content-type", "").split(";")[0]
+                    events = 0
+                    if mime == "text/event-stream":
+                        if "id" not in message or response.status_code != 200:
+                            raise _ProtocolError("MCP notification SSE denied")
+                        content, events = await self._sse(response, message["id"])
+                    else:
+                        content = await self._body(response)
+                    if initialize:
+                        if response.status_code != 200 or mime not in ("application/json", "text/event-stream"):
+                            raise _ProtocolError("MCP invalid session initialization response")
+                        decoded = self._correlated(content, message.get("id"))
+                        from mcp.types import InitializeResult
+                        result = InitializeResult.model_validate(decoded.get("result"))
+                        if result.protocolVersion != _PROFILE or result.capabilities.tools is None:
+                            raise _ProtocolError("MCP session protocol or capability mismatch")
+                        self._sid = proposed
+                        self._initialized = True
+                    safe_headers = {k: v for k, v in response.headers.items()
+                                    if k.lower() not in {"mcp-session-id", "content-length", "content-type"}}
+                    if mime == "text/event-stream":
+                        safe_headers["content-type"] = "application/json"
+                    elif mime:
+                        safe_headers["content-type"] = mime
+                    return httpx.Response(response.status_code, headers=safe_headers, content=content,
+                                          request=request, extensions={"mcp_stream": {
+                                              "transport": "streamable-http", "wire_mime": mime,
+                                              "events": events, "session_owned": self._sid is not None}})
+                finally:
+                    await response.aclose()
+        except _ProtocolError:
+            raise
+        except Exception:
+            raise _ProtocolError("MCP bounded session transport failed") from None
+
+    @staticmethod
+    async def _body(response: httpx.Response) -> bytes:
+        chunks: list[bytes] = []
+        size = 0
+        async for chunk in response.aiter_bytes():
+            size += len(chunk)
+            if size > _LIMIT:
+                raise _ProtocolError("MCP session response limit exceeded")
+            chunks.append(chunk)
+        return b"".join(chunks)
+
+    @staticmethod
+    def _correlated(content: bytes, identity: Any) -> dict[str, Any]:
+        decoded = _object(_decode(content))
+        if (decoded.get("jsonrpc") != "2.0" or type(decoded.get("id")) is not type(identity) or
+                decoded.get("id") != identity or (("result" in decoded) == ("error" in decoded))):
+            raise _ProtocolError("MCP session response correlation failed")
+        return decoded
+
+    async def _sse(self, response: httpx.Response, identity: Any) -> tuple[bytes, int]:
+        buffer = b""
+        data: list[bytes] = []
+        event_type = b"message"
+        total = event_size = events = 0
+        first = True
+        async for chunk in response.aiter_bytes():
+            total += len(chunk)
+            if total > _SSE_LIMIT:
+                raise _ProtocolError("MCP SSE aggregate limit exceeded")
+            buffer += chunk
+            if first and len(buffer) >= 3:
+                buffer = buffer.removeprefix(b"\xef\xbb\xbf")
+                first = False
+            while b"\n" in buffer:
+                line, buffer = buffer.split(b"\n", 1)
+                line = line.removesuffix(b"\r")
+                event_size += len(line) + 1
+                if event_size > _EVENT_LIMIT or b"\r" in line:
+                    raise _ProtocolError("MCP SSE event size or framing denied")
+                line.decode("utf-8", errors="strict")
+                if line:
+                    if line.startswith(b":"):
+                        continue
+                    field, _, value = line.partition(b":")
+                    value = value.removeprefix(b" ")
+                    if field == b"data":
+                        data.append(value)
+                    elif field == b"event":
+                        event_type = value
+                    elif field == b"id":
+                        if len(value) > 128 or any(c < 33 or c > 126 for c in value):
+                            raise _ProtocolError("MCP invalid SSE event identifier")
+                    else:
+                        raise _ProtocolError("MCP SSE control or reconnect hint denied")
+                    continue
+                events += 1
+                if events > _EVENT_COUNT:
+                    raise _ProtocolError("MCP SSE event count exceeded")
+                content = b"\n".join(data)
+                data, event_size = [], 0
+                kind, event_type = event_type, b"message"
+                if not content:  # Comment/empty priming event, not a reconnect grant.
+                    continue
+                if kind != b"message":
+                    raise _ProtocolError("MCP unsupported SSE event type")
+                decoded = _object(_decode(content))
+                if "method" in decoded:
+                    if (decoded.get("jsonrpc") != "2.0" or "id" in decoded or
+                            decoded["method"] not in {"notifications/message", "notifications/progress"}):
+                        raise _ProtocolError("MCP server request or unsupported notification denied")
+                    continue  # Never log/inject the notification data.
+                self._correlated(content, identity)
+                if buffer.strip():
+                    raise _ProtocolError("MCP trailing SSE data denied")
+                return content, events
+            if len(buffer) + event_size > _EVENT_LIMIT:
+                raise _ProtocolError("MCP SSE unterminated event limit exceeded")
+        raise _ProtocolError("MCP SSE ended without a correlated response")
+
+    async def aclose(self) -> None:
+        import anyio
+        httpx, _ = _dependencies()
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            if self._sid is not None:
+                row: dict[str, Any] = {"method": "session/close", "status": "SENT"}
+                self.controls.append(row)
+                try:
+                    with anyio.fail_after(min(self.timeout_s, 1.0)):
+                        request = httpx.Request("DELETE", self.url, headers={"mcp-session-id": self._sid,
+                                                "mcp-protocol-version": _PROFILE})
+                        response = await self.inner.handle_async_request(request)
+                        try:
+                            row["status"] = response.status_code
+                            row["completed"] = response.status_code in (200, 202, 204, 404)
+                        finally:
+                            await response.aclose()
+                except Exception:
+                    row["status"] = "FAILED"
+                    row["completed"] = False
+        finally:
+            self._sid = None
+            await self.inner.aclose()
 
 
 class _GuardTransport:
@@ -258,6 +465,8 @@ class _GuardTransport:
             response = await self.inner.handle_async_request(request)
             try:
                 row["status"] = response.status_code
+                if "mcp_stream" in response.extensions:
+                    row.update(response.extensions["mcp_stream"])
                 if 300 <= response.status_code < 400:
                     raise _ProtocolError("MCP redirect denied")
                 if "mcp-session-id" in response.headers:
@@ -343,8 +552,12 @@ class _Client:
     _loop: asyncio.AbstractEventLoop
     _wake: asyncio.Event
 
-    def __init__(self, url: str, timeout_s: float) -> None:
+    def __init__(self, url: str, timeout_s: float, transport: str = "json") -> None:
         self.url = _endpoint(url)
+        if transport not in {"json", "streamable-http"}:
+            raise ValueError("MCP transport must be json or streamable-http")
+        self.transport = transport
+        self._session_transport: Any = None
         if type(timeout_s) not in (int, float) or not math.isfinite(timeout_s) or timeout_s <= 0:
             raise ValueError("MCP timeout_s must be positive and finite")
         self.timeout_s = timeout_s
@@ -414,7 +627,11 @@ class _Client:
         httpx, _ = _dependencies()
         from mcp import ClientSession, types
         from mcp.client.streamable_http import streamable_http_client
-        guard = _GuardTransport(self.url, _physical_transport())
+        physical = _physical_transport()
+        if self.transport == "streamable-http":
+            self._session_transport = _SessionTransport(self.url, physical, self.timeout_s)
+            physical = self._session_transport
+        guard = _GuardTransport(self.url, physical)
         self._guard = guard
         async with httpx.AsyncClient(transport=cast("httpx.AsyncBaseTransport", guard), timeout=self.timeout_s, trust_env=False,
                                     follow_redirects=False, headers={"Accept-Encoding": "identity"}) as http:
@@ -495,8 +712,10 @@ class _Client:
                                             if name in found or len(found) >= 64:
                                                 raise _ProtocolError("MCP duplicate or excessive Tool inventory")
                                             item = descriptor.model_dump(mode="json", exclude_none=True)
-                                            _schema(item["inputSchema"])
-                                            _schema(item.get("outputSchema"))
+                                            extended = self.transport == "streamable-http"
+                                            _schema(item["inputSchema"], allow_draft7=extended)
+                                            if "outputSchema" in item or not extended:
+                                                _schema(item.get("outputSchema"), allow_draft7=extended)
                                             found[name] = item
                                         cursor = page.nextCursor
                                         if cursor is None:
@@ -508,12 +727,14 @@ class _Client:
                                         raise _ProtocolError("MCP pagination limit exceeded")
                                     result = found
                                 else:
+                                    _validate(arguments[2], arguments[1])
                                     called = await session.call_tool(arguments[0], arguments[1],
                                                                     read_timeout_seconds=timedelta(seconds=remaining))
                                     if called.isError:
                                         raise _ProtocolError("MCP remote Tool failed")
                                     result = _object(called.structuredContent)
                                     _json_bytes(result)
+                                    _validate(arguments[3], result)
                             receipt = next((dict(r) for r in guard.records[before:] if r["method"] in {"tools/call", "resources/read"}), None)
                             if not future.done():
                                 future.set_result((result, receipt))
@@ -593,18 +814,23 @@ class _Client:
         input_model = cast(type[BaseModel], input_schema)
         output_model = cast(type[BaseModel], output_schema)
         descriptor = self._inventory[name]
-        if (_json_bytes(_schema(input_model.model_json_schema())) != _json_bytes(descriptor["inputSchema"]) or
-                _json_bytes(_schema(output_model.model_json_schema())) != _json_bytes(descriptor["outputSchema"])):
+        if "outputSchema" not in descriptor:
+            raise ValueError("MCP execution requires an advertised structured output schema")
+        extended = self.transport == "streamable-http"
+        if (_json_bytes(_schema(input_model.model_json_schema(), allow_draft7=extended)) != _json_bytes(descriptor["inputSchema"]) or
+                _json_bytes(_schema(output_model.model_json_schema(), allow_draft7=extended)) != _json_bytes(descriptor["outputSchema"])):
             raise ValueError("MCP schema mismatch")
         self._bound.add(name)
         self._guard.authorized.add(name)
         def execute(payload: BaseModel) -> Any:
-            return self._submit("call", (name, payload.model_dump(mode="json")))
+            return self._submit("call", (name, payload.model_dump(mode="json"),
+                                         descriptor["inputSchema"], descriptor["outputSchema"]))
         return cast(_NativeTool, transport_tool(execute, name=name, input_schema=input_model,
                                                output_schema=output_model, receipt=_take_receipt))
 
     def inspect(self) -> dict[str, Any]:
-        return {"profile": _PROFILE, "state": self._state,
+        return {"profile": _PROFILE, "transport": self.transport, "state": self._state,
+                "session_controls": list(self._session_transport.controls) if self._session_transport else [],
                 "authorized_tools": sorted(self._guard.authorized) if hasattr(self, "_guard") else [],
                 "requests": [dict(r) for r in self._guard.records] if hasattr(self, "_guard") else []}
 
@@ -707,6 +933,6 @@ def mcp_server(*, name: str, tools: Iterable[object], resources: Mapping[str, An
     return _Server(name, tools, resources)
 
 
-def mcp_client(*, url: str, timeout_s: float = 5) -> _Client:
+def mcp_client(*, url: str, timeout_s: float = 5, transport: str = "json") -> _Client:
     """Declare a bounded local MCP client; connect only inside its context manager."""
-    return _Client(url, timeout_s)
+    return _Client(url, timeout_s, transport)

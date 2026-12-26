@@ -13,7 +13,7 @@ Declare selected native Tools with explicit Pydantic input/output contracts. Con
 ## mcp_client
 
 ```python
-mcp_client(*, url: 'str', timeout_s: 'float' = 5) -> '_Client'
+mcp_client(*, url: 'str', timeout_s: 'float' = 5, transport: 'str' = 'json') -> '_Client'
 ```
 
 Use as a context manager. `discover()` returns metadata only. `tool(name, *, input_schema, output_schema)` explicitly authorizes a selected Tool and returns a native adapter. `discover_resources()` and `read_resource(uri)` select application JSON resources separately. `inspect()` returns safe request correlation. No automatic Context/Memory transfer, redirects, replay, or inference. See [MCP](MCP_240.md) for constraints.
