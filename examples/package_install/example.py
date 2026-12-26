@@ -6,12 +6,12 @@ def run():
     assert (
         toolkit.__version__
         == importlib.metadata.version("agentic-systems")
-        == '2.2.0'
+        == '2.3.0rc1'
     )
     assert set(toolkit.__all__) == {
         "tool", "skill", "load_skill", "Agent", "System", "Environment", "Eval",
         "RunResult", "Context", "Memory", "pause", "runtime", "framework", "model_artifact",
-        "model_server", "Graph", "START", "END", "Command", "Send", "__version__",
+        "model_server", "Graph", "START", "END", "Command", "Send", "__version__", "SkillPackage",
     }
     return {
         "input": "installed distribution",

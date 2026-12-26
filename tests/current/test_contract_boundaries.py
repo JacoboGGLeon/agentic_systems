@@ -9,14 +9,20 @@ import pytest
 import agentic_systems as toolkit
 
 
-@toolkit.tool
-def first(value: int) -> dict:
-    return {"value": value + 1}
+@pytest.fixture(scope="function")
+def first():
+    @toolkit.tool
+    def first(value: int) -> dict:
+        return {"value": value + 1}
+    return first
 
 
-@toolkit.tool
-def second(value: int) -> dict:
-    return {"value": value * 2}
+@pytest.fixture(scope="function")
+def second():
+    @toolkit.tool
+    def second(value: int) -> dict:
+        return {"value": value * 2}
+    return second
 
 
 @pytest.mark.parametrize("contract,error", [
@@ -35,7 +41,7 @@ def second(value: int) -> dict:
     ({"expected_output": []}, TypeError),
     ({"expected_tool_outputs": {"missing": {}}}, ValueError),
 ])
-def test_contract_declarations_reject_contradictions_and_remote_resolution(contract, error):
+def test_contract_declarations_reject_contradictions_and_remote_resolution(contract, error, first, second):
     skill = toolkit.skill(name="arithmetic", tools=(first, second))
     with pytest.raises(error):
         toolkit.Agent("invalid", runtime=toolkit.runtime(provider="openai-runtime", model="compile-only", max_tool_calls=1),
@@ -61,7 +67,7 @@ def test_memory_remembers_evidence_once_and_context_is_not_arbitrary_state():
     assert memory.read() == before and len(before) == 1
 
 
-def test_tool_async_wrapper_and_nonfinite_output_preserve_failure():
+def test_tool_async_wrapper_and_nonfinite_output_preserve_failure(first):
     assert asyncio.run(first.arun({"value": 3})).data == {"value": 4}
 
     class Output(pydantic.BaseModel):
@@ -77,7 +83,7 @@ def test_tool_async_wrapper_and_nonfinite_output_preserve_failure():
         first({"unexpected": 3})
 
 
-def test_tool_and_skill_declarations_reject_ambiguous_shapes():
+def test_tool_and_skill_declarations_reject_ambiguous_shapes(first):
     async def asynchronous(value: int):
         return value
 
