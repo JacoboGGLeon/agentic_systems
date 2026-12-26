@@ -1,6 +1,22 @@
-# Observed API surface · 2.2.0
+# Observed API surface · 2.4.0.dev0
 
-Fifteen toolkit concepts, five original LangGraph reexports and __version__. Native Pydantic/LangGraph methods belong to those libraries, not additional toolkit constructors. Execute Graph through its owner to obtain RunResult; owner.compile validates the integrated LangGraph subset.
+The fifteen original toolkit concepts, two optional MCP factories, five original LangGraph reexports and __version__. Existing 2.2 constructor signatures remain unchanged. Native Pydantic/LangGraph methods belong to those libraries, not additional toolkit constructors. Execute Graph through its owner to obtain RunResult; owner.compile validates the integrated LangGraph subset.
+
+## mcp_server
+
+```python
+mcp_server(*, name, tools)
+```
+
+Declare selected native Tools with explicit Pydantic input/output contracts. Construction does not start a service. `run(*, host='127.0.0.1', port=8765)` runs the optional MCP server explicitly. The initial profile is stateless JSON Streamable HTTP, protocol 2025-11-25, loopback only.
+
+## mcp_client
+
+```python
+mcp_client(*, url, timeout_s=5)
+```
+
+Use as a context manager. `discover()` returns metadata only. `tool(name, *, input_schema, output_schema)` explicitly authorizes a selected Tool and returns a native adapter. `inspect()` returns safe request correlation. No automatic Context/Memory transfer, redirects, replay, or inference. See [MCP](MCP_240.md) for constraints.
 
 ## Agent
 

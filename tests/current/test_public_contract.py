@@ -19,8 +19,8 @@ def test_public_surface():
         r"^```python\n(\w+)(\(.*)$", reference.read_text(encoding="utf-8"), re.M
     ))
     reexports = dict(Graph=StateGraph, START=START, END=END, Command=Command, Send=Send)
-    assert len(signatures) == 15
-    assert len(sdk.__all__) == 21
+    assert len(signatures) == 17
+    assert len(sdk.__all__) == 23
     assert set(sdk.__all__) == signatures.keys() | reexports.keys() | {"__version__"}
     for name, signature in signatures.items():
         assert str(inspect.signature(getattr(sdk, name))) == signature, name
