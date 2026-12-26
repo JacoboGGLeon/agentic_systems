@@ -34,6 +34,17 @@ def test_uninstalled_guard_cannot_claim_an_active_proof(tmp_path):
     assert not boundary.verify_active(tmp_path)
 
 
+def test_posix_spawn_inherits_only_the_owned_root_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv('MUTATION_OFFLINE_ROOT', str(tmp_path))
+    assert boundary.permitted_spawn_environment(None, tmp_path)
+    assert boundary.permitted_spawn_environment({'MUTATION_OFFLINE_ROOT': str(tmp_path)}, tmp_path)
+    assert not boundary.permitted_spawn_environment({'MUTATION_OFFLINE_ROOT': 'different'}, tmp_path)
+    assert not boundary.permitted_spawn_environment({}, tmp_path)
+    assert not boundary.permitted_spawn_environment([], tmp_path)
+    monkeypatch.setenv('MUTATION_OFFLINE_ROOT', 'different')
+    assert not boundary.permitted_spawn_environment(None, tmp_path)
+
+
 @pytest.mark.parametrize('change', ['caller', 'argv', 'object', 'identity'])
 def test_posix_spawn_requires_a_verified_popen_worker_bridge(monkeypatch, change):
     # Synthetic frames test the matcher on Windows too; Linux CI exercises the

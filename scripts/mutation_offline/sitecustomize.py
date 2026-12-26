@@ -1,4 +1,5 @@
 """Inherited offline boundary for mutation workers; active only in the runner."""
+from collections.abc import Mapping
 import json
 import hashlib
 import os
@@ -26,6 +27,12 @@ def permitted_posix_spawn(executable, command, frame):
             and isinstance(frame.f_locals.get('self'), _POPEN_TYPE)
             and command is frame.f_locals.get('args')
             and permitted_process(executable, command))
+
+
+def permitted_spawn_environment(environment, root):
+    # CPython posix_spawn accepts None to inherit the current sanitized env.
+    inherited = os.environ if environment is None else environment
+    return isinstance(inherited, Mapping) and inherited.get('MUTATION_OFFLINE_ROOT') == str(root)
 
 
 def verify_active(root):
@@ -134,7 +141,7 @@ def install(root):
         if event == 'os.posix_spawn':
             if (not permitted_posix_spawn(args[0], args[1], sys._getframe(1))
                     or not Path.cwd().resolve().is_relative_to(root / 'project')
-                    or args[2].get('MUTATION_OFFLINE_ROOT') != str(root)):
+                    or not permitted_spawn_environment(args[2], root)):
                 deny(event)
             record('worker', event)
         if event in {'os.system', 'os.exec', 'os.spawn'}:
