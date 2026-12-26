@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-systems"
-version = "2.2.0"
+version = "2.3.0rc1"
 description = "Agentic Systems: a computational grammar for building, executing, observing, and evaluating intelligent systems."
 readme = {file = "README.pypi.txt", content-type = "text/markdown"}
 requires-python = ">=3.10"
@@ -20,6 +20,7 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
+    "PyYAML>=6.0.2,<7",
     "packaging>=23.2",
     "pydantic>=2.7.0,<3",
     "pandas>=2.0.0",
@@ -62,7 +63,7 @@ dev = [
     "pip-audit>=2.7.0",
     "radon>=6.0.1",
     "cyclonedx-bom>=5.0.0",
-    "mutmut>=3.7,<4",
+    "mutmut==3.10.0",
 ]
 all = [
     "boto3>=1.43.38",
@@ -86,7 +87,7 @@ all = [
     "pip-audit>=2.7.0",
     "radon>=6.0.1",
     "cyclonedx-bom>=5.0.0",
-    "mutmut>=3.7,<4",
+    "mutmut==3.10.0",
     "tomli>=2.1.0; python_version < '3.11'",
 ]
 
@@ -137,8 +138,12 @@ exclude_lines = [
 
 [tool.mutmut]
 debug = true
-also_copy = ["README.md", "docs", "tutorials", "examples", "scripts", "skills"]
+also_copy = ["README.md", "docs", "tutorials", "examples", "scripts", "skills", ".github"]
 source_paths = ["src/agentic_systems"]
-only_mutate = ["src/agentic_systems/_contracts.py", "src/agentic_systems/_configuration.py", "src/agentic_systems/_results.py"]
+only_mutate = ["src/agentic_systems/_contracts.py", "src/agentic_systems/_configuration.py", "src/agentic_systems/_results.py", "src/agentic_systems/_skill_package.py"]
 pytest_add_cli_args_test_selection = ["tests/v214_graph", "tests/grammar214", "tests/current"]
-mutate_only_covered_lines = true
+pytest_add_cli_args = ["-p", "mutation_guard_plugin"]
+mutate_only_covered_lines = false
+max_stack_depth = -1
+process_isolation = "spawn"
+use_git_change_detection = false

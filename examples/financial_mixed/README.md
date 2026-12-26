@@ -1,4 +1,4 @@
-# Financial System, step by step · 2.2.0
+# Financial System, step by step · 2.3.0rc1
 
 [Python notebook](01_financial_system.ipynb) · [English reading view](01_financial_system.md) · [Mixed configuration](02_financial_system_mixed.executed.ipynb) · [Native local configuration](03_financial_system_native_local.executed.ipynb).
 

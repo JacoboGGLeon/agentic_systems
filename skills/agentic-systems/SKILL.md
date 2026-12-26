@@ -1,15 +1,15 @@
 ---
 name: agentic-systems
-description: Design, implement or audit applications using the Agentic Systems 2.2.0 API, LangGraph orchestration, deterministic Tools and portable agent actors.
+description: Design, implement or audit applications using the Agentic Systems 2.3.0rc1 API, LangGraph orchestration, deterministic Tools and portable agent actors.
 metadata:
-  short-description: Build and validate Agentic Systems 2.2.0 apps
+  short-description: Build and validate Agentic Systems 2.3.0rc1 apps
 ---
 
-# Agentic Systems 2.2.0
+# Agentic Systems 2.3.0rc1
 
 ![Agentic Systems](assets/logo_agentic_systems.png)
 
-Use `import agentic_systems as toolkit`. Target version 2.2.0 and verify installed signatures before writing executable examples.
+Use `import agentic_systems as toolkit`. Target version 2.3.0rc1 and verify installed signatures before writing executable examples.
 
 The SDK bundles this authoring skill. Use `agentic-systems skill install`
 to copy it into `.agents/skills/agentic-systems`, or `agentic-systems skill export skill.zip`
@@ -31,7 +31,7 @@ from importlib.metadata import PackageNotFoundError, version
 print(sys.executable, sys.version.split()[0])
 if not ((3, 10) <= sys.version_info[:2] <= (3, 14)):
     print("Use a tested Python 3.10 through 3.14 environment.")
-for package, target in {'agentic-systems': '2.2.0'}.items():
+for package, target in {'agentic-systems': '2.3.0rc1'}.items():
     try:
         installed = version(package)
     except PackageNotFoundError:
@@ -41,20 +41,33 @@ for package, target in {'agentic-systems': '2.2.0'}.items():
 ```
 
 Report missing packages or mismatches before suggesting examples. If the
-versions match, continue without reinstalling. If Wallet is active, check its version too. Pair this SDK with Wallet 1.5.0 on Python 3.11 through 3.14. Keep Wallet 1.4.1 with Systems 2.1.10 or 2.1.11 in a separate environment.
+versions match, continue without reinstalling. Wallet 1.5.0 requires Systems <=2.2.0 and cannot be installed normally with this 2.3 candidate. Keep that pair in a separate environment; do not bypass its dependency constraints.
 Respect project pins. Never silently replace or downgrade dependencies.
 
 If setup is needed, explain the difference and offer this command in a fresh
 environment only after verifying the versions exist on the chosen index:
 
 ```bash
-python -m pip install "agentic-systems==2.2.0"
+python -m pip install "agentic-systems==2.3.0rc1"
 ```
 
 Use the printed interpreter in place of `python`. In a notebook use `%pip install`
 with the same pins, then restart the kernel and repeat the check. Before
 publication use matching verified local wheels or explain what is unavailable.
 Do not install without permission. Check signatures after installation.
+
+## Portable Skill packages in 2.3
+
+`toolkit.SkillPackage(path)` reads standard SKILL.md directories or ZIPs.
+Discover metadata first, read instructions/references explicitly, then use
+`package.bind(tools=(caller_tool,))` to produce the existing runtime Skill.
+Agent, Graph and System consume it without a new runtime abstraction.
+Read [the package contract](references/skill-packages.md) before loading files.
+Discovery, reads, bind and export never execute package code. `allowed-tools`
+is experimental metadata, never permission or automatic callable resolution.
+`verify()` checks manifest integrity, not trust. References are never appended
+automatically. `toolkit.skill(package=...)` and Tool lookup by string are not
+implemented; `.tools` remains a tuple. Keep one public toolkit import.
 
 ## Choose the smallest useful design
 
@@ -124,7 +137,7 @@ are not isolated. Do not describe Eval as a general sandbox or a side-effect-fre
 Context holds immutable finite JSON and source identifiers; Memory stores
 bounded local episodes. State holds business channels; lineage explains actual
 work. Tools request context with `*, context: toolkit.Context`; LangGraph nodes
-use the same keyword-only context: toolkit.Context. Pass `context=toolkit.Context({...})` to direct Tool.run or Tool.arun calls in 2.2.0. Omit it to inherit a graph's context. Keep reference data separate from business input. No clients or credentials in Context or state.
+use the same keyword-only context: toolkit.Context. Pass `context=toolkit.Context({...})` to direct Tool.run or Tool.arun calls in 2.3.0rc1. Omit it to inherit a graph's context. Keep reference data separate from business input. No clients or credentials in Context or state.
 
 compile prepares without inference. Agent/System run(input); Environment/Eval
 run their configured records/cases. arun is the async form. Return RunResult;
@@ -154,7 +167,7 @@ it is not installed by all and does not certify AWS/ADA access or repair variabl
 ## Workflow and evidence
 
 Start with one small declaration and a deterministic input â†’ process â†’ output.
-For the 2.2.0 core lesson, use Tool validation, external Evals, negative controls and a bounded root deadline before external providers. Explicit Agent contracts and policies are advanced choices, not mandatory onboarding steps. Do not imply blanket provider/framework acceptance; the expanded matrix is pending separate validation beyond this retry fix.
+For the 2.3.0rc1 core lesson, use Tool validation, external Evals, negative controls and a bounded root deadline before external providers. Explicit Agent contracts and policies are advanced choices, not mandatory onboarding steps. Distinguish declared, mocked and live-verified profiles. The 2.3 campaign validated 18 specific route/framework profiles; this does not certify arbitrary models or configurations.
 Read [the conceptual model](references/conceptual-model.md) for architecture,
 [project structure](references/project-contract.md) for application layout,
 [provider/framework rules](references/provider-framework.md) for SDK options,
@@ -184,7 +197,7 @@ from permission to build or test.
 
 Declare endpoint and credentials per actor when mixing Ollama local/cloud; native honors explicit connection settings before environment defaults. Keep credentials out of Context and traces. Bedrock/Qwen may omit a required nullable field even with strict schema; fail closed, retain evidence and never invent defaults. This is a documented known limitation, not a passed compatibility case.
 
-## Execution evidence for 2.2.0 applications
+## Execution evidence for 2.3.0rc1 applications
 
 Use result.evidence() as the primary RunResult export; to_dict() remains a compatible alias. Do not rename Context, Lineage or Validation to_dict(). trace() returns dict, human_results() returns str, lineage() returns an object with to_dict(), walk() yields RunResults, check_invariants() returns an object with ok/issues/to_dict().
 
@@ -193,7 +206,7 @@ Eval can run independently of Environment. Graphs can nest, have no implicit Pyt
 Read [execution and result types](references/execution-results.md) and use [five Eval recipes](assets/eval_recipes.py) for independent acceptance examples.
 
 
-## Graph retry evidence (2.2.0)
+## Graph retry evidence (inherited from 2.2.0)
 Graph.set_node_defaults(retry_policy=...) and per-node retry_policy are supported.
 Node policy overrides defaults; failed attempts remain children of a graph-retry
 result. Recovered failures have retry_attempt metadata and recovered_attempt_ids;
@@ -203,7 +216,7 @@ effects: use idempotent operations. Cache and error-handler policies remain
 unsupported and are rejected, including builder defaults. Do not describe a
 caller timeout as killing threads or a process-local resume as durable recovery.
 
-## Failed judge callbacks (2.2.0)
+## Failed judge callbacks (inherited from 2.2.0)
 
 Eval retains completed target and judge results before acceptance or verdict validation.
 If a judge callback calls an actor and strict JSON parsing fails, inspect result.walk()
@@ -212,20 +225,14 @@ failed evaluation; it is not a valid negative verdict. Never strip/repair output
 to make acceptance pass, and do not invent scores. Use a simulated malformed response
 to test this path offline before real inference.
 
-## Wallet integration
+## Wallet boundary
 
-Pair Systems 2.2.0 with Wallet 1.5.0 on Python 3.11 through 3.14. Import
-`agentic_wallet as walletkit`. Use `walletkit.activate(path="./my-wallet")`
-before the first run and `wallet.deactivate()` on the returned handle in
-`finally`. Direct Tool and Environment runs are roots. Inspect nested Tools
-through `reader.execution(execution_id).result().lineage().to_dict()` after
-reopening the same destination with `walletkit.open`. A notebook restart
-requires a new activation to capture additional runs.
-
-Wallet 1.4.0 pins Systems 2.1.10;
-Wallet 1.4.1 requires Systems 2.1.10 or 2.1.11. Use an isolated environment for that pair.
-Do not bypass dependency constraints to combine it with 2.2.0. Its original logo and
-public capture, readback, budget and monitor guidance ship in the Wallet skill ZIP.
+Wallet 1.5.0 requires Systems >=2.1.10,<=2.2.0 and Python >=3.11.
+It is not installation-compatible with this 2.3 candidate. Do not bypass pins,
+use --no-deps as compatibility evidence, or change the Wallet repository here.
+Keep the published Systems 2.2.0/Wallet 1.5.0 pair in a separate environment.
+The separate Wallet authoring Skill is interoperability data, not the Wallet
+Python package, a dependency, or proof of capture/readback compatibility.
 
 Keep Tools independently callable and evaluable. Group related Tools and instructions in a Skill. Express order, branching and retries with Graph edges. A Graph can run Tools directly. Assign a graph to an Agent for a reusable responsibility or use a runtime Agent for model-driven choices. Coordinate participants in a System. A nested Tool.run() call does not create a separate node in the enclosing graph.
 

@@ -1,4 +1,4 @@
-# SDK boundaries · 2.2.0
+# SDK boundaries · 2.3.0rc1
 
 This map describes the local checkout. Measurements below refer to the phase 5 baseline on 2.1.11. The public [API](API.md) is the contract. Private modules can change independently. Codebase Memory identified the entry points below. Imports inside methods and string-based adapter lookup also required source inspection and execution.
 

@@ -1,4 +1,4 @@
-# Agent contracts · Agentic Systems 2.2.0
+# Agent contracts · Agentic Systems 2.3.0rc1
 
 Check required/allowed Tools, actor budgets and output schemas with three Python actors.
 

@@ -1,4 +1,4 @@
-# Tool contracts · Agentic Systems 2.2.0
+# Tool contracts · Agentic Systems 2.3.0rc1
 
 Check typed Tool inputs/outputs, async execution and an invalid input.
 

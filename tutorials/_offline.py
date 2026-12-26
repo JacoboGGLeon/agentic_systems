@@ -14,6 +14,24 @@ _blocked_records = []
 
 def enforce_offline():
     global _installed
+    if os.environ.get('MUTATION_OFFLINE_ROOT'):
+        # The mutation controller must spawn only its exact owned test workers.
+        # Its inherited guard also denies private configuration and all network.
+        import hashlib
+        import json
+        from pathlib import Path
+        import sitecustomize
+
+        root = Path(os.environ['MUTATION_OFFLINE_ROOT']).resolve(strict=True)
+        expected = root / 'project/scripts/mutation_offline/sitecustomize.py'
+        binding = json.loads((root / 'guard-binding.json').read_text(encoding='utf-8'))
+        if (Path(sitecustomize.__file__).resolve() != expected
+                or hashlib.sha256(expected.read_bytes()).hexdigest() != binding['guard_sha256']
+                or hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != binding['offline_sha256']
+                or sitecustomize.verify_active.__code__.co_filename != str(expected)
+                or not sitecustomize.verify_active(root)):
+            raise RuntimeError('Invalid inherited mutation offline boundary')
+        return
     with _lock:
         if not _installed:
             # SDK user-agent headers lazily ask stdlib for OS/CPU metadata.

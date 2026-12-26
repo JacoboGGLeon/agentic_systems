@@ -1,4 +1,4 @@
-# Two phase poem · Agentic Systems 2.2.0
+# Two phase poem · Agentic Systems 2.3.0rc1
 
 Preserve Tool evidence while formatting a supplied response.
 

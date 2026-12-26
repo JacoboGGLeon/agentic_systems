@@ -1,4 +1,4 @@
-# Evaluation checks · Agentic Systems 2.2.0
+# Evaluation checks · Agentic Systems 2.3.0rc1
 
 Combine exact expectations, checks and a business metric with a negative control.
 

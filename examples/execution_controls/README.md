@@ -1,4 +1,4 @@
-# Execution controls · Agentic Systems 2.2.0
+# Execution controls · Agentic Systems 2.3.0rc1
 
 Check actor limits, shared deadlines and invalid runtime configuration.
 

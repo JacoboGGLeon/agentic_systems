@@ -1,4 +1,4 @@
-# Model serving · Agentic Systems 2.2.0
+# Model serving · Agentic Systems 2.3.0rc1
 
 Inspect artifact and server configuration without GPU startup or model inference.
 

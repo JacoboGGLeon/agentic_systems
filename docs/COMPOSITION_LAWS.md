@@ -1,4 +1,4 @@
-# Composición · 2.2.0
+# Composición · 2.3.0rc1
 
 Agent y System usan Graph de LangGraph. Los nodos devuelven actualizaciones
 parciales; un hijo publica los campos que escribió. Las ramas paralelas necesitan

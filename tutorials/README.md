@@ -1,4 +1,4 @@
-# Tutorials · Agentic Systems 2.2.0
+# Tutorials · Agentic Systems 2.3.0rc1
 
 **Try changing the exchange rate.** Run the quote Tool with the same subtotal and a different rate. Then follow the full route in the notebook. A Skill makes the Tools available together. The Graph supplies order, branches and retries. Give each operation its own node when you need to see its result in the trace. A Graph can run Tools directly. Wrap it in an Agent when pricing is a responsibility you want to reuse across Systems.
 

@@ -1,4 +1,4 @@
-# Notebook guide · Agentic Systems 2.2.0
+# Notebook guide · Agentic Systems 2.3.0rc1
 
 [Prepare the environment](../INSTALL.md) and keep the repository layout intact. Start with a fresh kernel for each lesson. Select **Read** for the generated Markdown view or **Run** for the source notebook. The [short walkthrough](ONBOARDING_FIRST_RUN.md) needs only the base SDK.
 
@@ -79,7 +79,7 @@ Start with the reference. The mixed copy repeats its code. The native copy chang
 
 ## Current application and historical data
 
-Run the application for a new experiment. Use the viewer only to inspect archived results. Its original purpose note mentions 2.1.9, its current target is 2.2.0 and both saved manifests identify SDK 2.1.8.
+Run the application for a new experiment. Use the viewer only to inspect archived results. Its original purpose note mentions 2.1.9, its current target is 2.3.0rc1 and both saved manifests identify SDK 2.1.8.
 
 | Lesson | Resources and scope | Open |
 |---|---|---|

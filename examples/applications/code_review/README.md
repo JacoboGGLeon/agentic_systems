@@ -1,4 +1,4 @@
-# Code review · Agentic Systems 2.2.0
+# Code review · Agentic Systems 2.3.0rc1
 
 Inspect Python syntax and return annotations with the AST.
 

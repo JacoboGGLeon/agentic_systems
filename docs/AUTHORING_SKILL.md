@@ -1,16 +1,16 @@
-# Choose the authoring Skill · 2.2.0
+# Choose the authoring Skill · 2.3.0rc1
 
-The authoring Skill is a directory of guidance and examples for a coding assistant. A runtime Skill is a Python object made with `toolkit.skill(...)`. Copying the directory does not configure your Agent.
+The authoring Skill is a directory of guidance and examples for a coding assistant. A runtime Skill is a Python object made with `toolkit.skill(...)` or a reviewed `toolkit.SkillPackage(path).bind(tools=...)`. Copying the directory does not configure your Agent. The local 2.3.0rc1 wheel retains the canonical resources, adds a [package reference](../skills/agentic-systems/references/skill-packages.md), and includes the smaller PNG. Wallet remains a separate companion ZIP and is not a dependency or bundle inside this wheel.
 
 ## Identify the copy
 
-Run `python -m agentic_systems.cli skill info` to inspect the installed SDK bundle. Open the **actual assistant folder** as well. Its SKILL.md heading and front matter identify the target. A heading of `Agentic Systems 2.1.4` identifies the older guidance even when Python reports 2.2.0. Compare the file contents before treating a version label as proof of identity.
+Run `python -m agentic_systems.cli skill info` to inspect the installed SDK bundle. Open the **actual assistant folder** as well. Its SKILL.md heading and front matter identify the target. A heading of `Agentic Systems 2.1.4` identifies older guidance even when Python reports 2.3.0rc1. Compare file contents before treating a version label as proof of identity. Wallet 1.5.0 pins Systems <=2.2.0; a valid Wallet authoring package does not remove that resolver constraint.
 
 | Source | Files | What the comparison established |
 |---|---:|---|
 | [PyPI wheel](https://pypi.org/project/agentic-systems/2.1.11/) and [original release ZIP](https://github.com/JacoboGGLeon/agentic_systems/releases/download/v2.1.11/agentic-systems-skill-2.1.11.zip) | 14 | The relative paths and SHA-256 values match. |
 | [ADA documentation ZIP](https://github.com/JacoboGGLeon/agentic_systems/releases/download/docs-ada-2026-12-17/agentic-systems-skill-2.1.11-ada-20261217.zip) | 15 | This revision updates SKILL.md and adds [ADA validation notes](../skills/agentic-systems/references/ada-validation.md). |
-| [Repository](../skills/agentic-systems/SKILL.md) and local wheel | 15 | The checkout adds direct Tool evaluation guidance in SKILL.md and [execution results](../skills/agentic-systems/references/execution-results.md). Export the Skill from the local wheel for this revision. |
+| [Repository](../skills/agentic-systems/SKILL.md) and local 2.3.0rc1 wheel | 16 | Retains all 15 resources, including direct Tool evaluation and [execution results](../skills/agentic-systems/references/execution-results.md); adds the [package contract](../skills/agentic-systems/references/skill-packages.md) and uses the smaller PNG. Export the Skill from the reviewed local wheel. |
 
 The identity of the ZIP container can differ even when all files match. The CLI exports the copy available to that installation. The additional `source` field in this checkout distinguishes bundled files from the source tree.
 

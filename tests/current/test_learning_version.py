@@ -28,6 +28,34 @@ def test_release_pages_follow_minor_version(tmp_path):
     }
 
 
+def test_release_candidate_version_is_checked_without_truncation(tmp_path):
+    check_page(tmp_path / 'guide.md', '# SDK 2.3.0rc1', '2.3.0rc1')
+    for text in ('# SDK 2.3.0', '# SDK 2.3.0rc2', 'The current SDK is 2.3.0rc2'):
+        with pytest.raises(AssertionError):
+            check_page(tmp_path / 'guide.md', text, '2.3.0rc1')
+    assert checks['SDK_PIN'].findall('agentic-systems==2.3.0rc1') == ['2.3.0rc1']
+    assert checks['release_pages'](tmp_path, '2.3.0rc1') == {
+        tmp_path / 'docs/RELEASE_NOTES_230.md', tmp_path / 'docs/VALIDATION_230.md',
+    }
+
+
+def test_frozen_authoring_fixture_tampering_is_rejected(tmp_path):
+    import hashlib
+    base = tmp_path / 'examples/skill_packages_interop/agentic-wallet'
+    names = ('SKILL.md', 'agents/openai.yaml', 'assets/agentic-wallet.png', 'references/api-notes.md')
+    for name in names:
+        path = base / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'historical fixture')
+    manifest = {'role': 'frozen-authoring-interoperability-input',
+                'sha256': {name: hashlib.sha256((base / name).read_bytes()).hexdigest() for name in names}}
+    (base.parent / 'provenance.json').write_text(json.dumps(manifest))
+    assert len(checks['frozen_fixture_pages'](tmp_path)) == 2
+    (base / 'SKILL.md').write_bytes(b'changed')
+    with pytest.raises(AssertionError):
+        checks['frozen_fixture_pages'](tmp_path)
+
+
 def test_recorded_versions_are_independent_of_target(tmp_path):
     page = tmp_path / "viewer.md"
     metadata = {"agentic_systems": {"recorded_sdk_version": "2.1.8", "target_sdk_version": "2.2.0"}}

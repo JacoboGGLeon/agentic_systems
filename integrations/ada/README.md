@@ -1,4 +1,4 @@
-# Optional AWS/ADA diagnostics · 2.2.0
+# Optional AWS/ADA diagnostics · 2.3.0rc1
 
 This independent optional package provides read-only configuration diagnostics.
 It is not included in the SDK's `all` extra. It uses the existing Agent/System/Graph

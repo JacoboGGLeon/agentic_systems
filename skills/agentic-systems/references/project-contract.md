@@ -1,5 +1,5 @@
 # Application structure
-Verify agentic_systems.__version__ == "2.2.0" and installed wheel identity.
+Verify agentic_systems.__version__ == "2.3.0rc1" and installed wheel identity.
 Start with assets/first_tool.py or assets/minimal.py, or adapt a repository example.
 The CLI does not generate projects: `new` was removed in 2.1.9. Create application
 files explicitly and never overwrite existing user work.

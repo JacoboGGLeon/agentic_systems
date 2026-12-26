@@ -1,4 +1,4 @@
-# Provider framework conformance · Agentic Systems 2.2.0
+# Provider framework conformance · Agentic Systems 2.3.0rc1
 
 Exercise native, OpenAI Agents and Strands with deterministic Python.
 

@@ -1,6 +1,7 @@
 """Check current learning navigation and target-version metadata, preserving history."""
 import ast
 import csv
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -12,7 +13,8 @@ except ModuleNotFoundError:
     import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK_PIN = re.compile(r'agentic-systems(?:\[[^\]]*\])?\s*==\s*([0-9.]+(?:dev[0-9]+)?)')
+VERSION = r'\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?(?:\.post\d+)?(?:\.dev\d+)?'
+SDK_PIN = re.compile(r'agentic-systems(?:\[[^\]]*\])?\s*==\s*(' + VERSION + r')(?![\w.])')
 
 
 def project_version(root):
@@ -21,12 +23,31 @@ def project_version(root):
                 if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "__version__" for t in node.targets))
 
 
-VERSION = r'\d+\.\d+\.\d+(?:\.dev\d+)?'
-
-
 def release_pages(root, version):
-    suffix = version.replace('.', '')
+    assert re.fullmatch(VERSION, version), version
+    suffix = re.match(r'\d+\.\d+\.\d+', version)[0].replace('.', '')
     return {root / 'docs' / f'{prefix}_{suffix}.md' for prefix in ('RELEASE_NOTES', 'VALIDATION')}
+
+
+def frozen_fixture_pages(root):
+    """Verify exact historical authoring inputs, not current SDK guidance."""
+    manifest = root / 'examples/skill_packages_interop/provenance.json'
+    if not manifest.exists():
+        return set()
+    data = json.loads(manifest.read_text(encoding='utf-8'))
+    assert data['role'] == 'frozen-authoring-interoperability-input'
+    base = (root / 'examples/skill_packages_interop/agentic-wallet').resolve()
+    pages = set()
+    for relative, expected in data['sha256'].items():
+        path = (base / relative).resolve()
+        assert path.is_relative_to(base) and path.is_file(), relative
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, path
+        if path.suffix == '.md':
+            pages.add(path)
+    assert set(data['sha256']) == {
+        'SKILL.md', 'agents/openai.yaml', 'assets/agentic-wallet.png', 'references/api-notes.md',
+    }
+    return pages
 
 
 def check_page_version(page, text, version):
@@ -48,7 +69,8 @@ def current_pages(root):
     """Keep the audit as a baseline. Include new guides without editing the inventory."""
     with (root / "docs/inventory/markdown.csv").open(encoding="utf-8", newline="") as stream:
         status = {root / row["path"]: row["status"] for row in csv.DictReader(stream)}
-    pages = {path for path, label in status.items() if label == "current"}
+    frozen = frozen_fixture_pages(root)
+    pages = {path for path, label in status.items() if label == "current" and path.resolve() not in frozen}
     for folder in ("docs", "examples", "tutorials", "skills", "integrations", "quality", "tests"):
         for path in (root / folder).rglob("*.md"):
             if {"history", "dist", "build", ".venv", ".ipynb_checkpoints"} & set(path.relative_to(root).parts):
@@ -56,7 +78,7 @@ def current_pages(root):
             # Only the active release's records are checked against today's version.
             if re.fullmatch(r'(?:RELEASE_NOTES|VALIDATION)_\d+\.md', path.name):
                 continue
-            if path not in status:
+            if path not in status and path.resolve() not in frozen:
                 pages.add(path)
     return pages
 
@@ -139,7 +161,11 @@ def check(root=ROOT):
             compile(source, str(path), 'exec', ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
             pins = re.findall(r"__version__\s*==\s*['\"]([^'\"]+)['\"]", source)
             assert all(pin == version for pin in pins), (path, pins, version)
+    frozen = frozen_fixture_pages(root)
+    for page in frozen:
+        check_links(root, page, page.read_text(encoding='utf-8'))
     return {'pages_checked': len(pages), 'current_pages': len(current), 'notebooks_checked': len(notebooks),
+            'historical_fixture_pages_hash_verified': len(frozen),
             'inference_executed': False}
 
 
