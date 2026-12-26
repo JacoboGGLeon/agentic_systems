@@ -1,4 +1,4 @@
-# Introductory README checks · Agentic Systems 2.2.0
+# Introductory README checks · Agentic Systems 2.3.0rc1
 
 The [first Tool](../../README.md) leads to the [worked example](../../docs/WINDOW_COMPARISON.md). The longer guide teaches a comparison capability, a model actor declaration, System composition, context/history/episodes and independent evaluation. Its Python declarations are visible and use the same sample throughout.
 

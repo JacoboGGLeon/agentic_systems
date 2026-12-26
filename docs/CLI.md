@@ -1,4 +1,4 @@
-# CLI · Agentic Systems 2.2.0
+# CLI · Agentic Systems 2.3.0rc1
 
 The SDK installs `agentic-systems`. Run it in the environment containing the SDK.
 
@@ -6,19 +6,22 @@ The SDK installs `agentic-systems`. Run it in the environment containing the SDK
 
 Follow the [invoice investigation](INVOICE_AUDIT.md) to check the Environment stop rule and inspect Tool lineage offline.
 
-With the [paired wheels](../INSTALL.md#optional-wallet-candidate), use
+For SDK diagnostics use
 `agentic-systems doctor` to inspect SDK dependencies and provider configuration
 offline. Use `agentic-wallet doctor` to inspect the configured storage identity
 in read-only mode. A configured S3 destination may contact AWS. Neither command
 requests inference by default. Wallet budgets do not cover direct HTTP probes
 from Systems Doctor. Keep `--live` for separately authorized tests.
 
+Wallet commands belong to its [separate compatible environment](../INSTALL.md#optional-wallet-candidate);
+Wallet 1.5.0 cannot be resolved alongside Systems 2.3.0rc1.
+
 ## SDK commands
 
 | Command | Result | Boundary |
 | --- | --- | --- |
 | `version` | Version of the loaded SDK | Works before runtime dependencies are available |
-| `api` | JSON with `version` and the 21 names in `public_api` | Lists declared exports without loading each implementation |
+| `api` | JSON with `version` and the 22 names in `public_api` | Lists declared exports without loading each implementation |
 | `doctor` | JSON with interpreter, SDK path, dependencies and configuration presence | Offline by default, no secret values |
 | `skill info` | SDK version, source and SHA-256 per authoring file | Reads local resources |
 | `skill install [destination]` | New skill folder; defaults to `.agents/skills/agentic-systems` | Refuses existing files, directories and symlinks |

@@ -1,4 +1,4 @@
-# Reading the archive · 2.2.0
+# Reading the archive · 2.3.0rc1
 
 Use the [current documentation](README.md) for installation and the [notebook guide](NOTEBOOKS.md) for executable lessons. A release note or a validation report records one point in time. Its package version, commands and results belong to that revision.
 

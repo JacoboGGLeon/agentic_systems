@@ -1,4 +1,4 @@
-# Recorded issues and verification limits · 2.2.0
+# Recorded issues and verification limits · 2.3.0rc1
 
 ## Ollama native endpoint coexistence
 

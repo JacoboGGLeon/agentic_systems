@@ -15,7 +15,7 @@
 
 Start with ordinary Python functions. Reuse them in deterministic workflows or model-backed Agents, combine Agents into Systems, and inspect the actual work through one result contract. Choose supported providers and actor frameworks independently without rewriting the business rules. LangGraph handles explicit orchestration; Agentic Systems gives the pieces a shared grammar and independent evaluations.
 
-[First Tool](#1-tool--one-basket-one-price) · [The grammar](#why-agentic-systems) · [Installation](#installation) · [Providers](#runtime-providers-and-integrations) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [Skill ZIP](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/downloads/agentic-systems-skill-2.2.0.zip)
+[First Tool](#1-tool--one-basket-one-price) · [The grammar](#why-agentic-systems) · [Installation](#installation) · [Providers](#runtime-providers-and-integrations) · [API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [Skill ZIP](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/downloads/agentic-systems-skill-2.3.0rc1.zip)
 
 ## Why Agentic Systems
 
@@ -82,14 +82,14 @@ python -m pip install agentic-systems
 
 This installs the core SDK, including Tools, the Python runtime, LangGraph orchestration, Memory and Evals. No model credentials are needed for the main walkthrough.
 
-**Version for this tutorial: 2.2.0.** Check `agentic-systems version`. If pip installs an earlier release, install the matching 2.2.0 wheel below before running the tutorial. The example uses the updated Eval and Skill APIs.
+**Version for this tutorial: 2.3.0rc1.** Check `agentic-systems version`. If pip installs an earlier release, install the matching 2.3.0rc1 wheel below before running the tutorial. The example uses the updated Eval and Skill APIs.
 
 **From a wheel**
 
-For offline installation, download the matching 2.2.0 wheel from the GitHub release and install it from its directory:
+For this unpublished candidate, install the reviewed local 2.3.0rc1 wheel from its directory:
 
 ```bash
-python -m pip install ./agentic_systems-2.2.0-py3-none-any.whl
+python -m pip install ./agentic_systems-2.3.0rc1-py3-none-any.whl
 ```
 
 **Choose your runtime and provider**
@@ -115,7 +115,7 @@ Combine extras in one installation. For example, AWS Strands Agents with Amazon 
 python -m pip install "agentic-systems[strands,bedrock]"
 ```
 
-The same extras work with the wheel: `python -m pip install "./agentic_systems-2.2.0-py3-none-any.whl[strands,bedrock]"`.
+The same extras work with the wheel: `python -m pip install "./agentic_systems-2.3.0rc1-py3-none-any.whl[strands,bedrock]"`.
 
 In Jupyter, use `%pip` in your active kernel. Check the installed version with `agentic-systems version`. For live inference, configure the provider's endpoint, model and credentials separately. The optional OpenAI recipe later in this walkthrough requires `OPENAI_API_KEY` and can make paid requests.
 
@@ -1370,15 +1370,19 @@ A provider runs the model. A framework controls how an agent uses it. You can co
 
 Use [LangGraph](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/frameworks/01_langgraph.md) to study orchestration. Compare the native loop with [OpenAI Agents](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/frameworks/02_openai_agents.md) and [Strands](https://github.com/JacoboGGLeon/agentic_systems/blob/main/tutorials/frameworks/03_strands.md). Review supported operations for each provider and framework before switching a production workflow.
 
-[Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) can persist the execution history locally or on S3. To continue into chapter II, use Wallet 1.5.0 with Systems 2.2.0 on Python 3.11–3.14.
+[Agentic Wallet](https://github.com/JacoboGGLeon/agentic_wallet) can persist the execution history locally or on S3. To continue into chapter II, use a separate Wallet 1.5.0 / Systems 2.2.0 environment on Python 3.11–3.14.
 
 ## Documentation
 
-[Documentation home](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/README.md) · [Public API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [Architecture](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/ARCHITECTURE.md) · [Release notes](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RELEASE_NOTES_220.md) · [Roadmap](https://github.com/JacoboGGLeon/agentic_systems/blob/main/ROADMAP.md)
+[Documentation home](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/README.md) · [Public API](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/API_214_SURFACE.md) · [Architecture](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/ARCHITECTURE.md) · [Release notes](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/RELEASE_NOTES_230.md) · [Roadmap](https://github.com/JacoboGGLeon/agentic_systems/blob/main/ROADMAP.md)
 
 ### Install the Agentic Systems Skill
 
-[Download the ChatGPT or Codex Skill](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/downloads/agentic-systems-skill-2.2.0.zip) and import it into your assistant. Ask it to check for Systems 2.2.0 and help you build your first Tool. Check the version in the Python environment where you will run the example. The ZIP contains guidance for your assistant. Install the Python package separately.
+During RC review use the local `downloads/agentic-systems-skill-2.3.0rc1.zip`.
+The corresponding public URL is available only after a separately approved
+delivery. No RC publication is implied by these instructions.
+
+[Download the ChatGPT or Codex Skill](https://raw.githubusercontent.com/JacoboGGLeon/agentic_systems/main/downloads/agentic-systems-skill-2.3.0rc1.zip) and import it into your assistant. Ask it to check for Systems 2.3.0rc1 and help you build your first Tool. Check the version in the Python environment where you will run the example. The ZIP contains guidance for your assistant. Install the Python package separately.
 
 ## CLI and Diagnostics
 

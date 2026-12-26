@@ -28,7 +28,7 @@ def test_graph_is_original_langgraph_with_no_duplicate_public_names():
     assert not hasattr(t, "StateGraph") and not hasattr(t, "check")
     assert (
         len(
-            set(t.__all__) - {"Graph", "START", "END", "Command", "Send", "__version__"}
+            set(t.__all__) - {"Graph", "START", "END", "Command", "Send", "__version__", "SkillPackage"}
         )
         == 15
     )

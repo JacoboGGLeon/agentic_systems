@@ -20,8 +20,13 @@ jobs:
     env:
       PYTHONUTF8: '1'
       AWS_EC2_METADATA_DISABLED: 'true'
+      OPENAI_AGENTS_DISABLE_TRACING: '1'
+      OTEL_SDK_DISABLED: 'true'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python-version }}
@@ -30,7 +35,10 @@ jobs:
           name: current-candidate-bytes
           path: .tmp/current
       - shell: bash
-        run: python -m pip install .tmp/current/dist/agentic_systems-*.whl pytest nbformat 'nbconvert==7.17.2'
+        run: |
+          wheel=$(find .tmp/current/dist -maxdepth 1 -name 'agentic_systems-*.whl' -print -quit)
+          test -n "$wheel"
+          python -m pip install "${wheel}[bedrock,openai,openai-agents,strands]" pytest nbformat 'nbconvert==7.17.2'
       - name: Check installed wheel portability and shared execution deadlines
         run: >-
           python -m pytest -o pythonpath=
@@ -41,6 +49,10 @@ jobs:
           tests/current/test_episode_lifecycle.py
           tests/current/test_retry_window.py
           tests/current/test_provider_connections.py
+          tests/current/test_skill_package.py
+          tests/current/test_skill_package_distribution.py
+          tests/current/test_skill_package_portable_paths.py
+          tests/current/test_offline_socketpair_boundary.py
           tests/grammar214/test_contracts.py::test_scheduler_does_not_reset_root_deadline_between_retries
           --junitxml=.tmp/windows-portability.xml
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -52,6 +64,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14'
@@ -77,6 +92,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14'
@@ -88,14 +106,28 @@ jobs:
       - name: Verify reviewed release payload against the existing release policy
         run: |
           python - <<'PY'
-          import json, sys, tomllib
+          import hashlib, json, subprocess, sys, tomllib, zipfile
           from pathlib import Path
           sys.path.insert(0, 'scripts')
           from seal_release_214 import verify_logic
           version = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version']
           policy = json.loads(Path(f'release/policy-{version}.json').read_text(encoding='utf-8'))
           assert policy['release'] == version and policy['new_live_inference'] is False
-          print({'verified_python_files': verify_logic(Path(f'.tmp/current/dist/agentic_systems-{version}-py3-none-any.whl'), policy)})
+          manifest = json.loads(Path('.tmp/current/manifest.json').read_text(encoding='utf-8'))
+          assert manifest['commit'] == subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          wheel = Path(f'.tmp/current/dist/agentic_systems-{version}-py3-none-any.whl')
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == manifest['artifacts'][wheel.name]
+          checked = verify_logic(wheel, policy)
+          resources = policy.get('reference_resource_sha256', {})
+          with zipfile.ZipFile(wheel) as archive:
+              for name, expected in resources.items():
+                  assert hashlib.sha256(archive.read(name)).hexdigest() == expected, name
+              if resources:
+                  prefix = 'agentic_systems/_bundled_skills/agentic-systems/'
+                  expected = {name for name in policy['reference_python_sha256'] if name.startswith(prefix)} | set(resources)
+                  observed = [name for name in archive.namelist() if name.startswith(prefix) and not name.endswith('/')]
+                  assert len(observed) == len(set(observed)) and set(observed) == expected
+          print({'verified_python_files': checked, 'verified_resource_files': len(resources), 'checkout_commit': manifest['commit']})
           PY
 
   offline:
@@ -116,6 +148,9 @@ jobs:
       AGENTIC_VALIDATION_EVIDENCE: .tmp/current-evidence
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python-version }}

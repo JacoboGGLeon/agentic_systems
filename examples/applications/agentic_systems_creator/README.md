@@ -1,4 +1,4 @@
-# Authoring skill distribution · Agentic Systems 2.2.0
+# Authoring skill distribution · Agentic Systems 2.3.0rc1
 
 Inspect, install and export the authoring skill bundled with the installed SDK.
 

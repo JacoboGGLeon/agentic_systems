@@ -20,8 +20,10 @@ def test_public_surface():
     ))
     reexports = dict(Graph=StateGraph, START=START, END=END, Command=Command, Send=Send)
     assert len(signatures) == 15
-    assert len(sdk.__all__) == 21
-    assert set(sdk.__all__) == signatures.keys() | reexports.keys() | {"__version__"}
+    # Preserve every 2.2 signature; 2.3 adds only the declarative package handle.
+    assert len(sdk.__all__) == 22
+    assert set(sdk.__all__) == signatures.keys() | reexports.keys() | {"__version__", "SkillPackage"}
+    assert str(inspect.signature(sdk.SkillPackage)) == "(path)"
     for name, signature in signatures.items():
         assert str(inspect.signature(getattr(sdk, name))) == signature, name
     for name, original in reexports.items():

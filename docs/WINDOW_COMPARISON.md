@@ -1,4 +1,4 @@
-# From a window comparison to an evaluated workflow · 2.2.0
+# From a window comparison to an evaluated workflow · 2.3.0rc1
 
 [Install the SDK](../INSTALL.md) and run the local Python blocks in order in one session. Skip the optional Bedrock section to stay offline. If you prefer a smaller example, [start with a single Tool](ONBOARDING_FIRST_RUN.md).
 

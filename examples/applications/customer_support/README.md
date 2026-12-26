@@ -1,4 +1,4 @@
-# Customer support · Agentic Systems 2.2.0
+# Customer support · Agentic Systems 2.3.0rc1
 
 Route a supplied support request using an explicit team-selection rule.
 

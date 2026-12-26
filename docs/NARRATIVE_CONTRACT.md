@@ -1,4 +1,4 @@
-# Teaching narrative · Agentic Systems 2.2.0
+# Teaching narrative · Agentic Systems 2.3.0rc1
 
 Explain what the library does and when it is useful before introducing the complete vocabulary. Teach through progressive blocks: one capability, model-selected actions, System composition, context and episodes, then inspection and evaluation. Each block must explain the meaning of its output and how the code and diagram produce it.
 

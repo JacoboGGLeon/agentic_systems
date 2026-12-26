@@ -1,4 +1,4 @@
-# Graph, Pydantic Tools and results · 2.2.0
+# Graph, Pydantic Tools and results · 2.3.0rc1
 
 [Notebook](01_checked_composition.ipynb) · [English reading view](01_checked_composition.md) · [Program](example.py). The folder name is historical; the current API has no check constructor.
 

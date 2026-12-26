@@ -1,6 +1,6 @@
 # Advanced tutorial 1 - Investigate an invoice discrepancy
 
-Use Systems 2.2.0. The supplier billed 100 units at 25 USD each. The warehouse counted 92. Run the blocks in order.
+Use Systems 2.3.0rc1. The supplier billed 100 units at 25 USD each. The warehouse counted 92. Run the blocks in order.
 
 ### Level 1 — The driver has already left
 

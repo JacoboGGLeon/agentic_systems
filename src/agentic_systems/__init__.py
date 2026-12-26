@@ -1,8 +1,9 @@
-"""Agentic Systems 2.2.0: one construction and execution grammar."""
+"""Agentic Systems 2.3.0rc1: one construction and execution grammar."""
 from importlib import import_module as _import_module
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from ._skill_package import SkillPackage
     from ._context import Context, Memory
     from ._control import pause
     from ._configuration import framework, model_artifact, model_server, runtime
@@ -14,13 +15,14 @@ if TYPE_CHECKING:
 
 del TYPE_CHECKING
 
-__version__ = "2.2.0"
-__all__ = ["tool", "skill", "load_skill", "Agent", "System",
+__version__ = "2.3.0rc1"
+__all__ = ["tool", "skill", "load_skill", "SkillPackage", "Agent", "System",
            "Environment", "Eval", "RunResult", "Context", "Memory", "pause", "runtime", "framework", "model_artifact", "model_server",
            "Graph", "START", "END", "Command", "Send", "__version__"]
 
 # Keep the CLI and authoring files usable even with an incomplete runtime.
 _MODULES = {
+    "._skill_package": ("SkillPackage",),
     "._context": ("Context", "Memory"),
     "._control": ("pause",),
     "._configuration": ("framework", "model_artifact", "model_server", "runtime"),

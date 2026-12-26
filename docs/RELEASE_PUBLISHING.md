@@ -1,10 +1,10 @@
-# Publishing Agentic Systems 2.2.0
+# Publishing Agentic Systems 2.3.0rc1
 
 ## Review before integration
 
-Review the [release notes](RELEASE_NOTES_220.md) and [validation scope](VALIDATION_220.md). Compare the proposed wheel with the published 2.1.11 distribution and review each executable and bundled-resource change. Keep the [2.1.11 policy](../release/policy-2.1.11.json) and its evidence immutable.
+Review the [release notes](RELEASE_NOTES_230.md) and [validation scope](VALIDATION_230.md). Compare the proposed wheel with the published 2.2.0 distribution and review each executable and bundled-resource change. Keep the [2.2.0 policy](../release/policy-2.2.0.json), older policies and their evidence immutable. Preserve Tokyo's lesson code and recorded outputs; Wallet is a separate authoring companion and its Python dependency restriction remains in force.
 
-Use a separate `release/policy-2.2.0.json` for the offline feature release. Its `reference_commit_sha` identifies the reviewed source before the policy commit. Revisit the review if the payload changes. Record the SHA-256 of the policy file from the exact main revision before sealing. A successful branch check alone grants no publishing authority.
+Use a separate `release/policy-2.3.0rc1.json` for this feature candidate. Its reference identity must identify the reviewed source; re-review if the payload changes. Record the policy SHA-256 and exact source/artifact identities before sealing. A policy records the intended scope, not an execution result. Do not reuse the prior release's mutation catalog, equivalents, or PASS as certification of new bytes. A successful branch check alone grants no publishing authority.
 
 ## Seal without publishing
 

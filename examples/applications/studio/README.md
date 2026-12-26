@@ -1,4 +1,4 @@
-# Agentic Systems Studio · 2.2.0
+# Agentic Systems Studio · 2.3.0rc1
 
 Use the [maintained lesson](../../agentic_systems_studio/README.md) for requirements, source and execution. This directory keeps earlier links working.
 

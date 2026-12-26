@@ -1,4 +1,4 @@
-# Retired accountability otc · Agentic Systems 2.2.0
+# Retired accountability otc · Agentic Systems 2.3.0rc1
 
 Run a public synthetic replacement for a retired experiment.
 

@@ -1,4 +1,4 @@
-# Order fulfillment · 2.2.0
+# Order fulfillment · 2.3.0rc1
 
 Use the [maintained lesson](../../order_fulfillment/README.md) for requirements, source and execution. This directory keeps earlier links working.
 

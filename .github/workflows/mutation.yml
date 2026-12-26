@@ -7,39 +7,90 @@ on:
   schedule:
     - cron: "41 5 * * 1"
   workflow_dispatch:
+    inputs:
+      discover_catalogue:
+        description: Collect an unreviewed offline catalogue; always finish NEEDS_REVIEW
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   mutation:
     runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CATALOGUE_DISCOVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.discover_catalogue == true }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.14.8"
           cache: pip
+      - name: Require reviewed RC mutation policy
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, tomllib
+          from pathlib import Path
+          policy = json.loads(Path('mutation-policy-230.json').read_text(encoding='utf-8'))
+          scope = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['tool']['mutmut']['only_mutate']
+          discover = os.environ.get('CATALOGUE_DISCOVERY') == 'true'
+          assert discover or policy.get('review_status') == 'REVIEWED', 'RC mutation policy is not reviewed; do not run an unreviewed catalogue'
+          assert policy['versions'] == {'python': '3.14.8', 'mutmut': '3.10.0'}
+          assert len(scope) == 4 and set(scope) == set(policy['mutants_by_file']) == set(policy['source_sha256'])
+          assert all(type(count) is int and count >= (0 if discover else 1) for count in policy['mutants_by_file'].values())
+          assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected for name, expected in policy['source_sha256'].items())
+          PY
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e ".[dev,bedrock,langgraph,openai,openai-agents,strands]" "mutmut==3.8.1"
+      - run: python -m pip install -e ".[dev,bedrock,langgraph,openai,openai-agents,strands]" "mutmut==3.10.0"
       - run: python -m pip install -e ./integrations/ada
       - name: Run mutation tests
         shell: bash
         run: |
-          set -o pipefail
-          python -c "import shutil; shutil.rmtree('mutants', ignore_errors=True)"
-          mutmut run 2>&1 | tee mutation-run.log
-          mutmut results > mutation-results.txt
-          python scripts/check_mutation_gate.py --record-success
+          python scripts/run_mutation_offline.py --output mutation-ci --max-children 2 --timeout 7200
+          if [ "$CATALOGUE_DISCOVERY" = "true" ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('mutation-ci')
+          assert not (root / 'project/mutation-gate.json').exists()
+          assert not (root / 'project/mutants/successful-run.json').exists()
+          (root / 'discovery-status.json').write_text(json.dumps({'status': 'NEEDS_REVIEW', 'formal_gate': False, 'success_receipt_written': False}), encoding='utf-8')
+          PY
+            exit 2
+          fi
+          cd mutation-ci/project
+          python scripts/check_mutation_gate.py --policy ../../mutation-policy-230.json --offline-run .. --record-success
       - name: Enforce mutation result
+        if: ${{ success() && !(github.event_name == 'workflow_dispatch' && inputs.discover_catalogue == true) }}
         run: |
-          mutmut results > mutation-results.txt
-          cat mutation-results.txt
-          python scripts/check_mutation_gate.py
-      - uses: actions/upload-artifact@v4
+          cd mutation-ci/project
+          python scripts/check_mutation_gate.py --policy ../../mutation-policy-230.json --offline-run ..
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
           name: mutation-results
           path: |
-            mutation-results.txt
-            mutation-run.log
-            mutation-gate.json
-            mutation-equivalents.json
+            mutation-ci/mutation-run.log
+            mutation-ci/run-summary.json
+            mutation-ci/catalog.json
+            mutation-ci/discovery-status.json
+            mutation-ci/guard.jsonl
+            mutation-ci/guard-binding.json
+            mutation-ci/snapshot.json
+            mutation-ci/sdk-preflight.json
+            mutation-ci/sdk-preflight.log
+            mutation-ci/project/mutation-gate.json
+            mutation-ci/project/mutants/successful-run.json
+            mutation-ci/project/mutants/**/*.meta
+            mutation-ci/project/mutants/src/agentic_systems/_configuration.py
+            mutation-ci/project/mutants/src/agentic_systems/_contracts.py
+            mutation-ci/project/mutants/src/agentic_systems/_results.py
+            mutation-ci/project/mutants/src/agentic_systems/_skill_package.py
+            mutation-policy-230.json
           if-no-files-found: warn

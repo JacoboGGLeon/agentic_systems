@@ -1,4 +1,4 @@
-# Environment and rewards · 2.2.0
+# Environment and rewards · 2.3.0rc1
 
 The public API exposes graph, records, state, observe, update, stop and max_steps. It has no reward= parameter, spaces/action_space, public reset/step methods or policy learning. Historical internal reward_fn implementation is not a second supported public API.
 

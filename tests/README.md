@@ -1,4 +1,4 @@
-# Pruebas · 2.2.0
+# Pruebas · 2.3.0rc1
 
 [Guía de instalación](../INSTALL.md) · [Contrato de la API](current/test_public_contract.py) · [Validador de notebooks](release/test_notebook_validator.py). Consulta la selección actual en [pyproject.toml](../pyproject.toml). Las pruebas de Jupyter abren procesos y se ejecutan por separado.
 

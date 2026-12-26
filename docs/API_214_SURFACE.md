@@ -1,6 +1,18 @@
-# Observed API surface · 2.2.0
+# Observed API surface · 2.3.0rc1
 
-Fifteen toolkit concepts, five original LangGraph reexports and __version__. Native Pydantic/LangGraph methods belong to those libraries, not additional toolkit constructors. Execute Graph through its owner to obtain RunResult; owner.compile validates the integrated LangGraph subset.
+Fifteen existing toolkit concepts plus the additive SkillPackage, five original LangGraph reexports and __version__: 22 public names. Existing construction signatures are unchanged. Native Pydantic/LangGraph methods belong to those libraries, not additional toolkit constructors. Execute Graph through its owner to obtain RunResult; owner.compile validates the integrated LangGraph subset.
+
+## SkillPackage
+
+```text
+SkillPackage(path)
+```
+
+Declarative SKILL.md directory/ZIP handle. Discovery reads metadata only;
+read_instructions/read_reference are explicit; bind(tools=...) produces the
+existing runtime Skill with caller-authorized Tools. Export refuses overwrite;
+verify checks an explicit integrity manifest, not trust. Package code is never
+executed. See [the package contract](SKILL_PACKAGES_230.md).
 
 ## Agent
 

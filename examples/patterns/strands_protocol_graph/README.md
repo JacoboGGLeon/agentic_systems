@@ -1,4 +1,4 @@
-# Test Strands over MCP and A2A · 2.2.0
+# Test Strands over MCP and A2A · 2.3.0rc1
 
 Install Studio and the strands extra using [the checkout instructions](../../../INSTALL.md). Run the command from the repository root in a separate process. The [offline runner](../../../scripts/run_example.py) deliberately refuses to open sockets.
 

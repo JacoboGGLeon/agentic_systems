@@ -35,7 +35,7 @@ def assert_result(output):
 
 
 def test_one_engine_one_graph_grammar():
-    assert len(set(t.__all__) - {"__version__", "Graph", "START", "END", "Command", "Send"}) == 15
+    assert len(set(t.__all__) - {"__version__", "Graph", "START", "END", "Command", "Send", "SkillPackage"}) == 15
     for word in ("Sequence", "Parallel", "StateGraph", "check"):
         assert not hasattr(t, word)
     with pytest.raises(TypeError):

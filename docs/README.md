@@ -1,4 +1,4 @@
-# Agentic Systems documentation · 2.2.0
+# Agentic Systems documentation · 2.3.0rc1
 
 [Install](../INSTALL.md) · [First run](ONBOARDING_FIRST_RUN.md) · [Notebook index](NOTEBOOKS.md) · [Examples by task](../examples/README.md)
 
@@ -25,12 +25,13 @@ Start with [one Tool, two Agent modes and a System](ONBOARDING_FIRST_RUN.md). Th
 | --- | --- |
 | Diagnose an installation, install a Skill or inspect public exports | [CLI](CLI.md) |
 | Use the SDK with ChatGPT or Codex | [Authoring Skill](AUTHORING_SKILL.md) |
+| Bind standard SKILL.md content to caller-authorized Tools | [Portable Skill packages](SKILL_PACKAGES_230.md) |
 | Keep evidence after a kernel restart | [Wallet installation and readback](../INSTALL.md#optional-wallet-candidate) |
 | Apply model constraints and inspect decisions | [Actor contracts](ACTOR_CONTRACTS.md) |
 | Understand implementation boundaries | [Architecture](ARCHITECTURE.md) and [core boundaries](CORE_BOUNDARIES.md) |
 
 ## Release information
 
-[Changes in 2.2.0](RELEASE_NOTES_220.md) · [Validation scope](VALIDATION_220.md) · [Publishing procedure](RELEASE_PUBLISHING.md) · [Roadmap](../ROADMAP.md)
+[Changes in 2.3.0rc1](RELEASE_NOTES_230.md) · [Validation scope](VALIDATION_230.md) · [Publishing procedure](RELEASE_PUBLISHING.md) · [Roadmap](../ROADMAP.md)
 
 [Archive and migrations](ARCHIVE.md) groups earlier releases, recorded outputs, campaign evidence and original inventories. Some current guides keep an older filename to preserve their public URL.

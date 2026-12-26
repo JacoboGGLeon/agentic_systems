@@ -1,4 +1,4 @@
-# Aws iam · Agentic Systems 2.2.0
+# Aws iam · Agentic Systems 2.3.0rc1
 
 Declare a Bedrock runtime without embedding an API key.
 

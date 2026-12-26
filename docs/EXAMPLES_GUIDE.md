@@ -1,4 +1,4 @@
-# Run examples · Agentic Systems 2.2.0
+# Run examples · Agentic Systems 2.3.0rc1
 
 Use a repository checkout or the matching learning archive. The SDK wheel
 contains the library and CLI; it does not contain these application folders.

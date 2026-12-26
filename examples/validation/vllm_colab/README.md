@@ -1,4 +1,4 @@
-# Vllm colab · Agentic Systems 2.2.0
+# Vllm colab · Agentic Systems 2.3.0rc1
 
 Inspect a vLLM runtime declaration without starting a GPU server.
 

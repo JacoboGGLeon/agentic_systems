@@ -1,4 +1,4 @@
-# Meeting action center · Agentic Systems 2.2.0
+# Meeting action center · Agentic Systems 2.3.0rc1
 
 Parse notes in a known format into action items.
 

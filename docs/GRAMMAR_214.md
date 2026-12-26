@@ -1,4 +1,4 @@
-# Gramática canónica · 2.2.0
+# Gramática canónica · 2.3.0rc1
 
 15 funciones/constructores propios; cinco objetos originales de LangGraph
 expuestos como Graph, START, END, Command y Send; más __version__.

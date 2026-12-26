@@ -1,4 +1,4 @@
-# Package install · Agentic Systems 2.2.0
+# Package install · Agentic Systems 2.3.0rc1
 
 Inspect the installed SDK version and public API identity.
 

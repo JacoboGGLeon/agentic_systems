@@ -1,4 +1,4 @@
-# Contribuir · 2.2.0
+# Contribuir · 2.3.0rc1
 
 - Usa la [API vigente](API_214.md) y conserva una sola gramática.
 - Mantén explícitas las declaraciones enseñadas en tutorials/ y examples/.
