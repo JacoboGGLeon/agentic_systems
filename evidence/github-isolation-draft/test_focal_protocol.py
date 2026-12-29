@@ -62,11 +62,32 @@ class Protocol(unittest.TestCase):
 
     def test_forced_real_class_and_absolute_source_required(self):
         name = parent.NODES[0].split('::')[1]
-        text = 'MutmutProgrammaticFailException /opt/project/mutants/src/agentic_systems/_mcp.py'
+        text = (
+            f'File "/opt/project/mutants/{parent.FILE}", line 94, in {name}\n'
+            'File "/site/mutmut/mutation/trampoline.py", line 203, in _trampoline_wrapper\n'
+            'File "/site/mutmut/mutation/trampoline.py", line 117, in trampoline\n'
+            'mutmut.core.MutmutProgrammaticFailException: forced'
+        )
         good = '<testcase name="' + name + '"><failure>' + text + '</failure></testcase>'
-        self.assertEqual(parent.junit(encoded(good), 1, 'forced')['raw_exit'], 1)
-        for bad in [good.replace('MutmutProgrammaticFailException', 'AssertionError'), good.replace('/opt/project/', '/other/'), good.replace('failure', 'error')]:
-            with self.assertRaises(RuntimeError): parent.junit(encoded(bad), 1, 'forced')
+        generated = 'a' * 64
+        origin = {
+            'node': parent.NODES[0], 'source': '/opt/project/mutants/src/agentic_systems/_mcp.py',
+            'original': 'x__validate__mutmut_orig', 'sha256': generated,
+            'trampoline_sha256': '4cde874fdaff0f765213f3546537e614eda58677b76397963bc1e68de59694e4',
+        }
+
+        def verify(xml, records):
+            return parent.junit(encoded(xml), 1, 'forced', origins=records, generated_sha=generated)
+
+        self.assertEqual(verify(good, [origin])['forced_origin'], [origin])
+        for bad in [good.replace('MutmutProgrammaticFailException', 'AssertionError'),
+                    good.replace('/opt/project/', '/other/'), good.replace('failure', 'error'),
+                    good.replace('trampoline.py', 'untrusted.py'), good.replace('_trampoline_wrapper', 'other')]:
+            with self.assertRaises(RuntimeError): verify(bad, [origin])
+        for records in [None, [], [origin, origin], *[[{**origin, k: 'wrong'}] for k in origin]]:
+            with self.assertRaises(RuntimeError): verify(good, records)
+        # A plausible XML path and exception alone never establish provenance.
+        with self.assertRaises(RuntimeError): verify(good.replace(text, origin['source'] + text), [])
 
     def test_exit_types_and_no_tests_not_kills(self):
         for raw in [True, None, 2, 3, 33, 35, 36, 86]:

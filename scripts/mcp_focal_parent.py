@@ -24,7 +24,7 @@ NODES = [
 ]
 
 
-def junit(encoded, raw, phase):
+def junit(encoded, raw, phase, *, origins=None, generated_sha=None):
     if type(raw) is not int or raw not in (0, 1):
         raise RuntimeError("infra exit")
     data = base64.b64decode(encoded, validate=True)
@@ -46,10 +46,25 @@ def junit(encoded, raw, phase):
             raw != 1
             or names != expected[:1]
             or len(failures) != 1
-            or "MutmutProgrammaticFailException" not in trace
-            or "/opt/project/mutants/src/agentic_systems/" not in trace
+            or "mutmut.core.MutmutProgrammaticFailException:" not in trace
+            or f'File "/opt/project/mutants/{FILE}", line ' not in trace
+            or trace.count('/mutmut/mutation/trampoline.py", line ') != 2
+            or "in _trampoline_wrapper" not in trace
+            or "in trampoline" not in trace
         ):
             raise RuntimeError("forced proof")
+        hashes = json.loads(
+            (ROOT / "quality/mcp-mutmut-source-hashes.json").read_bytes()
+        )
+        expected_origin = {
+            "node": NODES[0],
+            "original": "x__validate__mutmut_orig",
+            "source": "/opt/project/mutants/src/agentic_systems/_mcp.py",
+            "sha256": generated_sha,
+            "trampoline_sha256": hashes["python_files"]["mutation/trampoline.py"],
+        }
+        if not generated_sha or origins != [expected_origin]:
+            raise RuntimeError("forced dispatch provenance mismatch")
     if phase == "mutant" and (
         len(cases) != 1 or names[0] not in expected or bool(failures) != (raw == 1)
     ):
@@ -59,6 +74,7 @@ def junit(encoded, raw, phase):
         "names": names,
         "failures": len(failures),
         "XML_sha256": sha(data),
+        **({"forced_origin": origins} if phase == "forced" else {}),
     }
 
 
@@ -244,7 +260,15 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
     for phase in ("clean", "forced"):
         result = run(name, worker_image, phase)
         retain(phase, result)
-        controls[phase] = junit(result["xml_base64"], result["raw_exit"], phase)
+        if phase == "forced" and result.get("marker") != "fail":
+            raise RuntimeError("forced marker mismatch")
+        controls[phase] = junit(
+            result["xml_base64"],
+            result["raw_exit"],
+            phase,
+            origins=result.get("forced_origin"),
+            generated_sha=sha(data),
+        )
     receipt = {
         "status": "PREFLIGHT_COMPLETE_NOT_PILOT_APPROVAL",
         "commit": os.environ["GITHUB_SHA"],

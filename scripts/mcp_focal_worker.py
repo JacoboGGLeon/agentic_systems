@@ -123,6 +123,60 @@ class BoundedText(io.StringIO):
         return super().write(value)
 
 
+class ForcedOrigin:
+    """Observe the actual call exception before pytest formats or clears its frames."""
+
+    def __init__(self):
+        self.records = []
+
+    def pytest_runtest_makereport(self, item, call):
+        if call.when != "call" or call.excinfo is None:
+            return
+        from mutmut.core import MutmutProgrammaticFailException
+        from mcp_focal_posix_guard import VerifiedSourceLoader
+
+        exc = call.excinfo.value
+        if type(exc) is not MutmutProgrammaticFailException:
+            return
+        frames = []
+        tb = exc.__traceback__
+        while tb is not None:
+            frames.append(tb.tb_frame)
+            tb = tb.tb_next
+        test, wrapper, dispatch = frames[-3:]
+        sdk = sys.modules["agentic_systems._mcp"]
+        trampoline = sys.modules["mutmut.mutation.trampoline"]
+        origin = PROJECT / "mutants/src/agentic_systems/_mcp.py"
+        original = dispatch.f_locals["orig_func"]
+        loader = sdk.__spec__.loader
+        if not (
+            test.f_code is item.obj.__code__
+            and test.f_globals["bridge"] is sdk
+            and wrapper.f_code is sdk._validate.__code__
+            and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
+            and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
+            and dispatch.f_code.co_name == "trampoline"
+            and dispatch.f_locals["mutant_under_test"] == "fail"
+            and dispatch.f_locals["mutants_dict"]["_mutmut_orig"] is original
+            and dispatch.f_locals["mutants_dict"] is sdk.mutants_x__validate__mutmut
+            and original is sdk.x__validate__mutmut_orig
+            and original.__globals__ is vars(sdk)
+            and original.__code__.co_filename == sdk.__file__ == str(origin)
+            and type(loader) is VerifiedSourceLoader
+            and loader.digest == digest(origin.read_bytes())
+        ):
+            raise RuntimeError("unverified forced dispatch")
+        self.records.append(
+            {
+                "node": item.nodeid,
+                "original": original.__name__,
+                "source": str(origin),
+                "sha256": loader.digest,
+                "trampoline_sha256": digest(Path(trampoline.__file__).read_bytes()),
+            }
+        )
+
+
 def tests(request):
     from mutmut.mutation.trampoline import set_mutant_under_test
     from mutmut.runners.harness import PytestRunner
@@ -144,7 +198,13 @@ def tests(request):
         nodes = policy["tests"] if action == "clean" else policy["tests"][:1]
     set_mutant_under_test(identity)
     os.chdir(PROJECT)
-    runner = PytestRunner()
+    observer = ForcedOrigin()
+
+    class ForcedRunner(PytestRunner):
+        def execute_pytest(self, params, **kwargs):
+            return super().execute_pytest(params, plugins=[observer], **kwargs)
+
+    runner = ForcedRunner() if action == "forced" else PytestRunner()
     output = BoundedText()
     with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
         raw = (
@@ -159,6 +219,7 @@ def tests(request):
         "status": "PYTEST_RAW",
         "raw_exit": int(raw),
         "marker": identity,
+        "forced_origin": observer.records,
         "xml_base64": base64.b64encode(xml).decode(),
         "captured_output_sha256": digest(output.getvalue().encode()),
     }
