@@ -1,0 +1,182 @@
+"""Explicit legacy loading and native execution; no external transport."""
+
+import gc
+import inspect
+import sys
+
+from pydantic import BaseModel, ConfigDict, Field
+import pytest
+
+import agentic_systems as toolkit
+
+
+def loaded_modules():
+    return {name for name in sys.modules if name.startswith("_loaded_skill_")}
+
+
+@pytest.mark.parametrize("missing", ["SKILL.md", "skill.py"])
+def test_load_requires_both_explicit_files_before_executing_code(tmp_path, missing):
+    if missing != "SKILL.md":
+        (tmp_path / "SKILL.md").write_text(
+            "# Synthetic caller-owned fixture\n", encoding="utf-8"
+        )
+    if missing != "skill.py":
+        (tmp_path / "skill.py").write_text(
+            'raise AssertionError("must not execute")\n', encoding="utf-8"
+        )
+    (tmp_path / "__init__.py").write_text(
+        'raise AssertionError("must not execute")\n', encoding="utf-8"
+    )
+    before = loaded_modules()
+    with pytest.raises(ValueError):
+        toolkit.load_skill(tmp_path)
+    assert not (loaded_modules() - before)
+
+
+@pytest.mark.parametrize(
+    "body,error",
+    [
+        ("not_a_factory = 1\n", ValueError),
+        ("build_skill = 1\n", ValueError),
+        ("def build_skill():\n    return {}\n", TypeError),
+    ],
+)
+def test_failed_legacy_factory_removes_only_its_new_module_registration(
+    tmp_path, body, error
+):
+    (tmp_path / "SKILL.md").write_text("# Synthetic legacy fixture\n", encoding="utf-8")
+    (tmp_path / "skill.py").write_text(body, encoding="utf-8")
+    before = loaded_modules()
+    with pytest.raises(error):
+        toolkit.load_skill(tmp_path)
+    assert not (loaded_modules() - before)
+
+
+@pytest.mark.parametrize("with_init", [False, True])
+def test_loaded_module_is_registered_for_self_import_and_owned_relative_imports(
+    tmp_path, with_init
+):
+    (tmp_path / "SKILL.md").write_text(
+        "# Synthetic executable legacy fixture\n", encoding="utf-8"
+    )
+    if with_init:
+        (tmp_path / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "values.py").write_text("UNIT = 4410\n", encoding="utf-8")
+    (tmp_path / "skill.py").write_text(
+        "import importlib\nimport agentic_systems as toolkit\n"
+        "SELF_MODULE = importlib.import_module(__name__)\n"
+        "@toolkit.tool\n"
+        "def quote(quantity: int) -> dict:\n"
+        "    from .values import UNIT\n"
+        '    return {"total_cents": quantity * UNIT}\n'
+        "def build_skill():\n"
+        '    return toolkit.skill(name="synthetic-legacy", tools=(quote,))\n',
+        encoding="utf-8",
+    )
+    loaded = toolkit.load_skill(tmp_path)
+    operation = loaded.tools[0]
+    module_name = operation._function.__module__
+    package = module_name.rsplit(".", 1)[0]
+    try:
+        assert (
+            operation._function.__globals__["SELF_MODULE"] is sys.modules[module_name]
+        )
+        assert sys.modules[package].__path__ == [str(tmp_path.resolve())]
+        outcome = operation.run({"quantity": 6})
+        assert outcome.ok and outcome.data == {"total_cents": 26460}
+        assert outcome.check_invariants().ok and package + ".values" in sys.modules
+    finally:
+        del loaded, operation
+        gc.collect()
+    assert not any(
+        name == package or name.startswith(package + ".") for name in sys.modules
+    )
+
+
+class Quantity(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    quantity: int = Field(gt=0)
+
+
+class Total(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    total_cents: int
+
+
+def test_contextual_schema_mismatch_is_rejected_at_public_tool_declaration():
+    calls = []
+
+    def incompatible(payload: int, *, context: toolkit.Context) -> dict:
+        calls.append(True)
+        return {"total_cents": 0}
+
+    with pytest.raises(TypeError):
+        toolkit.tool(incompatible, input_schema=Quantity, output_schema=Total)
+    assert calls == []
+
+
+@pytest.mark.parametrize("kind", ["positional-context", "untyped-context"])
+def test_injected_context_declaration_requires_keyword_only_and_context_type(kind):
+    def positional(quantity: int, context: toolkit.Context) -> dict:
+        return {"total_cents": quantity}
+
+    def untyped(quantity: int, *, context) -> dict:
+        return {"total_cents": quantity}
+
+    with pytest.raises(TypeError):
+        toolkit.tool(positional if kind == "positional-context" else untyped)
+
+
+def test_actual_engine_bridge_strips_context_signature_annotations_and_keeps_metadata():
+    @toolkit.tool(
+        input_schema=Quantity,
+        output_schema=Total,
+        description="Synthetic authorized pricing contract",
+        metadata={"retryable": False, "tag": "fixture"},
+    )
+    def quote(payload: Quantity, *, context: toolkit.Context) -> dict:
+        return {"total_cents": payload.quantity * context.data.get("price", 1)}
+
+    menu = toolkit.Context({"price": 4410})
+    engine = quote._to_engine(context=menu)
+    assert "context" not in inspect.signature(engine.function).parameters
+    assert "context" not in engine.function.__annotations__
+    assert engine.info()["description"] == quote.inspect()["description"]
+    assert engine.info()["metadata"] == {"retryable": False, "tag": "fixture"}
+    outcome = quote.run({"quantity": 6}, context=menu)
+    assert (
+        outcome.ok
+        and outcome.data == {"total_cents": 26460}
+        and outcome.check_invariants().ok
+    )
+    assert set(outcome.tool_events[0].input) == {"quantity"}
+
+
+class Basket(BaseModel):
+    quantity: int
+    context: dict
+    total_cents: int = 0
+
+
+def test_public_graph_tool_does_not_treat_state_context_as_business_input_or_semantic_authority():
+    @toolkit.tool
+    def quote(quantity: int, *, context: toolkit.Context) -> dict:
+        return {"total_cents": quantity * context.data["price"]}
+
+    graph = toolkit.Graph(Basket)
+    graph.add_node("quote", quote)
+    graph.add_edge(toolkit.START, "quote")
+    graph.add_edge("quote", toolkit.END)
+    report = toolkit.System(
+        "synthetic-pricing", graph=graph, context=toolkit.Context({"price": 4410})
+    ).run({"quantity": 6, "context": {"price": 999}})
+    assert (
+        report.ok
+        and report.data["total_cents"] == 26460
+        and report.check_invariants().ok
+    )
+    tools = [run for run in report.walk() if run.meta.get("kind") == "tool"]
+    assert tools
+    for run in tools:
+        assert "context" not in run.meta["input"]
+        assert run.tool_events[0].input == {"quantity": 6}

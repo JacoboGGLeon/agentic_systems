@@ -149,8 +149,10 @@ class Memory:
             for entry in self._entries:
                 if entry["execution_id"] == result.execution_id:
                     return
-            self._revision += 1
-            self._entries.append({"execution_id": result.execution_id, "revision": self._revision,
-                                  "ok": result.ok, "context": result.meta.get("context", {}),
-                                  "lineage": json.loads(result.lineage().to_prompt_context())})
-            self._entries = self._entries[-self.capacity:]
+            revision = self._revision + 1
+            entry = {"execution_id": result.execution_id, "revision": revision,
+                     "ok": result.ok, "context": json.loads(_encode(result.meta.get("context", {}))),
+                     "lineage": json.loads(result.lineage().to_prompt_context())}
+            entries = [*self._entries, entry][-self.capacity:]
+            self._entries = entries
+            self._revision = revision
