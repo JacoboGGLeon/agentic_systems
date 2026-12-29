@@ -164,7 +164,7 @@ def tests(request):
     }
 
 
-def main():
+def main(reply):
     request = json.loads(sys.stdin.buffer.read(8193))
     if request["action"] not in {"generate", "clean", "forced", "mutant"}:
         raise RuntimeError("unknown action")
@@ -189,13 +189,17 @@ def main():
     encoded = json.dumps(result).encode()
     if len(encoded) > 32 * 1048576:
         raise RuntimeError("envelope cap")
-    sys.stdout.buffer.write(encoded)
+    reply.write(encoded)
     return result.get("raw_exit", 0)
 
 
 if __name__ == "__main__":
     try:
-        code = main()
+        # Reserve the original pipe exclusively for the response. Route Python
+        # and native-library stdout (including late flushes) to bounded stderr.
+        with os.fdopen(os.dup(1), "wb") as reply:
+            os.dup2(2, 1)
+            code = main(reply)
     except BaseException:
         code = 86
     raise SystemExit(code)

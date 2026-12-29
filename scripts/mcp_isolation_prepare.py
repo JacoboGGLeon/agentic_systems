@@ -94,12 +94,23 @@ def cleanup(name):
         raise SystemExit("INFRA: owned container remains")
 
 
+def unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate field")
+    return result
+
+
+def reject_constant(value):
+    raise ValueError("non-finite constant")
+
+
 def bounded_start(name, request=None):
     process = subprocess.Popen(
         ["docker", "start", "-a"] + (["-i"] if request else []) + [name],
         stdin=subprocess.PIPE if request else None,
         stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
+        stderr=subprocess.PIPE,
     )
     if request:
         process.stdin.write(json.dumps(request).encode())
@@ -107,6 +118,8 @@ def bounded_start(name, request=None):
     output = bytearray()
     selector = selectors.DefaultSelector()
     selector.register(process.stdout, selectors.EVENT_READ)
+    selector.register(process.stderr, selectors.EVENT_READ)
+    diagnostic_bytes = 0
     deadline = time.monotonic() + (180 if request else 60)
     try:
         while selector.get_map():
@@ -116,6 +129,12 @@ def bounded_start(name, request=None):
                 data = os.read(key.fd, 4096)
                 if not data:
                     selector.unregister(key.fileobj)
+                    continue
+                if key.fileobj is process.stderr:
+                    diagnostic_bytes += len(data)
+                    if diagnostic_bytes > 65536:
+                        raise RuntimeError("diagnostic limit exceeded")
+                    continue
                 output.extend(data)
                 if len(output) > (32 * 1048576 if request else 65536):
                     raise RuntimeError("OS preflight output limit exceeded")
@@ -127,7 +146,19 @@ def bounded_start(name, request=None):
         )[0]["State"]
         if state["Running"] or state["ExitCode"] != raw or state.get("OOMKilled"):
             raise RuntimeError("OS preflight container failed")
-        result = json.loads(output)
+        # Never relay untrusted bytes or search for JSON embedded in noisy output.
+        sizes = f"stdout_bytes={len(output)} stderr_bytes={diagnostic_bytes}"
+        print(f"isolated response {sizes} exit={raw}", flush=True)
+        try:
+            result = json.loads(
+                output.decode("utf-8"),
+                object_pairs_hook=unique_object,
+                parse_constant=reject_constant,
+            )
+        except (ValueError, RecursionError):
+            raise RuntimeError(f"invalid isolated JSON envelope {sizes}") from None
+        if not isinstance(result, dict):
+            raise RuntimeError("expected one isolated JSON object")
         if request:
             if result.get("nonce") != request["nonce"] or raw != result.get(
                 "raw_exit", 0
@@ -151,6 +182,7 @@ def bounded_start(name, request=None):
             process.kill()
             process.wait(timeout=5)
         process.stdout.close()
+        process.stderr.close()
 
 
 def binding():
