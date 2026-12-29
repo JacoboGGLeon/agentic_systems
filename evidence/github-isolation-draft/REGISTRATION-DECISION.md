@@ -1,0 +1,11 @@
+# Separate operability decision — NOT applied
+
+Official GitHub documentation requires workflow_dispatch's file to exist on default branch before dispatch; a branch-only push can return404. https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
+
+The exact proposed minimal registration file is REGISTRATION-STUB.yml.txt, destined to .github/workflows/mcp-isolation-preflight.yml on default branch only with separate user authorization. It has the same three inputs, no checkout/network/dependencies, no permissions and exits2 on default branch. This registers the filename; dispatch with an explicitly reviewed candidate ref uses that ref's complete workflow and GITHUB_SHA. No SDK main merge, release, tag or publication is implied. Existing main-push CI could be triggered by registration; inspect those triggers and include them in approval scope before acting.
+
+The other option is a separately reviewed existing-workflow wrapper. It is NOT implemented here. No dynamic uses-expression trick or silent main merge was added.
+
+The proposed registration-only main commit must include `[skip ci]` to avoid unapproved legacy push/PR CI (including mutation). GitHub documents that this skips push/pull_request triggers, not workflow_dispatch: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs . Inspect any pull_request_target/other triggers separately, as the skip is not universal. Required checks may stay Pending; this is not a bypass of branch protections or permission to merge. Explicit user authorization must name main's ONLY stub file + skip-ci commit, candidate branch push, and later manual runs. Nothing was committed/pushed here.
+
+Before asking to push/run: Root reviews current full diff/hash receipt and proposed lock75, chooses approved numeric reviewers/configures protected environment, and explicitly chooses registration route. Set INPUTS_REVIEWED and pilot_enabled only under the actual authorized scope in the candidate; current values intentionally deny execution. Ask for exact public branch/commit + registration-only main file + preflight20min + separate protected-review pilot max4/max1/30min, with no paid APIs/release. Do not claim current branch-only dispatchability or runtime isolation PASS.

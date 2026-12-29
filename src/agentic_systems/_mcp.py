@@ -16,8 +16,10 @@ from typing import Any, TYPE_CHECKING, Protocol, Iterable, Mapping, cast
 
 if TYPE_CHECKING:
     import httpx
+    from anyio.streams.memory import MemoryObjectReceiveStream, MemoryObjectSendStream
     from starlette.applications import Starlette
     from mcp import ClientSession
+    from mcp.shared.message import SessionMessage
 
 from pydantic import BaseModel
 
@@ -187,6 +189,42 @@ def _validate(schema: dict[str, Any], value: Any) -> None:
         validator.validate(value)
     except Exception:
         raise _ProtocolError("MCP schema validation failed") from None
+
+
+def _profile_session(read: MemoryObjectReceiveStream[SessionMessage | Exception],
+                     write: MemoryObjectSendStream[SessionMessage], *,
+                     read_timeout_seconds: timedelta | None = None,
+                     allow_draft7: bool = False) -> ClientSession:
+    """Own the pinned SDK output-validation seam without rewriting its schemas.
+
+    MCP 1.30 delegates dialect selection to jsonschema's automatic URI lookup,
+    which does not recognize the HTTPS Draft7 identifier accepted by our
+    explicit profile. Reuse the same checked, no-fetch validators as binding.
+    Keep the real SDK session, cache refresh and absent-output behavior.
+    """
+    from mcp import ClientSession, types
+
+    class ProfileSession(ClientSession):
+        async def _validate_tool_result(self, name: str, result: types.CallToolResult) -> None:
+            if name not in self._tool_output_schemas:
+                await self.list_tools()
+            if name not in self._tool_output_schemas:
+                # Match the pinned SDK's unlisted-Tool behavior without a
+                # second refresh through super(). Public binding forbids it.
+                import logging
+                logging.getLogger("client").warning(
+                    "Tool %s not listed by server, cannot validate any structured content", name)
+                return
+            schema = self._tool_output_schemas[name]
+            if schema is None or result.structuredContent is None:
+                # The SDK handles undeclared output and its missing-content
+                # error before any automatic validator selection occurs.
+                await super()._validate_tool_result(name, result)
+                return
+            checked = _schema(schema, allow_draft7=allow_draft7)
+            _validate(checked, result.structuredContent)
+
+    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)
 
 
 def _physical_transport() -> httpx.AsyncBaseTransport:
@@ -625,7 +663,7 @@ class _Client:
         self._loop = asyncio.get_running_loop()
         self._wake = asyncio.Event()
         httpx, _ = _dependencies()
-        from mcp import ClientSession, types
+        from mcp import types
         from mcp.client.streamable_http import streamable_http_client
         physical = _physical_transport()
         if self.transport == "streamable-http":
@@ -636,7 +674,8 @@ class _Client:
         async with httpx.AsyncClient(transport=cast("httpx.AsyncBaseTransport", guard), timeout=self.timeout_s, trust_env=False,
                                     follow_redirects=False, headers={"Accept-Encoding": "identity"}) as http:
             async with streamable_http_client(self.url, http_client=http) as (read, write, _):
-                async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=self.timeout_s)) as session:
+                async with _profile_session(read, write, read_timeout_seconds=timedelta(seconds=self.timeout_s),
+                                            allow_draft7=self.transport == "streamable-http") as session:
                     initialized = await session.initialize()
                     if initialized.protocolVersion != _PROFILE or initialized.capabilities.tools is None:
                         raise _ProtocolError("MCP protocol or capability mismatch")

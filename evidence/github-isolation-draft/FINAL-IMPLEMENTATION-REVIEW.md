@@ -1,0 +1,35 @@
+# CODE_REVIEW_READY — runtime awaits authorization and registration
+
+This supersedes the early blocked-input draft. No Docker, SDK tests/imports, mutation generation/execution, push, dispatch, commit, release, AWS, model or provider call occurred locally. Only metadata resolution, static source inspection and benign mocked/synthetic controls ran.
+
+## Inputs now concrete
+
+- Official Python3.14.8-slim-bookworm Linux/amd64 manifest SHA ddec44f5ab04dd68aaee83d7dc9831c964a4bb9e950c89960e60760373fbf54f. Docker Hub tag, raw registry manifest and config metadata are retained. SHA of manifest/config bytes verified; config confirms architecture/OS/Python version. No image layers downloaded/executed. Default sandbox DNS failed; approved escalation read public metadata only.
+- NEW PROPOSED Linux cp314 lock75, SHA a384f03bac8ec3e85cd132d628c1639cf150dacb4f0e1f8bcf0b4de248963f72. Resolver uv ran metadata/wheel-record resolution only, binary-only, no install. Exact roots from the tested314 environment; newly resolved transitives require review. This is NOT historical212 parity and NOT an offline wheelhouse. No Library asset was fabricated. Local known handoff ZIPs had no Python lock/guard; available Pages/threads did not expose SourceJACA's current artifacts.
+- Current source107 bindings, explicit four test-file closure and helper/tool33-source hashes. All107 production source hashes unchanged. Four historical deltas have unchanged current target ASTs; future generation must select unique current semantic matches, never reuse numeric suffixes blindly.
+
+## Finite future pipeline
+
+Manual preflight: trusted hash-locked dependency download, normal offline install+pipcheck in official image, parent-inspected networknone OS negatives; pure official mutate_file_contents/GetDiff for current _mcp with no SDK import/exec; semantic unique4; fresh immutable generated source image; official PytestRunner clean2cases and forced1case. Forced requires raw1, failure not setup/error, actual official exception and absolute generated-SDK trace. All runtime stages remain NOT RUN.
+
+The NEW guard is additional defense under kernel network/filesystem isolation, not a Windows equivalent or hostile-native-code sandbox. It compiles verified source bytes (no pyc reuse), confines SDK origins, denies source mutation/private config/DNS/network/process/native-loader operations, and hard exits86 if bootstrap fails. No global subprocess grant: each worker is one fresh Docker process. Only test fixture SHA constant changes in the new generated preview, with explicit before/after hashes; originals remain unchanged.
+
+Pilot: separate protected environment review, actual workflow approval history from official read-only Actions endpoint, exact prior completed workflow/commit/artifact+receipt SHA, six-hour expiry. A repository-global concurrency group and immutable artifact reservation of all4 slots precede any pilot container. Server confirmation of the claim artifact precedes execution. Parent-owned unmounted ledger consumes each ID before create, serially, no retries and run_attempt1 only. The reservation remains one day, longer than receipt validity. Privileged GitHub admins can delete artifacts; this is not an indelible ledger against control-plane administrators. Such deletion/replay is outside approval and not authorized.
+
+Parent checks Docker isolation before start and state after exit, bounded output+nonce, typed JUnit/case counts, guards and source identities. Nonce is correlation, not authorization. Child stdout is not an eligibility grant, is never printed as workflow commands and never writes host GITHUB_ENV/PATH. Only parent-generated JSON and encoded bounded JUnit are uploaded, explicit filenames, one-day retention. No workspace/Docker socket/host/private mount or token reaches containers. Existing github.token stays in trusted parent with contents/actions read; no PAT, secret or OIDC provisioning.
+
+Completed pilot is deliberately exit2/NEEDS_REVIEW, preserving every raw0/1 and never a green mutation/release gate. Errors/skips/no-tests/bootstrap86/timeouts are infrastructure/non-verdict, not kills. Every failure stops; no automatic retry. Max1 worker, four attempts, parent container TTL180, hosted jobs20/30min; performance and OS isolation UNKNOWN until authorized execution.
+
+## Required before dispatch: operability and review
+
+GitHub requires a workflow_dispatch workflow on the default branch: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow . Branch-only push does NOT make this new workflow dispatchable. No main merge/registration was authorized or performed. Choose explicitly: separately authorize a minimal default-branch registration architecture, or separately review a tiny wrapper through an already registered workflow. Neither workaround is implemented silently; current checkout SHA/provenance contract must remain consistent.
+
+Root independently reviewed the new lock, guard/controller diff and static receipts and approved INPUTS_REVIEWED; confirm proposed owner reviewer31189712 (Root public-repository metadata) and configure the protected environment. pilot_enabled=true is only code-policy intent, not authorization; actual review history/receipt/one-use budget gates remain mandatory. CODE_REVIEW_READY still fails binding until Root signs INPUTS_REVIEWED before the first preflight, and the resulting config/commit must stay fixed for pilot. User then approves exact public branch/commit/diff/payload, registration route, preflight and separately bounded pilot. No release publication or A2A is included. Fresh runtime controls may fail closed; no runtime readiness is asserted from mocked tests.
+
+Official review-history read permission/schema: https://docs.github.com/en/rest/actions/workflow-runs#get-the-review-history-for-a-workflow-run . Checkout/upload/download SHA commits were verified on official action repositories. Root independent security review remains required; this file is implementation handoff, not self-certification.
+
+Final benign controls: 26PASS (12 preparation mocks +5 synthetic guard +9 matcher/JUnit/approval protocol), RuffPASS, AST/JSON/YAMLPASS, diffcheckPASS. No SDKtests or generation. Current snapshot includes disjoint original source data for official mutmut configuration; only the immutable generated root is import/exec-authorized. This is Docker-fresh-process PytestRunner isolation, NOT a claim of equivalent legacy SpawnRunner receipts. Initial harness-path failure and earlier drafts remain preserved. See FINAL-HASH-INVENTORY.json for exact final hashes.
+
+## Final Root signoff (code only)
+
+Root independently reran26 benign controls (12/5/9, each exit0), Ruff7scriptsPASS and diffcheck0. INPUTS_REVIEWED is now set; no code/source107 change or execution permission. See ROOT-FINAL-REVIEW-ATTESTATION.md and APPROVAL-SCOPE.md for the exact still-pending public branch candidate/mcp-github-focal4, inert main-only registration [skip ci], protected required review,20minpreflight and separate30min/max4/max1pilot scope. No commit/push/dispatch by JACA.

@@ -1,0 +1,24 @@
+# REVIEW ONLY: proposed separate default-branch registration, NOT applied.
+name: MCP isolated focal4 manual gates
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [preflight, pilot]
+        default: preflight
+      preflight_run_id:
+        type: string
+        default: ''
+      preflight_receipt_sha256:
+        type: string
+        default: ''
+permissions: {}
+jobs:
+  registration_only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: |
+          echo 'Registration only. Select the separately reviewed candidate commit with --ref.'
+          exit 2

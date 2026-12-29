@@ -1,0 +1,13 @@
+# Ready for user authorization — not runtime certification
+
+Root reviewed workflow, parent, worker, matcher, guard, approval and input bindings. Findings corrected include cleanup ownership, loop-variable collision, missing parent inspection, unbound bytecode, mangled function identity and overly broad embedded-expression matching. Main-thread source changes remain only the previously accepted Draft7/Memory fixes. All 107 source hashes are bound; no new SDK behavior change was introduced by this workflow work.
+
+Independent local checks: 12 prepare/cleanup mocked tests PASS, 5 synthetic guard tests PASS, 9 protocol/approval mocked tests PASS; each process exit0. Ruff on all seven new scripts PASS; git diff --check PASS. These checks import no candidate SDK, execute no Docker or generated variant, and do not prove OS isolation. No GitHub workflow was dispatched or remote setting changed.
+
+Inputs reviewed: official Python3.14.8 Linux/amd64 OCI manifest/config digest provenance; new proposed Linux75 binary-only hash lock, not historical212 equivalence; immutable tool/source/test/helper bindings; reviewer proposal owner JacoboGGLeon numeric31189712 from public repository API. New dependency installation and its actual runtime remain preflight gates, not inherited Linux PASS.
+
+Code-input review may now be marked INPUTS_REVIEWED. This is not user approval to push/run or an approval of mutation equivalence. Pilot policy stays bounded to four uniquely mapped variants with required human GitHub environment approval, successful same-commit preflight receipt, finite validity, uploaded one-use reservation, per-attempt claim before creation, no automatic retry, one worker, strict parent container inspection and cleanup. Completed pilot returns NEEDS_REVIEW rather than a release/mutation PASS.
+
+User authorization must explicitly cover public candidate branch push, default-branch registration-only stub (not SDK merge) with [skip ci] to avoid legacy automatic campaigns, protected environment setup, and bounded preflight followed only after review by the four-case pilot. Default-branch protection must not be bypassed if it blocks registration. All repository changes require exact final reviewed commit/source bindings; a different commit invalidates prior preflight evidence.
+
+NOT RUN: image pull/build/install, container OS negatives, current official generation, clean/forced controls and pilot. No OS isolation or current mutation verdict/score is certified. Shared-kernel container risk, GitHub administrator control over artifacts and possible cleanup interruption remain disclosed. No release, AWS, provider inference or A2A is authorized.
