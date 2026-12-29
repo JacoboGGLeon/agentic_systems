@@ -1,0 +1,38 @@
+name: MCP isolated preflight only
+on:
+  push:
+    branches: ['tmp/mcp-preflight-918f8f4']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mcp-focal-isolation-repository-global
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check committed candidate and dependency bindings before network
+        run: python3 scripts/mcp_isolation_prepare.py --check
+      - name: Trusted wheel preparation then isolated OS preflight only
+        run: python3 scripts/mcp_isolation_prepare.py --prepare
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mcp-focal-preflight
+          path: |
+            ${{ runner.temp }}/receipt.json
+            ${{ runner.temp }}/junit-records.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove and verify absence of only this run's owned container
+        if: always()
+        run: |
+          python3 scripts/mcp_isolation_prepare.py --cleanup
