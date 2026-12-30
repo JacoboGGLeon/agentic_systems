@@ -1,4 +1,4 @@
-name: General 2.2.1 isolated focal runtime inspection
+name: General 2.2.1 isolated focal server inspection
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.event.before == '8e7ef413a669acb591596c127ce2dc6a394d106b' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == 'aa25d7eb275af34522bbcad5420359183f069e8c' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -17,7 +17,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 33
+          fetch-depth: 34
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -40,7 +40,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: general221-focal-auth
+          name: general221-focal-serverview
           path: |
             ${{ runner.temp }}/general221-report.json
             ${{ runner.temp }}/general221-ledger.jsonl
