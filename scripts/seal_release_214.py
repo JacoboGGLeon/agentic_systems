@@ -16,6 +16,17 @@ def verify_logic(wheel, policy):
     with zipfile.ZipFile(wheel) as archive:
         actual = {name: archive.read(name) for name in archive.namelist()
                   if name.startswith("agentic_systems/") and name.endswith(".py")}
+        if policy.get("release") == "2.2.1" and policy.get("artifact_scope") != "sdk-only":
+            raise ValueError("Missing independent SDK scope")
+        if policy.get("artifact_scope") == "sdk-only":
+            members = [name for name in archive.namelist()
+                       if name.startswith("agentic_systems/") and not name.endswith("/")]
+            if len(members) != len(set(members)):
+                raise ValueError("Duplicate SDK wheel members")
+            resources = {name: hashlib.sha256(archive.read(name)).hexdigest()
+                         for name in members if not name.endswith(".py")}
+            if not resources or resources != policy.get("reference_resource_sha256"):
+                raise ValueError("SDK resource payload changed")
     expected = policy["reference_python_sha256"]
     if set(actual) != set(expected):
         raise ValueError("Executable payload file set changed")

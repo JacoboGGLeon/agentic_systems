@@ -19,7 +19,11 @@ jobs:
           cache: pip
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev,bedrock,langgraph,openai,openai-agents,strands]" "mutmut==3.8.1"
-      - run: python -m pip install -e ./integrations/ada
+      - name: Verify candidate and use ADA only as a source fixture
+        run: |
+          python -m pip check
+          python -c 'import agentic_systems as sdk, tomllib, pathlib; assert sdk.__version__ == tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]'
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/integrations/ada/src:$GITHUB_WORKSPACE/examples/agentic_systems_studio/src" >> "$GITHUB_ENV"
       - name: Run mutation tests
         shell: bash
         run: |

@@ -1,6 +1,7 @@
 """Check current learning navigation and target-version metadata, preserving history."""
 import ast
 import csv
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -81,19 +82,52 @@ def check_links(root, page, text):
             assert anchor in slugs, (page, target)
 
 
+def learning_profile(root):
+    """Only reviewed baseline files may target the previous teaching release."""
+    manifest = (root / "quality/learning-220.json").read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(manifest).hexdigest() != "1e97f201a6c730dcfdb2b887f1afa191cc23c91f4d68c42837d7fa892f016843":
+        raise ValueError("Learning manifest changed")
+    profile = json.loads(manifest)
+    if (profile["reference"] != "84c8ad9211e12d13234f8476ac7b0ee2592927a4"
+            or profile["target"] != "2.2.0" or len(profile["files"]) != 808):
+        raise ValueError("Unexpected learning baseline")
+    frozen = set()
+    for name, digest in profile["files"].items():
+        path = root / name
+        if (not path.resolve().is_relative_to(root.resolve()) or path.is_symlink()
+                or not path.is_file()):
+            raise ValueError(f"Missing or unsafe learning file: {name}")
+        data = path.read_bytes()
+        # ADA alone uses Git's automatic line endings on Windows.
+        if hashlib.sha256(data).hexdigest() != digest and not (
+            name.startswith("integrations/ada/") and b"\0" not in data
+            and hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == digest
+        ):
+            raise ValueError(f"Learning baseline changed: {name}")
+        frozen.add(path)
+    return profile["target"], frozen
+
+
 def check(root=ROOT):
-    version = project_version(root)
+    sdk = project_version(root)
+    learning, frozen = learning_profile(root)
+
+    def target(path):
+        return learning if path in frozen else sdk
+
     for folder in ('', 'examples/agentic_systems_studio', 'integrations/ada', 'examples/order_fulfillment'):
         project = root / folder / 'pyproject.toml'
-        assert tomllib.loads(project.read_text(encoding='utf-8'))['project']['version'] == version, project
+        assert tomllib.loads(project.read_text(encoding='utf-8'))['project']['version'] == target(project), project
     manifests = [root / 'pyproject.toml']
     for directory in ('examples', 'integrations', 'tutorials'):
         manifests.extend(path for pattern in ('pyproject.toml', 'requirements*.txt')
                          for path in (root / directory).rglob(pattern)
                          if not {'history', 'build', 'dist'} & set(path.relative_to(root).parts))
     for manifest in manifests:
+        version = target(manifest)
         pins = SDK_PIN.findall(manifest.read_text(encoding='utf-8'))
         assert all(pin == version for pin in pins), (manifest, pins, version)
+    version = target(root / 'examples/catalog.json')
     catalog = json.loads((root / 'examples/catalog.json').read_text(encoding='utf-8'))
     assert catalog['current_api_version'] == version
     pages = [root / p for p in ('README.md', 'INSTALL.md', 'docs/README.md',
@@ -111,9 +145,10 @@ def check(root=ROOT):
         path = entry.get('entrypoint')
         if path and (root / path).is_file():
             pages.append((root / path).parent / 'README.md')
-    current = current_pages(root) | release_pages(root, version)
+    current = current_pages(root) | release_pages(root, sdk)
     pages = sorted(set(pages) | current)
     for page in pages:
+        version = target(page)
         assert page.is_file(), page
         text = page.read_text(encoding='utf-8')
         if page in current:
@@ -126,6 +161,7 @@ def check(root=ROOT):
         p for p in (root / 'examples').rglob('*.ipynb') if 'history' not in p.parts)
     guide = (root / "docs/NOTEBOOKS.md").read_text(encoding="utf-8")
     for path in notebooks:
+        version = target(path)
         relative = path.relative_to(root).as_posix()
         assert guide.count(f"[Run](../{relative})") == 1, path
         assert guide.count(f"[Read](../{relative.removesuffix('.ipynb')}.md)") == 1, path
@@ -139,7 +175,8 @@ def check(root=ROOT):
             compile(source, str(path), 'exec', ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
             pins = re.findall(r"__version__\s*==\s*['\"]([^'\"]+)['\"]", source)
             assert all(pin == version for pin in pins), (path, pins, version)
-    return {'pages_checked': len(pages), 'current_pages': len(current), 'notebooks_checked': len(notebooks),
+    return {'sdk': sdk, 'learning': learning, 'frozen': len(frozen),
+            'pages_checked': len(pages), 'current_pages': len(current), 'notebooks_checked': len(notebooks),
             'inference_executed': False}
 
 

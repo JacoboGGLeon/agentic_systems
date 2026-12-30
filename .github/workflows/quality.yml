@@ -124,10 +124,11 @@ jobs:
         with:
           name: current-candidate-bytes
           path: .tmp/current
-      - name: Install the shared SDK and application wheels
+      - name: Install the candidate SDK separately from frozen applications
         run: |
-          python scripts/install_candidate.py .tmp/current/dist
+          python scripts/install_candidate.py .tmp/current/dist --sdk-only
           python -m pip install 'streamlit>=1.37' 'matplotlib>=3.8'
+          python -m pip check
           python -c 'import matplotlib.pyplot'  # Prepare font cache before the offline subprocess guard.
           mkdir -p .tmp/current-evidence
           echo "EXPECTED_VERSION=$(python -c 'import agentic_systems as t; print(t.__version__)')" >> "$GITHUB_ENV"
@@ -160,7 +161,7 @@ jobs:
           python scripts/test_offline_214.py --source -p pytest_cov --cov=agentic_systems --cov-config=quality/coverage-layers.ini --cov-report=json:.tmp/current-evidence/layers.json --junitxml=.tmp/current-evidence/source-tests.xml
           python scripts/check_layer_coverage.py .tmp/current-evidence/layers.json
       - name: Run the installed wheel suite with the original SDK gate excluding _engine
-        run: python scripts/test_offline_214.py -p pytest_cov --cov=agentic_systems --cov-report=term-missing --cov-report=json:.tmp/current-evidence/coverage.json --junitxml=.tmp/current-evidence/installed-tests.xml
+        run: python scripts/test_offline_214.py --companion-source -p pytest_cov --cov=agentic_systems --cov-report=term-missing --cov-report=json:.tmp/current-evidence/coverage.json --junitxml=.tmp/current-evidence/installed-tests.xml
       - name: Verify source, installed bytes and RECORD
         run: |
           wheel=$(find .tmp/current/dist -maxdepth 1 -name 'agentic_systems-*.whl' -print -quit)
@@ -169,16 +170,29 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           python "$GITHUB_WORKSPACE/scripts/smoke_release.py"
-            python -I -W error::RuntimeWarning -m agentic_systems.cli version
+          python -I -W error::RuntimeWarning -m agentic_systems.cli version
           agentic-systems version
           agentic-systems api
           agentic-systems doctor
-          agentic-systems-ada doctor
-      - name: Execute examples and all notebooks offline
+      - name: Verify installed SDK skill
+        run: python scripts/validate_skill_distribution.py
+      - name: Resolve historical applications and lessons in their own environment
         run: |
+          python -m venv .tmp/learning
+          source .tmp/learning/bin/activate
+          python -m pip install 'agentic-systems[dev,bedrock,openai,openai-agents,strands]==2.2.0' \
+            .tmp/current/dist/agentic_systems_studio-2.2.0-*.whl \
+            .tmp/current/dist/agentic_systems_ada-2.2.0-*.whl 'streamlit>=1.37' 'matplotlib>=3.8'
+          python -m pip check
+          python -c 'import matplotlib.pyplot'
+          agentic-systems-ada doctor
+          export AGENTIC_TEST_VERSION=2.2.0
+          export EXPECTED_VERSION=2.2.0
+          export AGENTIC_VALIDATION_SITE="$(python -c 'import agentic_systems as t; from pathlib import Path; print(Path(t.__file__).parent.parent)')"
+          export AGENTIC_VALIDATION_EVIDENCE=.tmp/current-evidence/learning-220
           python scripts/validate_learning_offline_214.py
-          python scripts/validate_learning_notebooks_214.py --profile offline
-          python scripts/validate_skill_distribution.py
+          python scripts/validate_learning_notebooks_214.py --profile offline --no-write-source
+          python scripts/check_learning_docs.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

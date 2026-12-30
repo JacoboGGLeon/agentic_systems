@@ -12,18 +12,21 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--extras", default="dev,bedrock,openai,openai-agents,strands")
     parser.add_argument("--target", type=Path)
+    parser.add_argument("--sdk-only", action="store_true",
+                        help="Keep independently versioned applications out of the SDK environment.")
     args = parser.parse_args()
     wheels = sorted(args.directory.glob("*.whl"))
     sdk = [wheel for wheel in wheels if wheel.name.startswith("agentic_systems-")]
     if len(sdk) != 1:
         raise ValueError("Candidate directory must contain exactly one SDK wheel")
     target = ["--target", str(args.target.resolve())] if args.target else []
+    applications = [] if args.sdk_only else [wheel for wheel in wheels if wheel not in sdk]
+    # Resolve all requested wheels together so incompatible pins fail before installation.
     subprocess.run([sys.executable, "-m", "pip", "install", *target,
-                    str(sdk[0].resolve()) + (f"[{args.extras}]" if args.extras else "")], check=True)
-    applications = [wheel for wheel in wheels if wheel not in sdk]
-    if applications:
-        subprocess.run([sys.executable, "-m", "pip", "install", "--no-deps", *target,
-                        *[str(wheel.resolve()) for wheel in applications]], check=True)
+                    str(sdk[0].resolve()) + (f"[{args.extras}]" if args.extras else ""),
+                    *[str(wheel.resolve()) for wheel in applications]], check=True)
+    if not args.target:
+        subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
     print(json.dumps({"sdk": sdk[0].name, "applications": [wheel.name for wheel in applications]}))
 
 
