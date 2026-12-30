@@ -12,6 +12,9 @@ CONTROL = "test_public_fingerprint_is_canonical_compact_ordered_unicode_json"
 
 
 class Dispatch:
+    control = CONTROL
+    source = "_context.py"
+
     def __init__(self, identity):
         self.identity = identity
         self.hits = 0
@@ -27,13 +30,13 @@ class Dispatch:
             self.hits += 1
 
     def pytest_runtest_setup(self, item):
-        if self.identity == "fail" and item.name == CONTROL:
+        if self.identity == "fail" and item.name == self.control:
             from mutmut.mutation.trampoline import set_mutant_under_test
 
             set_mutant_under_test("fail")
 
     def pytest_exception_interact(self, node, call, report):
-        if self.identity != "fail" or call.when != "call" or node.name != CONTROL:
+        if self.identity != "fail" or call.when != "call" or node.name != self.control:
             return
         from mutmut.core import MutmutProgrammaticFailException
         from mutmut.mutation import trampoline
@@ -51,14 +54,12 @@ class Dispatch:
             and frame.f_code.co_name == "trampoline"
             and frame.f_locals.get("mutant_under_test") == "fail"
             and original
-            and original.__code__.co_filename == str(ROOT / "_context.py")
+            and original.__code__.co_filename == str(ROOT / self.source)
             and original.__name__.endswith("__mutmut_orig")
         )
 
 
 def exercise(request, diag):
-    from native221_offline import prepare_baseline
-
     phase = request["phase"]
     identity = request["identity"]
     policy = json.loads(Path("/opt/native221-context.json").read_bytes())
@@ -68,6 +69,16 @@ def exercise(request, diag):
         or (phase == "mutant" and identity in policy["selected"])
     ):
         raise ValueError("not an authorized case")
+    target = TESTS
+    if phase == "forced":
+        target += "/test_context_memory_semantic_contracts.py::" + CONTROL
+    return measure(phase, Dispatch(identity), [target], diag)
+
+
+def measure(phase, probe, targets, diag):
+    from native221_offline import prepare_baseline
+
+    identity = probe.identity
     diag.stage = "offline_import"
     profile = prepare_baseline(diag.guard)
     os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
@@ -79,10 +90,6 @@ def exercise(request, diag):
         k == "agentic_systems" or k.startswith("agentic_systems.") for k in sys.modules
     ):
         raise RuntimeError("dirty dispatch")
-    probe = Dispatch(identity)
-    target = TESTS
-    if phase == "forced":
-        target += "/test_context_memory_semantic_contracts.py::" + CONTROL
     monitor = sys.monitoring
     slot = monitor.COVERAGE_ID
     monitor.use_tool_id(slot, "native221")
@@ -102,7 +109,7 @@ def exercise(request, diag):
                     "-p",
                     "no:cacheprovider",
                     "--junitxml=" + str(xml),
-                    target,
+                    *targets,
                 ],
                 plugins=[probe, diag],
             )

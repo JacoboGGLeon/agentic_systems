@@ -302,10 +302,14 @@ def verify_inputs():
     return manifest
 
 
-def build(root, tag, manifest):
+def build(
+    root, tag, manifest, *, requirements=None, project_tests=None, extra_files=None
+):
     wheels = root / "wheels"
     wheels.mkdir()
-    (root / "requirements.txt").write_bytes((ROOT / LOCK).read_bytes())
+    (root / "requirements.txt").write_bytes(
+        (ROOT / LOCK).read_bytes() if requirements is None else requirements
+    )
     subprocess.run(
         [
             sys.executable,
@@ -332,7 +336,9 @@ def build(root, tag, manifest):
     policy.mkdir()
     sources = {}
     for path, h in manifest.items():
-        if path.startswith(("src/", TESTS)):
+        if path.startswith("src/") or (
+            path.startswith(TESTS) if project_tests is None else path in project_tests
+        ):
             target = policy / "project" / path
             if path.startswith("src/"):
                 sources[path[4:]] = h
@@ -345,7 +351,7 @@ def build(root, tag, manifest):
             "quality/native221-mutmut.json",
             "scripts/native221_probe.py",
             "quality/native221-context.json",
-        ):
+        ) and (extra_files is None or not path.startswith("quality/")):
             target = policy / Path(path).name
         else:
             continue
@@ -354,6 +360,12 @@ def build(root, tag, manifest):
         if sha(payload) != h:
             raise RuntimeError("build input drift")
         target.write_bytes(payload)
+    if extra_files is not None:
+        for filename, data in extra_files.items():
+            if not re.fullmatch(r"[a-z0-9_-]+[.](py|json)", filename):
+                raise ValueError("unexpected policy filename")
+            with (policy / filename).open("xb") as stream:
+                stream.write(data)
     for phase in ("baseline", "catalogue"):
         (policy / (phase + ".json")).write_text(
             json.dumps(
@@ -364,16 +376,23 @@ def build(root, tag, manifest):
                 )
             )
         )
-    (policy / "project/pyproject.toml").write_text(
-        '[tool.mutmut]\nsource_paths=["src/agentic_systems"]\nmutate_only_covered_lines=false\n'
-    )
+    if extra_files is not None:
+        project = (ROOT / "pyproject.toml").read_bytes()
+        if sha(project) != manifest["pyproject.toml"]:
+            raise RuntimeError("project input drift")
+        (policy / "project/pyproject.toml").write_bytes(project)
+    else:
+        (policy / "project/pyproject.toml").write_text(
+            '[tool.mutmut]\nsource_paths=["src/agentic_systems"]\nmutate_only_covered_lines=false\n'
+        )
+    entry = "general221_worker" if extra_files is not None else "native221_worker"
     (root / "Dockerfile").write_text(f"""FROM {IMAGE}
 COPY wheels /wheels
 COPY requirements.txt /requirements.txt
 RUN python -m pip install --no-index --require-hashes --find-links=/wheels -r /requirements.txt && python -m pip check
 COPY policy /opt
 USER 65532:65532
-ENTRYPOINT ["python","-I","-B","/opt/native221_worker.py"]
+ENTRYPOINT ["python","-I","-B","/opt/{entry}.py"]
 """)
     subprocess.run(
         ["docker", "build", "--network=none", "-t", tag, str(root)],
@@ -382,8 +401,16 @@ ENTRYPOINT ["python","-I","-B","/opt/native221_worker.py"]
     )
 
 
-def isolated(name, phase, *, identity=None):
+def isolated(name, phase, *, identity=None, module=None):
     request = {"phase": phase, "nonce": secrets.token_hex(32)}
+    if module is not None:
+        if phase != "catalogue" or module not in (
+            "_configuration",
+            "_contracts",
+            "_results",
+        ):
+            raise ValueError("invalid catalogue module")
+        request["module"] = module
     if identity is not None:
         if phase not in ("clean", "forced", "mutant"):
             raise ValueError("invalid execution phase")

@@ -1,0 +1,50 @@
+name: General 2.2.1 isolated preflight only
+on:
+  push:
+    branches: ['tmp/native221-catalogue']
+permissions:
+  contents: read
+concurrency:
+  group: native221-preflight
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.event.before == '9d5b9eae6f2961e93629cd124aa6e4e1e83e1022' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.8'
+          architecture: x64
+          check-latest: false
+      - name: Test trusted controller with synthetic data only
+        run: |
+          python3 -B scripts/test_native221_preflight.py
+          python3 -B scripts/test_native221_campaign.py
+          python3 -B scripts/test_general221.py
+      - name: Verify original, syntax inventory, clean dispatch and failure sentinel
+        env:
+          APPROVED_PARENT: ${{ github.event.before }}
+        run: python3 -B scripts/general221_preflight.py --preflight
+      - name: Verify owned container cleanup
+        if: always()
+        run: python3 -B scripts/general221_preflight.py --cleanup
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: general221-preflight
+          path: ${{ runner.temp }}/general221-report.json
+          retention-days: 7
+          if-no-files-found: error
+      - if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: general221-preflight-diagnostic
+          path: ${{ runner.temp }}/native221-diagnostic.json
+          retention-days: 7
+          if-no-files-found: warn

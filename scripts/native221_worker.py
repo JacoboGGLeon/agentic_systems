@@ -17,10 +17,10 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def tool_identity():
+def tool_identity(expected_version="3.10.0"):
     import importlib.util
 
-    if version("mutmut") != "3.10.0":
+    if version("mutmut") != expected_version:
         raise RuntimeError("tool version drift")
     spec = importlib.util.find_spec("mutmut")
     root = Path(spec.origin).parent
@@ -35,7 +35,7 @@ def tool_identity():
         raise RuntimeError("tool source drift")
 
 
-def catalogue():
+def catalogue(coverage=None):
     """Only compare syntax in memory. Never write or import generated Python."""
     import libcst as cst
     from mutmut.mutation.file_mutation import mutate_file_contents
@@ -48,13 +48,20 @@ def catalogue():
     rows = []
     modules = {}
     payload = {}
-    for stem in ("_context", "_tools", "_doctor"):
+    stems = (
+        ("_context", "_tools", "_doctor")
+        if coverage is None
+        else tuple(Path(path).stem for path in coverage)
+    )
+    for stem in stems:
         path = f"src/agentic_systems/{stem}.py"
         generated = mutate_file_contents(
             path,
             (PROJECT / path).read_text(),
-            covered_lines=None,
-            coverage_excluded_lines=None,
+            covered_lines=None if coverage is None else set(coverage[path]["covered"]),
+            coverage_excluded_lines=None
+            if coverage is None
+            else set(coverage[path]["excluded"]),
         )
         module = cst.parse_module(generated.code)
         if not generated.mutant_names:
@@ -81,11 +88,14 @@ def catalogue():
                 raise RuntimeError("official diff drift")
             prefix = f"agentic_systems.{stem}."
             identity = name if name.startswith(prefix) else prefix + name
-            rows.append({"id": identity, "diff": diff})
+            if coverage is None:
+                rows.append({"id": identity, "diff": diff})
+            else:
+                rows.append({"id": identity, "diff_sha256": digest(diff.encode())})
     return {"payload": payload, "rows": rows, "generated_hashes": modules}
 
 
-def baseline(diag):
+def baseline(diag, tests=("tests/current/native221",)):
     from native221_offline import prepare_baseline
 
     diag.stage = "offline_import"
@@ -103,7 +113,7 @@ def baseline(diag):
             "-p",
             "no:cacheprovider",
             "--junitxml=" + str(xml),
-            "tests/current/native221",
+            *tests,
         ],
         plugins=[diag],
     )
@@ -173,14 +183,14 @@ def run(request, diag):
     return encoded
 
 
-def main(reply):
+def main(reply, handler=run):
     sys.path.insert(0, str(POLICY))
     from native221_diagnostics import Diagnosis, validated
 
     request = json.loads(sys.stdin.buffer.read(1025))
     diag = Diagnosis()
     try:
-        encoded = run(request, diag)
+        encoded = handler(request, diag)
     except BaseException as exc:
         failure = {
             "phase": request["phase"],

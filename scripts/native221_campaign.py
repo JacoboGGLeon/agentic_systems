@@ -53,7 +53,7 @@ def selection(receipt):
     return cases
 
 
-def bind_image(name, receipt, payload):
+def bind_image(name, receipt, payload, stems=("_tools", "_context", "_doctor")):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         folder = root / "policy/project/src/agentic_systems"
@@ -61,7 +61,7 @@ def bind_image(name, receipt, payload):
         sources = {
             k[4:]: v for k, v in receipt["manifest"].items() if k.startswith("src/")
         }
-        for stem in ("_tools", "_context", "_doctor"):
+        for stem in stems:
             data = base64.b64decode(payload[stem], validate=True)
             if sha(data) != receipt["generated_hashes"][stem]:
                 raise RuntimeError("instrumented source drift")
@@ -80,7 +80,7 @@ def bind_image(name, receipt, payload):
         )
 
 
-def classify(reply, phase, identity, nodes):
+def classify(reply, phase, identity, nodes, control=CONTROL):
     code = reply["pytest_exit"]
     hits = reply["hits"]
     if (
@@ -122,7 +122,7 @@ def classify(reply, phase, identity, nodes):
         if not (
             reply["forced"]
             and code == 1
-            and names == failures == [CONTROL]
+            and names == failures == [control]
             and not errors
             and hits == 0
         ):

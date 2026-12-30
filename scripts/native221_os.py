@@ -13,7 +13,7 @@ def require(condition, reason):
         raise SystemExit("PREFLIGHT_FAIL:" + reason)
 
 
-def verify_os():
+def verify_os(*, mutmut_version="3.10.0"):
     require(sys.platform == "linux" and sys.version_info[:3] == (3, 14, 8), "runtime")
     require(os.getuid() == 65532, "nonroot")
     status = dict(
@@ -46,7 +46,7 @@ def verify_os():
             version(name) == pin
             for name, pin in {
                 "pytest": "9.2.0",
-                "mutmut": "3.10.0",
+                "mutmut": mutmut_version,
                 "jsonschema": "4.26.0",
             }.items()
         ),

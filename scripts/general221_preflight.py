@@ -1,0 +1,350 @@
+"""One-shot, control-only preflight. No campaign selector or mutant status output."""
+
+from collections import Counter
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+import xml.etree.ElementTree as ET
+
+from general221_worker import CONTROL, STEMS, TESTS
+from native221_campaign import bind_image, classify
+from native221_preflight import (
+    IMAGE,
+    LOCK,
+    ROOT,
+    build,
+    cleanup,
+    isolated,
+    sha,
+    unique_object,
+    validate_lock,
+    verify_member,
+)
+
+BASE = "9d5b9eae6f2961e93629cd124aa6e4e1e83e1022"
+INPUT = "quality/general221-inputs.json"
+PIN = "180f57d6f99cade7ebad2ee585436ea4fa7417138bf5f7a8b559f75d707985db"
+COUNTS = dict(zip(STEMS, (408, 609, 1476)))
+CHANGES = {
+    INPUT,
+    ".github/workflows/general221-preflight.yml",
+    "scripts/general221_preflight.py",
+    "scripts/general221_worker.py",
+    "scripts/test_general221.py",
+    "scripts/native221_campaign.py",
+    "scripts/native221_preflight.py",
+    "scripts/native221_worker.py",
+    "scripts/native221_os.py",
+    "scripts/native221_probe.py",
+}
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, timeout=30)
+
+
+def validate_policy(policy, config, info):
+    expected = {
+        f"src/agentic_systems/{stem}.py": count for stem, count in COUNTS.items()
+    }
+    require(policy["versions"] == {"mutmut": "3.8.1", "python": "3.14.8"}, "versions")
+    require(policy["mutants_by_file"] == expected, "scope counts")
+    require(
+        policy["source_sha256"] == {k: info["files"][k] for k in expected},
+        "scope hashes",
+    )
+    require(
+        sorted(config["only_mutate"]) == sorted(expected)
+        and config["mutate_only_covered_lines"] is True
+        and config["pytest_add_cli_args_test_selection"]
+        == ["tests/v214_graph", "tests/grammar214", "tests/current"],
+        "test selection",
+    )
+    require(set(info["coverage"]) == set(expected), "coverage scope")
+    for path, record in info["coverage"].items():
+        require(
+            set(record) == {"covered", "excluded", "missing"} and record["covered"],
+            "coverage",
+        )
+        for values in record.values():
+            require(
+                values == sorted(set(values))
+                and all(type(v) is int and v > 0 for v in values),
+                "invalid lines",
+            )
+        require(
+            not set(record["covered"]).intersection(record["missing"]), "line collision"
+        )
+    require(
+        info["sealed_policy_sha256"] == info["files"]["mutation-equivalents.json"],
+        "sealed reference drift",
+    )
+    pairs = set()
+    for row in policy["equivalents"]:
+        require(
+            row["file"] in expected
+            and row["reason"].strip()
+            and sha(row["reviewed_diff"].encode()) == row["diff_sha256"],
+            "equivalence provenance",
+        )
+        pairs.add((row["file"], row["diff_sha256"]))
+    require(len(pairs) == len(policy["equivalents"]) == 7, "equivalence inventory")
+    return pairs
+
+
+def requirements(original, replacement):
+    # Same reviewed dependency closure as native221 except the official tool wheel.
+    raw, count = re.subn(
+        r"(?m)^mutmut==3[.]10[.]0 [^\n]*\n(?:    --hash=[^\n]*\n)+",
+        lambda _: replacement,
+        original,
+    )
+    require(
+        count == 1 and len(re.findall(r"(?m)^\S+==", raw)) == 63, "dependency inventory"
+    )
+    validate_lock(
+        raw,
+        {
+            "mutmut": "3.8.1",
+            "pytest": "9.2.0",
+            "jsonschema": "4.26.0",
+            "urllib3": "2.8.1",
+            "libcst": "1.10.0",
+        },
+    )
+    return raw.encode()
+
+
+def verify_inputs():
+    require(
+        sys.version_info[:3] == (3, 14, 8) and sys.implementation.name == "cpython",
+        "python",
+    )
+    require(
+        git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+        and git("show", "-s", "--format=%P", "HEAD").decode().strip() == BASE
+        and set(git("diff", "--name-only", BASE, "HEAD").decode().splitlines())
+        == CHANGES
+        and not git("diff", "--name-only", "HEAD"),
+        "unexpected revision",
+    )
+    verify_member(ROOT, INPUT, PIN)
+    info = json.loads((ROOT / INPUT).read_bytes(), object_pairs_hook=unique_object)
+    require(info["parent"] == BASE, "wrong candidate")
+    files = info["files"].copy()
+    for path in CHANGES:
+        files[path] = sha(git("show", "HEAD:" + path))
+    for path, digest in files.items():
+        verify_member(ROOT, path, digest)
+    for prefix in ("src/", "tests/current/", "tests/grammar214/", "tests/v214_graph/"):
+        expected = {p for p in files if p.startswith(prefix) and p.endswith(".py")}
+        require(
+            expected == set(git("ls-files", prefix + "*.py").decode().splitlines()),
+            "file list",
+        )
+    policy = json.loads(
+        (ROOT / "mutation-equivalents.json").read_bytes(),
+        object_pairs_hook=unique_object,
+    )
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["mutmut"]
+    pairs = validate_policy(policy, config, info)
+    lock = requirements((ROOT / LOCK).read_text(), info["tool_lock"])
+    return files, info, pairs, lock
+
+
+def inventory(rows, pairs):
+    counts, diffs, found = Counter(), {}, Counter()
+    for row in rows:
+        name, digest = row["id"], row["diff_sha256"]
+        match = re.fullmatch(
+            r"agentic_systems[.](_[a-z]+)[.]x[\w\u01c1]+__mutmut_[1-9][0-9]*", name
+        )
+        require(
+            match
+            and match[1] in COUNTS
+            and name not in diffs
+            and re.fullmatch("[a-f0-9]{64}", digest),
+            "catalogue row",
+        )
+        stem = match[1]
+        counts[stem] += 1
+        diffs[name] = digest
+        key = (f"src/agentic_systems/{stem}.py", digest)
+        if key in pairs:
+            found[key] += 1
+    require(
+        counts == COUNTS and found == Counter(pairs), "count or reviewed diff drift"
+    )
+    return diffs
+
+
+def original(reply, nodes):
+    data = base64.b64decode(reply["xml"], validate=True)
+    require(
+        reply["offline_profile"] == "urllib3-2.8.1-offline-no-ipv6-probe"
+        and len(data) <= 1048576
+        and b"<!" not in data,
+        "baseline envelope",
+    )
+    cases = ET.fromstring(data).findall(".//testcase")
+    actual = sorted(
+        c.get("classname", "").split(".")[-1] + "::" + c.get("name", "") for c in cases
+    )
+    require(
+        actual == nodes
+        and len(set(actual)) == 86
+        and all(
+            c.find(x) is None for c in cases for x in ("failure", "error", "skipped")
+        ),
+        "baseline nodes",
+    )
+    return sha(data)
+
+
+def links(associations, diffs, nodes):
+    functions = {k.rsplit("__mutmut_", 1)[0] for k in diffs}
+    require(
+        set(associations) <= functions
+        and all(
+            v and v == sorted(set(v)) and set(v) <= set(nodes)
+            for v in associations.values()
+        ),
+        "unexpected association",
+    )
+    require(
+        {k.split(".")[1] for k in associations} == set(STEMS), "missing module evidence"
+    )
+    return sum(k.rsplit("__mutmut_", 1)[0] in associations for k in diffs)
+
+
+def collect_inventory(name, pairs):
+    """Keep each syntax response below its own hard envelope. Never retry a module."""
+    hashes, payload, rows = {}, {}, []
+    for stem in STEMS:
+        part = isolated(name, "catalogue", module=stem)
+        require(
+            part["module"] == stem
+            and set(part["generated_hashes"]) == set(part["payload"]) == {stem}
+            and re.fullmatch("[a-f0-9]{64}", part["generated_hashes"][stem])
+            and len(part["rows"]) == COUNTS[stem]
+            and all(
+                row["id"].startswith(f"agentic_systems.{stem}.") for row in part["rows"]
+            ),
+            f"catalogue drift in {stem}",
+        )
+        hashes.update(part["generated_hashes"])
+        payload.update(part["payload"])
+        rows.extend(part["rows"])
+    return hashes, payload, inventory(rows, pairs)
+
+
+def preflight(name):
+    files, info, pairs, lock = verify_inputs()
+    nodes = info["baseline_nodes"]
+    extra = {
+        "general221_worker.py": (ROOT / "scripts/general221_worker.py").read_bytes(),
+        "native221-mutmut.json": json.dumps(
+            {"python_files": info["python_files"]}
+        ).encode(),
+        "coverage.json": json.dumps(info["coverage"]).encode(),
+    }
+    require(
+        sha(extra["general221_worker.py"]) == files["scripts/general221_worker.py"],
+        "entry drift",
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        build(
+            Path(tmp),
+            name,
+            files,
+            requirements=lock,
+            project_tests=TESTS,
+            extra_files=extra,
+        )
+    baseline = original(isolated(name, "baseline"), nodes)
+    print("Original control passed", len(nodes), flush=True)
+    hashes, payload, diffs = collect_inventory(name, pairs)
+    print(
+        "Syntax inventory matched", len(diffs), "reviewed pairs", len(pairs), flush=True
+    )
+    bind_image(
+        name,
+        {"manifest": files, "generated_hashes": hashes},
+        payload,
+        STEMS,
+    )
+    clean = isolated(name, "clean", identity="")
+    checked = classify(clean, "clean", "", nodes)
+    associations = clean["associations"]
+    linked = links(associations, diffs, nodes)
+    control = Path(TESTS[0]).stem + "::" + CONTROL
+    forced = isolated(name, "forced", identity="fail")
+    sentinel = classify(forced, "forced", "fail", nodes, control=control)
+    require(forced["failed"] == 1 and forced["passed"] == 0, "forced outcome")
+    return dict(
+        scope="GENERAL221_PREFLIGHT_ONLY",
+        candidate=BASE,
+        revision=os.environ["GITHUB_SHA"],
+        input_sha256=PIN,
+        lock_sha256=sha(lock),
+        image=IMAGE,
+        files=files,
+        baseline_tests=len(nodes),
+        baseline_xml_sha256=baseline,
+        clean=checked,
+        forced=sentinel,
+        guard_events=0,
+        generated_hashes=hashes,
+        inventory=diffs,
+        historical_pairs_matched=len(pairs),
+        coverage_origin=info["coverage_run"],
+        associations=associations,
+        linked_to_smoke=linked,
+        outside_smoke=len(diffs) - linked,
+        execution_authorized=False,
+        mutants_executed=0,
+    )
+
+
+def main():
+    run = os.environ["GITHUB_RUN_ID"]
+    require(
+        re.fullmatch("[0-9]+", run) and os.environ["GITHUB_RUN_ATTEMPT"] == "1",
+        "one attempt only",
+    )
+    name = f"native221-preflight-{run}-1"
+    if sys.argv[1:] == ["--cleanup"]:
+        cleanup(name)
+        return
+    require(
+        sys.argv[1:] == ["--preflight"]
+        and os.environ.get("APPROVED_PARENT") == BASE
+        and os.environ["GITHUB_EVENT_NAME"] == "push"
+        and os.environ["GITHUB_REF"] == "refs/heads/tmp/native221-catalogue"
+        and os.environ["GITHUB_REPOSITORY"] == "JacoboGGLeon/agentic_systems",
+        "wrong invocation",
+    )
+    receipt = preflight(name)
+    cleanup(name)
+    receipt["containers_remaining"] = 0
+    with (Path(os.environ["RUNNER_TEMP"]) / "general221-report.json").open("x") as f:
+        json.dump(receipt, f, sort_keys=True)
+    print(
+        "PASS preflight only; zero executed. Linked to smoke:",
+        receipt["linked_to_smoke"],
+    )
+
+
+if __name__ == "__main__":
+    main()
