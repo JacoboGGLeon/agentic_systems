@@ -261,3 +261,51 @@ def test_graph_retains_the_latest_tool_outcome_once_even_on_failure(quantity):
         assert report.ok and report.data["total_cents"] == 26460
     else:
         assert "Tokyo quantity must be positive" in str(latest.errors)
+
+
+def test_skill_at_filesystem_root_keeps_absolute_package_search_path(monkeypatch):
+    """An image can contain a Skill at its root. Never consult the host root."""
+    from importlib import util
+    from types import SimpleNamespace
+    import os
+    from pathlib import Path
+    from agentic_systems import _tools
+
+    root = "C:\\" if os.name == "nt" else "/"
+
+    class VirtualRoot(type(Path())):
+        def resolve(self):
+            assert str(self) == root
+            return self
+
+        def is_file(self):
+            assert str(self.parent) == root
+            assert self.name in {"SKILL.md", "skill.py", "__init__.py"}
+            return self.name in {"SKILL.md", "skill.py"}
+
+    def load_fixture(module):
+        package = sys.modules[module.__package__]
+        module.build_skill = lambda: toolkit.skill(
+            name="root-skill", metadata={"locations": list(package.__path__)}
+        )
+
+    # Keep CPython's actual spec creation and package detection. Only the
+    # filesystem and the user-supplied factory are simulated.
+    monkeypatch.setattr(_tools, "Path", VirtualRoot)
+
+    def spec(name, source, **options):
+        assert name.startswith("_loaded_skill_") and str(source.parent) == root
+        result = util.spec_from_file_location(name, source, **options)
+        if name.endswith(".skill"):
+            assert source.name == "skill.py"
+            result.loader.exec_module = load_fixture
+        else:
+            assert source.name == "__init__.py"
+        return result
+
+    virtual = SimpleNamespace(
+        spec_from_file_location=spec, module_from_spec=util.module_from_spec
+    )
+    monkeypatch.setattr(_tools, "importlib", SimpleNamespace(util=virtual))
+    loaded = toolkit.load_skill(root)
+    assert loaded.inspect()["metadata"]["locations"] == [root]
