@@ -1,25 +1,26 @@
 {
   "ledger": "beb58b9502bc26b8eddaad5ae5df73d0d0125313da01bbb407daac6f4558bd52",
   "nodes": [
-    "test_actor_session_budget::test_actor_call_is_bound_to_the_borrowed_session[None]",
-    "test_actor_session_budget::test_actor_call_is_bound_to_the_borrowed_session[acquire]",
-    "test_actor_session_budget::test_actor_call_is_bound_to_the_borrowed_session[invoke]"
+    "test_configuration_remaining::test_runtime_defaults_remain_stable",
+    "test_runtime_options::test_runtime_borrows_session_without_resolving_credentials",
+    "test_runtime_options::test_runtime_keeps_explicit_region_and_synthetic_key_private",
+    "test_runtime_options::test_runtime_preserves_nondefault_limits_and_local_endpoint"
   ],
-  "reuse": [],
+  "reuse": [
+    "tests/current/test_configuration_remaining.py::test_runtime_defaults_remain_stable"
+  ],
   "selected": {
-    "agentic_systems._contracts.x__invoke_actor__mutmut_22": "36b52b7d050ca40ffddeca4a6c3f842ea1d866d5d56ebba72733db01d65fae71",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_23": "06c025f057b7832fc7435c0781e075f09dbd7310f5994db27dfd97e03558c598",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_24": "5e205640fcb9015bb4e96cb4b2df0c4348a568a821309fcd4f4099aeeabf51be",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_25": "ee2df8f7487c691ee51d9cf3308ace739a454f449005061f4dc7d6922039e30c",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_26": "3627d76bbb256086f11550255295c2fb4218919fc51bd192c25a21c500cfc1f2",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_27": "5c4261f03cd9b1aa98228284ec1921f154afa6d7a97b0130bba37a82b78c5a9d",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_28": "391dd2f23c2f0c1378a9be21c5b5cad843c51f341fb35c430c5f8ad7f130540b",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_29": "c6bc45fdc280db07d651328706cecf31018e6b7cda9be76c59e1a35f7e7999a6",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_30": "a830203c86fb786c23ab32a9a2bb1fbbe11619db04c166f13c36c8c62addcc3b",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_31": "b6859ab020314276108891f19918eb741478bb4c75fa485a07a81a048b26340d",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_32": "9512c3664132c813862fd16ff90c980720e3f1f9eb2576bc4aaadc86cea385e5",
-    "agentic_systems._contracts.x__invoke_actor__mutmut_33": "e5f7ac55efd4e5c48c29620ea1648ddbbe98867213c6d52a199d20ed98a4d954"
+    "agentic_systems._configuration.x_runtime__mutmut_1": "2d3c4f81a1af2a9558fb3b942c690d47418572630d5818567d452479a50adc4f",
+    "agentic_systems._configuration.x_runtime__mutmut_19": "6b74b08e35ed57e3d6029f35e9d65d0bac98810f0b14f05c667cab827aef2975",
+    "agentic_systems._configuration.x_runtime__mutmut_2": "6823b996ab8377f1e9393fcafdd67edae13ba500e74f9a9e8c28d51fecf0811c",
+    "agentic_systems._configuration.x_runtime__mutmut_22": "799038f3b849b85e85c045de1d8f5bb088966adfcd4b7670c5c069c0428074c4",
+    "agentic_systems._configuration.x_runtime__mutmut_3": "9fe57c440e4103847f774a9752d4c6694323f084976943e3858c3d144f7eb77b",
+    "agentic_systems._configuration.x_runtime__mutmut_32": "94776cc96662acdf4fdf3d626adf64af404543ed3fc19d11ba3db452c2ad121b",
+    "agentic_systems._configuration.x_runtime__mutmut_4": "e3f95c0be5d0784b8a9a90f8607b75ed463ccdbb56c376894424796d036da3d3",
+    "agentic_systems._configuration.x_runtime__mutmut_5": "dc2991456f5b2f47212f39c17b45339e5fea1e0bd36f8dc229b53b4219a75e4e",
+    "agentic_systems._configuration.x_runtime__mutmut_6": "e7257868916cede504e068ae99e44ed5bfbef46f9a3f4f73e5ba52175538a18c",
+    "agentic_systems._configuration.x_runtime__mutmut_9": "21de4e858c2a72be8a6b197f9956cc549d9e145130dbd41f87d60f52f1d7e591"
   },
-  "source": "281e9d5d133a0754825c8cf2b7f4ddf2e330d9ee35819b6a0308289aefa699ee",
-  "tests": "tests/focal221/test_actor_session_budget.py"
+  "source": "d10bcf492d6b8dc43403e2550bcdbb36ca1f7142698b3dcad67e6dc0b5443483",
+  "tests": "tests/focal221/test_runtime_options.py"
 }
