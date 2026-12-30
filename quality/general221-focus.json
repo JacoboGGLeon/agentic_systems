@@ -1,24 +1,24 @@
 {
   "ledger": "beb58b9502bc26b8eddaad5ae5df73d0d0125313da01bbb407daac6f4558bd52",
   "nodes": [
-    "test_evidence_contracts::test_lineage_exports_complete_observed_records_and_consumer_metadata",
-    "test_lineage_explanation::test_explanation_keeps_all_tool_rows_in_order_and_detaches_nested_evidence",
-    "test_lineage_explanation::test_paused_explanation_keeps_the_recorded_status_and_data_fallback"
+    "test_evidence_export::test_evidence_preserves_nested_roundtrip_and_is_detached",
+    "test_evidence_export::test_failure_export_and_existing_secret_redaction",
+    "test_run_evidence::test_evidence_preserves_order_and_detaches_complete_tool_records",
+    "test_run_evidence::test_export_rechecks_nested_data_added_after_construction"
   ],
   "reuse": [
-    "tests/current/test_evidence_contracts.py::test_lineage_exports_complete_observed_records_and_consumer_metadata"
+    "tests/current/test_evidence_export.py::test_evidence_preserves_nested_roundtrip_and_is_detached",
+    "tests/current/test_evidence_export.py::test_failure_export_and_existing_secret_redaction"
   ],
   "selected": {
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_1": "92c179a1ab11b0c97d5022552ad4a726b95eaea53d265775b435a6ad134023ff",
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_10": "d5b36a5aa4bc9267ac6e94897523a769497bfd67e4083e7b48755a077413e70f",
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_11": "3685a65b86c8732c51734f1b5ca40eab9d123e8084359dbc4e86feb058cefb55",
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_2": "9c9d2437fb616f4d03120c69e2733549b622c3596d7e4d821b07cf0dd747ca36",
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_3": "b9990248b4031ccfe5e9ef542aea99c31d8c924455d344dd398eeb483dd30f34",
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_4": "70ae961e5a02ab66a103a370339383f8b4075166d6c6d1e334eed2f01b4a1555",
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_7": "9b84ecfb7c548f51395683a18e8cf9ff49762d1c5de69701c79b32bb51906153",
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_8": "b6261bdf619f2cd0f62b3acbf06b3cd94a5366955f93ccb2a7d6284533650791",
-    "agentic_systems._results.x\u01c1_Lineage\u01c1explain__mutmut_9": "139090601d06b514a08870325e558537fec0b59d8e325ede31aad8dac9d8c47f"
+    "agentic_systems._results.x\u01c1RunResult\u01c1evidence__mutmut_11": "8ba6738a0e4871a255490f6b5d65ae5d676a1df5663cb8a36b5ce5c87076109d",
+    "agentic_systems._results.x\u01c1RunResult\u01c1evidence__mutmut_12": "c0748bda30307e27d8c36c365a792a82bc64755301194b426dd8407e9ebbebb4",
+    "agentic_systems._results.x\u01c1RunResult\u01c1evidence__mutmut_13": "b46e9521af16f110e28bbf3d5500a731908e3d908f90f290f59d9e155d8020bd",
+    "agentic_systems._results.x\u01c1RunResult\u01c1evidence__mutmut_14": "329e246709c20b2df521a3c9a9b4683b7b3542b9506bfbb9c4fe72c3b5fa4c19",
+    "agentic_systems._results.x\u01c1RunResult\u01c1evidence__mutmut_15": "bb9cc2f1fb67e10e16e2f02ecc0e85997e9f7df29fb5bd035633af5a351498ba",
+    "agentic_systems._results.x\u01c1RunResult\u01c1evidence__mutmut_8": "7486415c9243045035bc68a2a65702a14b2b514289e980781ae950e61b8afe85",
+    "agentic_systems._results.x\u01c1RunResult\u01c1evidence__mutmut_9": "b8ad03f65a985e32c27baf81d61507b4b0bf8a9c39d2020fda34e8b8fa3bf70b"
   },
-  "source": "667c9730e4bef659049e56f617786e53f7df8f6fff2db95cd7acefa8e64953cc",
-  "tests": "tests/focal221/test_lineage_explanation.py"
+  "source": "4fc9a2fb69422ea38075c83825b3f475069cc5c164cdb5df93661ed157fe7e26",
+  "tests": "tests/focal221/test_run_evidence.py"
 }
