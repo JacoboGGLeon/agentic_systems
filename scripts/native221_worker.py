@@ -47,6 +47,7 @@ def catalogue():
 
     rows = []
     modules = {}
+    payload = {}
     for stem in ("_context", "_tools", "_doctor"):
         path = f"src/agentic_systems/{stem}.py"
         generated = mutate_file_contents(
@@ -59,6 +60,7 @@ def catalogue():
         if not generated.mutant_names:
             raise RuntimeError("missing module catalogue")
         modules[stem] = digest(generated.code.encode())
+        payload[stem] = base64.b64encode(generated.code.encode()).decode()
         for index, name in enumerate(generated.mutant_names):
             before, after = (
                 cst.Module([read(module, name)]).code.strip()
@@ -80,7 +82,7 @@ def catalogue():
             prefix = f"agentic_systems.{stem}."
             identity = name if name.startswith(prefix) else prefix + name
             rows.append({"id": identity, "diff": diff})
-    return {"rows": rows, "generated_hashes": modules}
+    return {"payload": payload, "rows": rows, "generated_hashes": modules}
 
 
 def baseline(diag):
@@ -117,7 +119,10 @@ def baseline(diag):
 
 def run(request, diag):
     phase = request["phase"]
-    if phase not in ("baseline", "catalogue") or set(request) != {"phase", "nonce"}:
+    campaign = phase in ("clean", "forced", "mutant")
+    if phase not in ("baseline", "catalogue", "clean", "forced", "mutant") or set(
+        request
+    ) != ({"phase", "nonce", "identity"} if campaign else {"phase", "nonce"}):
         raise RuntimeError("unexpected phase")
     from native221_diagnostics import denial_stack
     from native221_os import verify_os
@@ -129,12 +134,20 @@ def run(request, diag):
     tool_identity()
     os.chdir(PROJECT)
     diag.stage = "guard"
-    guard = install(POLICY / (phase + ".json"), capture_denial=denial_stack)
+    guard = install(
+        POLICY / ("execution.json" if campaign else phase + ".json"),
+        capture_denial=denial_stack,
+    )
     diag.guard = guard
     if guard.generation != (phase == "catalogue"):
         raise RuntimeError("incorrect guard mode")
     diag.stage = phase if guard.generation else "pytest_import"
-    result = catalogue() if guard.generation else baseline(diag)
+    if campaign:
+        from native221_probe import exercise
+
+        result = exercise(request, diag)
+    else:
+        result = catalogue() if guard.generation else baseline(diag)
     diag.stage = "postcheck"
     sdk = [
         key
@@ -143,7 +156,13 @@ def run(request, diag):
     ]
     if guard.violations or guard.import_attempts or guard.generation == bool(sdk):
         raise RuntimeError("guard or SDK origin mismatch")
-    if not guard.generation and sys.modules["agentic_systems"].__version__ != "2.2.1":
+    if (
+        campaign
+        and result["pytest_exit"] in (2, 3, 4, 5, 6)
+        and "agentic_systems" not in sys.modules
+    ):
+        result["partial_import"] = True
+    elif not guard.generation and sys.modules["agentic_systems"].__version__ != "2.2.1":
         raise RuntimeError("wrong candidate")
     diag.stage = "reply"
     encoded = json.dumps(

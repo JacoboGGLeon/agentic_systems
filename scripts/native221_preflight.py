@@ -1,4 +1,4 @@
-"""Hosted preflight only. Never select or execute a mutation."""
+"""Bounded, one-shot native221 gate for the reviewed temporary branch."""
 
 import base64
 import secrets
@@ -129,7 +129,10 @@ def reject_failure(result, raw, request):
         phase=request["phase"],
         exit_code=86,
         diagnosis=diagnosis,
-        mutants_executed=0,
+        mutants_executed=0
+        if request["phase"] in ("baseline", "catalogue", "clean", "forced")
+        else None,
+        phase_only=True,
     )
     with (Path(os.environ["RUNNER_TEMP"]) / "native221-diagnostic.json").open(
         "x"
@@ -209,7 +212,8 @@ def bounded_start(name, request):
         process.stderr.close()
 
 
-PARENT = "47c9af2ff174e260c4f3047e5eeb8e786466f763"
+PARENT = "ae4f81ad2b3cfccb76b814efbffc13b00f3a1efc"
+DIAGNOSTICS = "47c9af2ff174e260c4f3047e5eeb8e786466f763"
 FIRST = "1d577ac1192c62b43bef1a702d1d816b079c41e8"
 BASE = "d78980791afb77f860815b0683c346d24f5a2bbc"
 IMAGE = "python:3.14.8-slim-bookworm@sha256:ddec44f5ab04dd68aaee83d7dc9831c964a4bb9e950c89960e60760373fbf54f"
@@ -237,17 +241,19 @@ def verify_inputs():
     if (
         git("rev-parse", "HEAD") != os.environ["GITHUB_SHA"]
         or git("show", "-s", "--format=%P", "HEAD") != PARENT
-        or git("show", "-s", "--format=%P", PARENT) != FIRST
+        or git("show", "-s", "--format=%P", PARENT) != DIAGNOSTICS
+        or git("show", "-s", "--format=%P", DIAGNOSTICS) != FIRST
         or git("show", "-s", "--format=%P", FIRST) != BASE
         or set(git("diff", "--name-only", PARENT, "HEAD").splitlines())
         != {
             ".github/workflows/native221-catalogue.yml",
             "quality/native221-bindings.json",
-            "scripts/native221_diagnostics.py",
-            "scripts/native221_offline.py",
+            "quality/native221-selected.json",
+            "scripts/native221_campaign.py",
+            "scripts/native221_probe.py",
             "scripts/native221_worker.py",
             "scripts/native221_preflight.py",
-            "scripts/test_native221_preflight.py",
+            "scripts/test_native221_campaign.py",
         }
         or git(
             "diff", "--name-only", BASE, "HEAD", "--", "src", "tests", "pyproject.toml"
@@ -323,6 +329,8 @@ def build(root, tag, manifest):
             "scripts/native221_os.py",
             "scripts/native221_offline.py",
             "quality/native221-mutmut.json",
+            "scripts/native221_probe.py",
+            "quality/native221-selected.json",
         ):
             target = policy / Path(path).name
         else:
@@ -360,8 +368,13 @@ ENTRYPOINT ["python","-I","-B","/opt/native221_worker.py"]
     )
 
 
-def isolated(name, phase):
-    if phase not in ("baseline", "catalogue"):
+def isolated(name, phase, *, identity=None):
+    request = {"phase": phase, "nonce": secrets.token_hex(32)}
+    if identity is not None:
+        if phase not in ("clean", "forced", "mutant"):
+            raise ValueError("invalid execution phase")
+        request["identity"] = identity
+    elif phase not in ("baseline", "catalogue"):
         raise ValueError("no execution phase")
     try:
         subprocess.run(
@@ -383,7 +396,7 @@ def isolated(name, phase):
                 "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777",
                 "--env=HOME=/tmp",
                 "--env=PYTHONUTF8=1",
-                name,
+                name if identity is None else name + "-bound",
             ],
             check=True,
             timeout=20,
@@ -392,7 +405,7 @@ def isolated(name, phase):
             subprocess.check_output(["docker", "inspect", name], timeout=10)
         )[0]
         validate_container(item)
-        result = bounded_start(name, {"phase": phase, "nonce": secrets.token_hex(32)})
+        result = bounded_start(name, request)
         if result["guard_events"] != 0 or (
             phase == "catalogue" and result["sdk_modules"] != 0
         ):
@@ -427,7 +440,8 @@ def main():
         cleanup(name)
         return
     if (
-        sys.argv[1:] != ["--preflight"]
+        sys.argv[1:] != ["--campaign"]
+        or os.environ.get("APPROVED_PARENT") != PARENT
         or os.environ["GITHUB_EVENT_NAME"] != "push"
         or os.environ["GITHUB_REF"] != "refs/heads/tmp/native221-catalogue"
         or os.environ["GITHUB_REPOSITORY"] != "JacoboGGLeon/agentic_systems"
@@ -503,6 +517,10 @@ def main():
     print(
         f"222 historical references, {len(selected)} unique matches, {222 - len(selected)} pending, zero mutations executed"
     )
+
+    from native221_campaign import campaign
+
+    campaign(name, receipt, result["payload"], nodes, isolated)
 
 
 if __name__ == "__main__":

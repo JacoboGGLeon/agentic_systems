@@ -1,4 +1,4 @@
-name: Native 2.2.1 isolated catalogue only
+name: Native 2.2.1 isolated 222 single attempt
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -8,16 +8,16 @@ concurrency:
   group: native221-preflight
   cancel-in-progress: false
 jobs:
-  preflight:
-    if: github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+  campaign:
+    if: github.event.before == 'ae4f81ad2b3cfccb76b814efbffc13b00f3a1efc' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -27,15 +27,21 @@ jobs:
         run: |
           python3 -B scripts/test_native221_preflight.py
           python3 -B scripts/test_native221_catalogue.py
-      - name: Verify baseline and generate syntax inventory in offline containers
-        run: python3 -B scripts/native221_preflight.py --preflight
+          python3 -B scripts/test_native221_campaign.py
+      - name: Verify baseline, instrumented controls and 222 sequential cases
+        env:
+          APPROVED_PARENT: ${{ github.event.before }}
+        run: python3 -B scripts/native221_preflight.py --campaign
       - name: Verify removal of this run's container
         if: always()
         run: python3 -B scripts/native221_preflight.py --cleanup
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: native221-syntax-inventory
-          path: ${{ runner.temp }}/native221-report.json
+          name: native221-single-attempt
+          path: |
+            ${{ runner.temp }}/native221-report.json
+            ${{ runner.temp }}/native221-ledger.json
           retention-days: 7
           if-no-files-found: error
       - name: Preserve bounded failure codes only
