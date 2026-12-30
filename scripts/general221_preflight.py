@@ -50,7 +50,8 @@ SERVER_PARENT = "3fadb70c56dafabac5ff44aba9b54e76379d1880"
 INVARIANTS_PARENT = "5157259540b2dc5daedd46dc12ad0f88d7b7705a"
 CONSTRUCTION_PARENT = "09ed12759d879802692db200b21760dade504eda"
 COMPOSITE_PARENT = "74784b3e4c662a82ddedc95bf091e2352db9cf74"
-APPROVED = "8e3b8a6f16b919d62fbed43f34a4af2adb8cc80d"
+RENDER_PARENT = "8e3b8a6f16b919d62fbed43f34a4af2adb8cc80d"
+APPROVED = "ed74364552674fda1a28e9f0b5e9f9ac5117cf00"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -184,7 +185,8 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip()
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == RENDER_PARENT
+        and git("show", "-s", "--format=%P", RENDER_PARENT).decode().strip()
         == COMPOSITE_PARENT
         and git("show", "-s", "--format=%P", COMPOSITE_PARENT).decode().strip()
         == CONSTRUCTION_PARENT
@@ -240,7 +242,13 @@ def verify_inputs():
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
         and set(
-            git("diff", "--name-only", COMPOSITE_PARENT, APPROVED).decode().splitlines()
+            git("diff", "--name-only", RENDER_PARENT, APPROVED).decode().splitlines()
+        )
+        == (updates - {policy["tests"]}) | {"tests/focal221/test_lineage_render.py"}
+        and set(
+            git("diff", "--name-only", COMPOSITE_PARENT, RENDER_PARENT)
+            .decode()
+            .splitlines()
         )
         == (updates - {policy["tests"]}) | {"tests/focal221/test_composite_result.py"}
         and set(
