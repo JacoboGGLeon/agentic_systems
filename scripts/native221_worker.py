@@ -83,11 +83,13 @@ def catalogue():
     return {"rows": rows, "generated_hashes": modules}
 
 
-def baseline():
+def baseline(diag):
+    diag.stage = "pytest_import"
     import pytest
 
     xml = Path("/tmp/baseline.xml")
     os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    diag.stage = "pytest"
     code = pytest.main(
         [
             "-q",
@@ -96,29 +98,37 @@ def baseline():
             "no:cacheprovider",
             "--junitxml=" + str(xml),
             "tests/current/native221",
-        ]
+        ],
+        plugins=[diag],
     )
+    diag.code = int(code)
+    diag.stage = "xml" if code == 0 else "pytest"
     if code != 0 or xml.stat().st_size > 1048576:
         raise RuntimeError("native baseline failed")
     return {"xml": base64.b64encode(xml.read_bytes()).decode()}
 
 
-def main(reply):
-    request = json.loads(sys.stdin.buffer.read(1025))
+def run(request, diag):
     phase = request["phase"]
     if phase not in ("baseline", "catalogue") or set(request) != {"phase", "nonce"}:
         raise RuntimeError("unexpected phase")
-    sys.path.insert(0, str(POLICY))
+    from native221_diagnostics import denial_stack
     from native221_os import verify_os
     from native221_guard import install
 
+    diag.stage = "os"
     verify_os()
+    diag.stage = "tools"
     tool_identity()
     os.chdir(PROJECT)
-    guard = install(POLICY / (phase + ".json"))
+    diag.stage = "guard"
+    guard = install(POLICY / (phase + ".json"), capture_denial=denial_stack)
+    diag.guard = guard
     if guard.generation != (phase == "catalogue"):
         raise RuntimeError("incorrect guard mode")
-    result = catalogue() if guard.generation else baseline()
+    diag.stage = phase if guard.generation else "pytest_import"
+    result = catalogue() if guard.generation else baseline(diag)
+    diag.stage = "postcheck"
     sdk = [
         key
         for key in sys.modules
@@ -128,11 +138,31 @@ def main(reply):
         raise RuntimeError("guard or SDK origin mismatch")
     if not guard.generation and sys.modules["agentic_systems"].__version__ != "2.2.1":
         raise RuntimeError("wrong candidate")
+    diag.stage = "reply"
     encoded = json.dumps(
         dict(result, **request, guard_events=0, sdk_modules=len(sdk))
     ).encode()
     if len(encoded) > 8 * 1048576:
         raise RuntimeError("output cap")
+    return encoded
+
+
+def main(reply):
+    sys.path.insert(0, str(POLICY))
+    from native221_diagnostics import Diagnosis, validated
+
+    request = json.loads(sys.stdin.buffer.read(1025))
+    diag = Diagnosis()
+    try:
+        encoded = run(request, diag)
+    except BaseException as exc:
+        failure = {
+            "phase": request["phase"],
+            "nonce": request["nonce"],
+            "failure": validated(diag.failure(exc)),
+        }
+        reply.write(json.dumps(failure).encode())
+        raise
     reply.write(encoded)
 
 

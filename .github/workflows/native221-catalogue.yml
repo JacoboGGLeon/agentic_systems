@@ -17,7 +17,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -38,3 +38,11 @@ jobs:
           path: ${{ runner.temp }}/native221-report.json
           retention-days: 7
           if-no-files-found: error
+      - name: Preserve bounded failure codes only
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native221-preflight-diagnostic
+          path: ${{ runner.temp }}/native221-diagnostic.json
+          retention-days: 7
+          if-no-files-found: warn

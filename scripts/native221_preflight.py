@@ -108,6 +108,37 @@ def reject_constant(value):
     raise ValueError("non-finite constant")
 
 
+def reject_failure(result, raw, request):
+    from native221_diagnostics import validated
+
+    if raw == 0:
+        if "failure" in result:
+            raise RuntimeError("failure envelope with success exit")
+        return
+    if (
+        raw != 86
+        or set(result) != {"phase", "nonce", "failure"}
+        or result["phase"] != request["phase"]
+        or result["nonce"] != request["nonce"]
+    ):
+        raise RuntimeError("invalid failure envelope")
+    diagnosis = validated(result["failure"])
+    record = dict(
+        scope="NATIVE221_PREFLIGHT_FAILURE",
+        commit=os.environ["GITHUB_SHA"],
+        phase=request["phase"],
+        exit_code=86,
+        diagnosis=diagnosis,
+        mutants_executed=0,
+    )
+    with (Path(os.environ["RUNNER_TEMP"]) / "native221-diagnostic.json").open(
+        "x"
+    ) as output:
+        json.dump(record, output, sort_keys=True)
+    print("Isolated diagnostic", json.dumps(diagnosis, sort_keys=True), flush=True)
+    raise RuntimeError("isolated preflight failed, exit 86")
+
+
 def bounded_start(name, request):
     process = subprocess.Popen(
         ["docker", "start", "-a", "-i", name],
@@ -142,7 +173,7 @@ def bounded_start(name, request):
                 if len(output) > 8 * 1048576:
                     raise RuntimeError("OS preflight output limit exceeded")
         raw = process.wait(timeout=5)
-        if raw != 0:
+        if raw not in (0, 86) or (raw == 86 and len(output) > 4096):
             raise RuntimeError(f"isolated {request['phase']} rejected, exit {raw}")
         state = json.loads(
             subprocess.check_output(["docker", "inspect", name], timeout=10)
@@ -167,6 +198,7 @@ def bounded_start(name, request):
             or result.get("phase") != request["phase"]
         ):
             raise RuntimeError("worker envelope identity mismatch")
+        reject_failure(result, raw, request)
         return result
     finally:
         selector.close()
@@ -177,6 +209,7 @@ def bounded_start(name, request):
         process.stderr.close()
 
 
+PARENT = "1d577ac1192c62b43bef1a702d1d816b079c41e8"
 BASE = "d78980791afb77f860815b0683c346d24f5a2bbc"
 IMAGE = "python:3.14.8-slim-bookworm@sha256:ddec44f5ab04dd68aaee83d7dc9831c964a4bb9e950c89960e60760373fbf54f"
 LOCK = "quality/native221-linux.lock"
@@ -202,7 +235,18 @@ def verify_inputs():
 
     if (
         git("rev-parse", "HEAD") != os.environ["GITHUB_SHA"]
-        or git("show", "-s", "--format=%P", "HEAD") != BASE
+        or git("show", "-s", "--format=%P", "HEAD") != PARENT
+        or git("show", "-s", "--format=%P", PARENT) != BASE
+        or set(git("diff", "--name-only", PARENT, "HEAD").splitlines())
+        != {
+            ".github/workflows/native221-catalogue.yml",
+            "quality/native221-bindings.json",
+            "scripts/native221_diagnostics.py",
+            "scripts/native221_guard.py",
+            "scripts/native221_worker.py",
+            "scripts/native221_preflight.py",
+            "scripts/test_native221_preflight.py",
+        }
         or git(
             "diff", "--name-only", BASE, "HEAD", "--", "src", "tests", "pyproject.toml"
         )
@@ -266,6 +310,7 @@ def build(root, tag, manifest):
             if path.startswith("src/"):
                 sources[path[4:]] = h
         elif path in (
+            "scripts/native221_diagnostics.py",
             "scripts/native221_guard.py",
             "scripts/native221_worker.py",
             "scripts/native221_os.py",

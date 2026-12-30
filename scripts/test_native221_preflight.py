@@ -1,5 +1,8 @@
 """Benign helper tests: all process interactions mocked, no Docker/SDK."""
 
+import json
+from types import SimpleNamespace
+from native221_diagnostics import Diagnosis, validated
 import hashlib
 import base64
 from pathlib import Path
@@ -201,6 +204,79 @@ class Contracts(unittest.TestCase):
             prepare.unique_object([("nonce", "n"), ("nonce", "n")])
         with self.assertRaises(ValueError):
             prepare.reject_constant("NaN")
+
+
+class DiagnosticTests(unittest.TestCase):
+    def test_exception_and_denial_are_distinct_and_redacted(self):
+        diag = Diagnosis()
+        diag.stage = "pytest"
+        diag.guard = SimpleNamespace(
+            violations=["process or native-loader denied"], denial_event="ctypes.dlopen"
+        )
+        try:
+            raise PermissionError("SECRET_SENTINEL ::warning::")
+        except PermissionError as exc:
+            diag.pytest_exception_interact(
+                None,
+                SimpleNamespace(when="collect", excinfo=SimpleNamespace(value=exc)),
+                None,
+            )
+        diag.code = 2
+        result = validated(diag.failure(RuntimeError("SECRET_SENTINEL")))
+        self.assertEqual(result["event"], "ctypes.dlopen")
+        self.assertEqual(result["pytest_exception"], "PermissionError")
+        self.assertEqual(result["pytest_phase"], "collect")
+        self.assertNotIn("SECRET_SENTINEL", json.dumps(result))
+        self.assertNotIn("::", json.dumps(result))
+
+    def test_reject_untrusted_values(self):
+        data = Diagnosis().failure(ValueError())
+        for changes in (
+            dict(passed=True),
+            dict(stage="::error::"),
+            dict(denials=-1),
+            dict(event="untrusted"),
+            dict(frames=[["/private/file", 1]]),
+            dict(frames=[["other", 42]] * 9),
+            dict(extra="unexpected"),
+        ):
+            with self.assertRaises(ValueError):
+                validated(dict(data, **changes))
+
+    def test_failure_receipt_does_not_enable_success(self):
+        request = dict(phase="baseline", nonce="abc")
+        msg = dict(request, failure=Diagnosis().failure(RuntimeError()))
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.dict(prepare.os.environ, RUNNER_TEMP=folder, GITHUB_SHA="fixture"),
+        ):
+            for raw, payload in [
+                (0, msg),
+                (86, dict(msg, nonce="bad")),
+                (86, dict(msg, phase="catalogue")),
+                (86, dict(msg, extra=1)),
+            ]:
+                with self.assertRaises(RuntimeError):
+                    prepare.reject_failure(payload, raw, request)
+            self.assertFalse(list(Path(folder).iterdir()))
+            with (
+                self.assertRaisesRegex(RuntimeError, "exit 86"),
+                patch("builtins.print"),
+            ):
+                prepare.reject_failure(msg, 86, request)
+            data = json.loads((Path(folder) / "native221-diagnostic.json").read_bytes())
+            self.assertEqual(data["exit_code"], 86)
+            self.assertEqual(data["mutants_executed"], 0)
+
+    def test_os_reason_allowlist(self):
+        diag = Diagnosis()
+        diag.stage = "os"
+        self.assertEqual(
+            diag.failure(SystemExit("PREFLIGHT_FAIL:DNS"))["os_check"], "DNS"
+        )
+        self.assertEqual(
+            diag.failure(SystemExit("SECRET_SENTINEL"))["os_check"], "none"
+        )
 
 
 if __name__ == "__main__":

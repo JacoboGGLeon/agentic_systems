@@ -74,7 +74,7 @@ class BoundSDK(importlib.abc.MetaPathFinder):
         )
 
 
-def install(binding_path):
+def install(binding_path, *, capture_denial=None):
     if sys.platform != "linux" or os.getuid() == 0:
         raise PermissionError("isolated nonroot Linux required")
     if any(
@@ -107,7 +107,13 @@ def install(binding_path):
     def deny(reason):
         if len(finder.violations) < 100:
             finder.violations.append(reason)
-        raise PermissionError(reason)
+        try:
+            if capture_denial is not None and len(finder.violations) == 1:
+                audit_frame = sys._getframe(1)
+                finder.denial_event = audit_frame.f_locals["event"]
+                finder.denial_frames = capture_denial(audit_frame)
+        finally:
+            raise PermissionError(reason)
 
     def sdk_target(value):
         if not isinstance(value, (str, bytes)):
