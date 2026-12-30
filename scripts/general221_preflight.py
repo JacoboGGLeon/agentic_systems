@@ -38,7 +38,8 @@ PARENT = "7e1da2d982cdd8d3858ba574e19305367c002c1c"
 START = "faf4c0b4a02db2907674c6422c8ae715bc2f186d"
 FENCE = "1574ba7506af004fa2f2f7f23613d9b026141328"
 PREFLIGHT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
-APPROVED = "6884cf6f09737a68f4e53e8affa247171b0de94b"
+APPROVED = "341c57d033181844fd980f532829b5435ae67eb8"
+GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
 INVENTORY_SHA = "14c5f8c8ed57e6c58a6f595e99172671d4a8df20e7f4c29dc7f5496a9e249f64"
@@ -159,7 +160,7 @@ def verify_inputs():
         "scripts/general221_preflight.py",
         "scripts/general221_worker.py",
         "scripts/general221_focal.py",
-        "scripts/test_general221_focal.py",
+        "scripts/native221_worker.py",
         focal.PATH,
         policy["tests"],
     }
@@ -170,7 +171,8 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == FENCE
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == GENERAL
+        and git("show", "-s", "--format=%P", GENERAL).decode().strip() == FENCE
         and git("show", "-s", "--format=%P", FENCE).decode().strip() == PARENT
         and git("show", "-s", "--format=%P", PARENT).decode().strip() == START
         and git("show", "-s", "--format=%P", START).decode().strip() == PREFLIGHT
@@ -186,8 +188,14 @@ def verify_inputs():
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
         and set(git("diff", "--name-only", PARENT, FENCE).decode().splitlines())
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
-        and set(git("diff", "--name-only", FENCE, APPROVED).decode().splitlines())
+        and set(git("diff", "--name-only", FENCE, GENERAL).decode().splitlines())
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
+        and set(git("diff", "--name-only", GENERAL, APPROVED).decode().splitlines())
+        == (updates - {"scripts/native221_worker.py", policy["tests"]})
+        | {
+            "tests/focal221/test_declarations_and_json.py",
+            "scripts/test_general221_focal.py",
+        }
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
         and not git("diff", "--name-only", "HEAD"),
@@ -287,7 +295,7 @@ def links(associations, diffs, nodes):
     return sum(k.rsplit("__mutmut_", 1)[0] in associations for k in diffs)
 
 
-def collect_inventory(name, pairs):
+def collect_inventory(name, pairs, *, review=None):
     """Keep each syntax response below its own hard envelope. Never retry a module."""
     hashes, payload, rows = {}, {}, []
     for stem in STEMS:
@@ -305,14 +313,28 @@ def collect_inventory(name, pairs):
         hashes.update(part["generated_hashes"])
         payload.update(part["payload"])
         rows.extend(part["rows"])
-    return hashes, payload, inventory(rows, pairs)
+    diffs = inventory(rows, pairs)
+    if review is not None:
+        for row in rows:
+            if "review_diff" in row:
+                diff = row["review_diff"]
+                require(
+                    isinstance(diff, str)
+                    and len(diff) <= 16384
+                    and sha(diff.encode()) == diffs[row["id"]],
+                    "unverified review diff",
+                )
+                review[row["id"]] = diff
+    return hashes, payload, diffs
 
 
 def preflight(name, policy):
     files, info, pairs, lock = verify_inputs()
     nodes = sorted(info["baseline_nodes"] + policy["nodes"])
     extra = {
-        "focal.json": json.dumps({"tests": policy["tests"]}).encode(),
+        "focal.json": json.dumps(
+            {"tests": policy["tests"], "review_ids": sorted(policy["selected"])}
+        ).encode(),
         "general221_worker.py": (ROOT / "scripts/general221_worker.py").read_bytes(),
         "native221-mutmut.json": json.dumps(
             {"python_files": info["python_files"]}
@@ -336,7 +358,9 @@ def preflight(name, policy):
         isolated(name, "baseline"), nodes, additional=len(policy["nodes"])
     )
     print("Original control passed", len(nodes), flush=True)
-    hashes, payload, diffs = collect_inventory(name, pairs)
+    review = {}
+    hashes, payload, diffs = collect_inventory(name, pairs, review=review)
+    require(set(review) == set(policy["selected"]), "wrong review set")
     require(hashes == campaign.GENERATED, "generated code drift")
     print(
         "Syntax inventory matched", len(diffs), "reviewed pairs", len(pairs), flush=True
@@ -371,6 +395,7 @@ def preflight(name, policy):
         guard_events=0,
         generated_hashes=hashes,
         inventory=diffs,
+        reviewed_diffs=review,
         historical_pairs_matched=len(pairs),
         coverage_origin=info["coverage_run"],
         associations=associations,

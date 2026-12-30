@@ -128,7 +128,8 @@ def run(request, diag):
         diag.stage = "catalogue"
         path = f"src/agentic_systems/{request['module']}.py"
         coverage = json.loads((POLICY / "coverage.json").read_bytes())
-        result = catalogue({path: coverage[path]})
+        review_ids = json.loads((POLICY / "focal.json").read_bytes())["review_ids"]
+        result = catalogue({path: coverage[path]}, review_ids=set(review_ids))
         result["module"] = request["module"]
     elif phase == "baseline":
         result = baseline(diag, (*TESTS, focal_test()))

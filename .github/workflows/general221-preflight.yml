@@ -1,4 +1,4 @@
-name: General 2.2.1 isolated focal five
+name: General 2.2.1 isolated focal lineage
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -9,15 +9,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.event.before == '6884cf6f09737a68f4e53e8affa247171b0de94b' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == '341c57d033181844fd980f532829b5435ae67eb8' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 8
+          fetch-depth: 9
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -30,7 +30,7 @@ jobs:
           python3 -B scripts/test_general221.py
           python3 -B scripts/test_general221_focal.py
       - name: Verify preflight and run one fixed partition once
-        timeout-minutes: 25
+        timeout-minutes: 50
         env:
           APPROVED_PARENT: ${{ github.event.before }}
         run: python3 -B scripts/general221_preflight.py --focal
@@ -40,7 +40,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: general221-focal-five
+          name: general221-focal-lineage
           path: |
             ${{ runner.temp }}/general221-report.json
             ${{ runner.temp }}/general221-ledger.jsonl

@@ -35,7 +35,7 @@ def tool_identity(expected_version="3.10.0"):
         raise RuntimeError("tool source drift")
 
 
-def catalogue(coverage=None):
+def catalogue(coverage=None, *, review_ids=()):
     """Only compare syntax in memory. Never write or import generated Python."""
     import libcst as cst
     from mutmut.mutation.file_mutation import mutate_file_contents
@@ -91,7 +91,10 @@ def catalogue(coverage=None):
             if coverage is None:
                 rows.append({"id": identity, "diff": diff})
             else:
-                rows.append({"id": identity, "diff_sha256": digest(diff.encode())})
+                row = {"id": identity, "diff_sha256": digest(diff.encode())}
+                if identity in review_ids:
+                    row["review_diff"] = diff
+                rows.append(row)
     return {"payload": payload, "rows": rows, "generated_hashes": modules}
 
 
