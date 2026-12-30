@@ -41,7 +41,8 @@ PREFLIGHT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
 FIVE = "341c57d033181844fd980f532829b5435ae67eb8"
 LINEAGE = "51f5b881945162faa0a03ebc7b2daf35d6b6746c"
 DIAGNOSTIC = "fa3ec4bab7ea9a23af7257b46fe7bd6de1d9dbb1"
-APPROVED = "35f8e7ef8ffbbe51f97349fcaa3696c2e2851018"
+ACTOR_PARENT = "35f8e7ef8ffbbe51f97349fcaa3696c2e2851018"
+APPROVED = "35d13fb00aec294a568c8f674d184cf88ed39975"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -175,7 +176,9 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == DIAGNOSTIC
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == ACTOR_PARENT
+        and git("show", "-s", "--format=%P", ACTOR_PARENT).decode().strip()
+        == DIAGNOSTIC
         and git("show", "-s", "--format=%P", DIAGNOSTIC).decode().strip() == LINEAGE
         and git("show", "-s", "--format=%P", LINEAGE).decode().strip() == FIVE
         and git("show", "-s", "--format=%P", FIVE).decode().strip() == GENERAL
@@ -211,7 +214,14 @@ def verify_inputs():
         == prior_updates
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
-        and set(git("diff", "--name-only", DIAGNOSTIC, APPROVED).decode().splitlines())
+        and set(
+            git("diff", "--name-only", ACTOR_PARENT, APPROVED).decode().splitlines()
+        )
+        == (updates - {policy["tests"]})
+        | {"tests/focal221/test_actor_bridge_contract.py"}
+        and set(
+            git("diff", "--name-only", DIAGNOSTIC, ACTOR_PARENT).decode().splitlines()
+        )
         == (updates - {policy["tests"]})
         | {
             "scripts/general221_worker.py",
