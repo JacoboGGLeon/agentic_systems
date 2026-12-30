@@ -1,18 +1,21 @@
 {
   "ledger": "beb58b9502bc26b8eddaad5ae5df73d0d0125313da01bbb407daac6f4558bd52",
   "nodes": [
-    "test_policy_validation::test_compilation_distinguishes_omitted_and_explicit_policy_defaults",
-    "test_remaining_actor_contracts::test_policy_subclass_json_serializer_is_respected"
+    "test_evidence_contracts::test_prompt_includes_answer_at_exact_json_budget_and_preserves_unicode",
+    "test_evidence_view_boundaries::test_prompt_includes_fitting_steps_in_original_order_after_failure_priority",
+    "test_prompt_budget::test_prompt_checks_nested_evidence_at_serialization_time",
+    "test_prompt_budget::test_prompt_reserves_late_failure_skips_oversize_and_restores_recorded_order"
   ],
   "reuse": [
-    "tests/current/test_remaining_actor_contracts.py::test_policy_subclass_json_serializer_is_respected"
+    "tests/current/test_evidence_contracts.py::test_prompt_includes_answer_at_exact_json_budget_and_preserves_unicode",
+    "tests/current/test_evidence_view_boundaries.py::test_prompt_includes_fitting_steps_in_original_order_after_failure_priority"
   ],
   "selected": {
-    "agentic_systems._contracts.x__validate_policy__mutmut_1": "fbf4f075469fb0a6b7579090afe5cd6cd5a2a10b8ba66adaf0b9600f951c6279",
-    "agentic_systems._contracts.x__validate_policy__mutmut_3": "4e0996c46c39e6000e046a538f3bab6c65f34d50acc2cc6f0f7bf7dbd5ec6f96",
-    "agentic_systems._contracts.x__validate_policy__mutmut_6": "de9896850b1a78f5787ee436400d6eee533e6072ffe773e13d76e2940f02f8c7",
-    "agentic_systems._contracts.x__validate_policy__mutmut_7": "13f22464507a724ca600fae92cb2f515b314cc100b463fb7e81c63453539ab8d"
+    "agentic_systems._results.x\u01c1_Lineage\u01c1to_prompt_context__mutmut_14": "6fdf6c3602d79fef8cbf6c8d738d9011427baa42110d9d5b265ef7ebbd65d564",
+    "agentic_systems._results.x\u01c1_Lineage\u01c1to_prompt_context__mutmut_18": "62d185f45f43009f5bfdbdbdf2bddc676da217f25dffba25b5086794d4c0e710",
+    "agentic_systems._results.x\u01c1_Lineage\u01c1to_prompt_context__mutmut_88": "35321d81ea15ac8ca56f174faf89e783c05d3adbdc74ebfea22aa925de1f9f09",
+    "agentic_systems._results.x\u01c1_Lineage\u01c1to_prompt_context__mutmut_89": "832b45711f9cfe7aa513dab8710310080b627f34d6e88055d4ce3093a33a0127"
   },
-  "source": "092e2071770aa7d3bec02c17dfdbb5858a4fb722621aecdbe25fe41b3ecef18f",
-  "tests": "tests/focal221/test_policy_validation.py"
+  "source": "bf872faa3194f4a560e9debd4b8e3b7fc852fd796b8e68115351c71c57d37940",
+  "tests": "tests/focal221/test_prompt_budget.py"
 }

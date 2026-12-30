@@ -9,7 +9,7 @@ from native221_preflight import unique_object
 from general221_campaign import validate_controls
 
 PATH = "quality/general221-focus.json"
-PIN = "c37dd53f07267dcee578605dd0085e52f34367b8bc0a1ea54b8eb8a633f2cffd"
+PIN = "72688c12683dd9e262c0ec577989a80b27794eda17482729ef50004759c51361"
 COUNT = 4
 
 
@@ -27,7 +27,8 @@ def load(root):
         if (
             target
             not in {
-                "tests/current/test_remaining_actor_contracts.py",
+                "tests/current/test_evidence_contracts.py",
+                "tests/current/test_evidence_view_boundaries.py",
             }
             or not case.startswith("test_")
             or not case.isidentifier()
