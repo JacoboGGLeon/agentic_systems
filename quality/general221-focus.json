@@ -1,18 +1,48 @@
 {
   "ledger": "beb58b9502bc26b8eddaad5ae5df73d0d0125313da01bbb407daac6f4558bd52",
   "nodes": [
-    "test_result_integrity_remaining::test_duplicate_tool_ids_detected_without_tool_failures",
-    "test_validation_export::test_export_preserves_diagnostics_and_detaches_each_issue",
-    "test_validation_export::test_valid_report_exports_an_independent_empty_issue_list"
+    "test_connection_propagation::test_framework_forwards_detached_option_mappings[openai-agents]",
+    "test_connection_propagation::test_framework_forwards_detached_option_mappings[strands]",
+    "test_evidence_view_boundaries::test_preview_default_boundary_is_400_characters",
+    "test_remaining_actor_contracts::test_custom_policy_model_receives_explicit_python_dump_mode",
+    "test_remaining_actor_contracts::test_schema_type_diagnostic",
+    "test_remaining_contracts::test_borrowed_framework_options_keep_identity_and_selected_engine",
+    "test_remaining_contracts::test_empty_output_is_valid_for_empty_schema_without_text_fallback",
+    "test_remaining_contracts::test_failed_output_never_grants_itself_permission",
+    "test_remaining_contracts::test_output_allows_only_declared_failures_and_preserves_traversal_order",
+    "test_remaining_contracts::test_output_preserves_previous_errors_and_simultaneous_contract_issues",
+    "test_remaining_contracts::test_output_schema_prefers_recorded_data_over_text[]",
+    "test_remaining_contracts::test_output_schema_prefers_recorded_data_over_text[not JSON]",
+    "test_remaining_contracts::test_output_schema_prefers_recorded_data_over_text[{\"amount\":1}]",
+    "test_remaining_contracts::test_policy_adapter_explicitly_requests_native_values",
+    "test_remaining_contracts::test_policy_retains_explicit_fields_without_materializing_defaults",
+    "test_remaining_contracts::test_preview_measures_compact_unicode_after_redaction",
+    "test_remaining_contracts::test_schema_walk_checks_nested_references_without_resolving_them",
+    "test_remaining_contracts::test_server_health_uses_reported_endpoint_and_safe_detail[None]",
+    "test_remaining_contracts::test_server_health_uses_reported_endpoint_and_safe_detail[]",
+    "test_remaining_contracts::test_server_health_uses_reported_endpoint_and_safe_detail[synthetic-key unavailable]",
+    "test_remaining_contracts::test_snapshot_preserves_explicit_nulls_in_nested_sequences",
+    "test_remaining_contracts::test_snapshot_rejects_non_text_keys_inside_collections",
+    "test_remaining_contracts::test_text_fallback_preserves_child_tool_policy[False]",
+    "test_remaining_contracts::test_text_fallback_preserves_child_tool_policy[True]"
   ],
   "reuse": [
-    "tests/current/test_result_integrity_remaining.py::test_duplicate_tool_ids_detected_without_tool_failures"
+    "tests/current/test_connection_propagation.py::test_framework_forwards_detached_option_mappings",
+    "tests/current/test_evidence_view_boundaries.py::test_preview_default_boundary_is_400_characters",
+    "tests/current/test_remaining_actor_contracts.py::test_schema_type_diagnostic",
+    "tests/current/test_remaining_actor_contracts.py::test_custom_policy_model_receives_explicit_python_dump_mode"
   ],
   "selected": {
-    "agentic_systems._results.x\u01c1_Validation\u01c1to_dict__mutmut_3": "120171057d67e27912ec5821b5ae26a57fd4fcc10ead2e54e93235d18f43a153",
-    "agentic_systems._results.x\u01c1_Validation\u01c1to_dict__mutmut_4": "a4f1999e5dec7fd9520a7673ca70a16c2d47ae8fe19835fa063b0b42896a9363",
-    "agentic_systems._results.x\u01c1_Validation\u01c1to_dict__mutmut_5": "a1cca5f9dddfb3057459e3a365cc3d244283b83fb4bc95ebf247cc2a43b164b1"
+    "agentic_systems._configuration.x\u01c1_Framework\u01c1_to_engine__mutmut_4": "f9c5b80e56e7b0b955b9c584be071ab820aa20f439e4c9fb322aaf73509764e9",
+    "agentic_systems._configuration.x\u01c1_Server\u01c1health__mutmut_4": "8569da943441a7fcbac86d4ca03195f9c0580beb7280132b49bed5aa34e47d58",
+    "agentic_systems._contracts.x__check_output__mutmut_65": "3b67472eb8d4d420da6039ea816c786d00a6e2738a386ea38745afa16cd40494",
+    "agentic_systems._contracts.x__check_output__mutmut_8": "d7951dcd0b4532118b9ad2afd57926217af4a1f68ce97a618d370a269b693e36",
+    "agentic_systems._contracts.x__policy_model__mutmut_2": "e3f804823f4bdaf60783cae6616e89090c39f2a799462cbe46e61e74c4fff553",
+    "agentic_systems._contracts.x__validate_schema__mutmut_3": "f29baace5fee62cce7ba71a674efe64b750570fa2cc4a6df513d632967afb8e2",
+    "agentic_systems._results.x__preview__mutmut_1": "19d6f7c2a1bff880d7849f32c5716b74d357aa4807bd546b6d778a14d5c97f70",
+    "agentic_systems._results.x__preview__mutmut_17": "7a8f04b175d44070f67d2fb49b5b5c23ba2066047968b4fa323d57a120421b9d",
+    "agentic_systems._results.x_snapshot__mutmut_18": "4df2ccc793ab60e6295a6d922eb69118b1ca256edd9c756d12d95f1fe1798a69"
   },
-  "source": "30875363e016336d2ccbcdefbff8467b38bce9be3ce400eaca06c27cba77d755",
-  "tests": "tests/focal221/test_validation_export.py"
+  "source": "a71cdaa1ac51a004697614df17cbd53706819314acbe330989420ad7ce388bd8",
+  "tests": "tests/focal221/test_remaining_contracts.py"
 }

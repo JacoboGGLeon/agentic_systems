@@ -65,7 +65,8 @@ PROMPT_PARENT = "64000cdfad2c7ac01be23fdabd53b52049a0185a"
 AUTH_PARENT = "8e7ef413a669acb591596c127ce2dc6a394d106b"
 SERVER_VIEW_PARENT = "aa25d7eb275af34522bbcad5420359183f069e8c"
 JSON_DATA_PARENT = "5f0200cf14ff1c1c41b58690c228751925b7a70b"
-APPROVED = "51ed6c60757396c6180203f7a4aebc859e1d33fa"
+VALIDATION_EXPORT_PARENT = "51ed6c60757396c6180203f7a4aebc859e1d33fa"
+APPROVED = "08e634fa2b8a76567c422c7083be0cd8af25ebcb"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -200,6 +201,8 @@ def verify_inputs():
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
         and git("show", "-s", "--format=%P", APPROVED).decode().strip()
+        == VALIDATION_EXPORT_PARENT
+        and git("show", "-s", "--format=%P", VALIDATION_EXPORT_PARENT).decode().strip()
         == JSON_DATA_PARENT
         and git("show", "-s", "--format=%P", JSON_DATA_PARENT).decode().strip()
         == SERVER_VIEW_PARENT
@@ -285,7 +288,15 @@ def verify_inputs():
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
         and set(
-            git("diff", "--name-only", JSON_DATA_PARENT, APPROVED).decode().splitlines()
+            git("diff", "--name-only", VALIDATION_EXPORT_PARENT, APPROVED)
+            .decode()
+            .splitlines()
+        )
+        == (updates - {policy["tests"]}) | {"tests/focal221/test_validation_export.py"}
+        and set(
+            git("diff", "--name-only", JSON_DATA_PARENT, VALIDATION_EXPORT_PARENT)
+            .decode()
+            .splitlines()
         )
         == (updates - {policy["tests"]}) | {"tests/focal221/test_result_json.py"}
         and set(
