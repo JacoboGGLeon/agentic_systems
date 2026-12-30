@@ -13,6 +13,8 @@ import tomllib
 import xml.etree.ElementTree as ET
 
 import general221_campaign as campaign
+import general221_focal as focal
+
 from general221_worker import CONTROL, STEMS, TESTS
 from native221_campaign import bind_image, classify
 from native221_preflight import (
@@ -36,6 +38,7 @@ PARENT = "7e1da2d982cdd8d3858ba574e19305367c002c1c"
 START = "faf4c0b4a02db2907674c6422c8ae715bc2f186d"
 FENCE = "1574ba7506af004fa2f2f7f23613d9b026141328"
 PREFLIGHT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
+APPROVED = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
 INVENTORY_SHA = "14c5f8c8ed57e6c58a6f595e99172671d4a8df20e7f4c29dc7f5496a9e249f64"
@@ -150,13 +153,24 @@ def requirements(original, replacement):
 
 
 def verify_inputs():
+    policy = focal.load(ROOT)
+    updates = {
+        ".github/workflows/general221-preflight.yml",
+        "scripts/general221_preflight.py",
+        "scripts/general221_worker.py",
+        "scripts/general221_focal.py",
+        "scripts/test_general221_focal.py",
+        focal.PATH,
+        policy["tests"],
+    }
     require(
         sys.version_info[:3] == (3, 14, 8) and sys.implementation.name == "cpython",
         "python",
     )
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
-        and git("show", "-s", "--format=%P", "HEAD").decode().strip() == FENCE
+        and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == FENCE
         and git("show", "-s", "--format=%P", FENCE).decode().strip() == PARENT
         and git("show", "-s", "--format=%P", PARENT).decode().strip() == START
         and git("show", "-s", "--format=%P", START).decode().strip() == PREFLIGHT
@@ -172,8 +186,10 @@ def verify_inputs():
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
         and set(git("diff", "--name-only", PARENT, FENCE).decode().splitlines())
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
-        and set(git("diff", "--name-only", FENCE, "HEAD").decode().splitlines())
+        and set(git("diff", "--name-only", FENCE, APPROVED).decode().splitlines())
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
+        and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
+        == updates
         and not git("diff", "--name-only", "HEAD"),
         "unexpected revision",
     )
@@ -181,10 +197,11 @@ def verify_inputs():
     info = json.loads((ROOT / INPUT).read_bytes(), object_pairs_hook=unique_object)
     require(info["parent"] == BASE, "wrong candidate")
     files = info["files"].copy()
-    for path in INITIAL | CHANGES | CAMPAIGN:
+    for path in INITIAL | CHANGES | CAMPAIGN | updates:
         files[path] = sha(git("show", "HEAD:" + path))
     for path, digest in files.items():
         verify_member(ROOT, path, digest)
+    require(files[policy["tests"]] == policy["source"], "wrong focal test")
     for prefix in ("src/", "tests/current/", "tests/grammar214/", "tests/v214_graph/"):
         expected = {p for p in files if p.startswith(prefix) and p.endswith(".py")}
         require(
@@ -231,7 +248,7 @@ def inventory(rows, pairs):
     return diffs
 
 
-def original(reply, nodes):
+def original(reply, nodes, *, additional=0):
     data = base64.b64decode(reply["xml"], validate=True)
     require(
         reply["offline_profile"] == "urllib3-2.8.1-offline-no-ipv6-probe"
@@ -245,7 +262,7 @@ def original(reply, nodes):
     )
     require(
         actual == nodes
-        and len(set(actual)) == 107
+        and len(set(actual)) == 107 + additional
         and all(
             c.find(x) is None for c in cases for x in ("failure", "error", "skipped")
         ),
@@ -291,10 +308,11 @@ def collect_inventory(name, pairs):
     return hashes, payload, inventory(rows, pairs)
 
 
-def preflight(name, index):
+def preflight(name, policy):
     files, info, pairs, lock = verify_inputs()
-    nodes = info["baseline_nodes"]
+    nodes = sorted(info["baseline_nodes"] + policy["nodes"])
     extra = {
+        "focal.json": json.dumps({"tests": policy["tests"]}).encode(),
         "general221_worker.py": (ROOT / "scripts/general221_worker.py").read_bytes(),
         "native221-mutmut.json": json.dumps(
             {"python_files": info["python_files"]}
@@ -311,12 +329,15 @@ def preflight(name, index):
             name,
             files,
             requirements=lock,
-            project_tests=PROJECT_TESTS,
+            project_tests=PROJECT_TESTS | {policy["tests"]},
             extra_files=extra,
         )
-    baseline = original(isolated(name, "baseline"), nodes)
+    baseline = original(
+        isolated(name, "baseline"), nodes, additional=len(policy["nodes"])
+    )
     print("Original control passed", len(nodes), flush=True)
     hashes, payload, diffs = collect_inventory(name, pairs)
+    require(hashes == campaign.GENERATED, "generated code drift")
     print(
         "Syntax inventory matched", len(diffs), "reviewed pairs", len(pairs), flush=True
     )
@@ -325,7 +346,7 @@ def preflight(name, index):
         {"manifest": files, "generated_hashes": hashes},
         payload,
         STEMS,
-        selection_ids=campaign.remaining(diffs, index),
+        selection_ids=focal.selection(policy, diffs),
     )
     clean = isolated(name, "clean", identity="")
     checked = classify(clean, "clean", "", nodes)
@@ -370,17 +391,16 @@ def main():
     if sys.argv[1:] == ["--cleanup"]:
         cleanup(name)
         return
-    part = os.environ.get("GENERAL_PART", "")
     require(
-        part in tuple(map(str, range(3, campaign.PARTS)))
-        and sys.argv[1:] == ["--campaign"]
-        and os.environ.get("APPROVED_PARENT") == PARENT
+        sys.argv[1:] == ["--focal"]
+        and os.environ.get("APPROVED_PARENT") == APPROVED
         and os.environ["GITHUB_EVENT_NAME"] == "push"
         and os.environ["GITHUB_REF"] == "refs/heads/tmp/native221-catalogue"
         and os.environ["GITHUB_REPOSITORY"] == "JacoboGGLeon/agentic_systems",
         "wrong invocation",
     )
-    receipt = preflight(name, int(part))
+    policy = focal.load(ROOT)
+    receipt = preflight(name, policy)
     cleanup(name)
     receipt["containers_remaining"] = 0
     with (Path(os.environ["RUNNER_TEMP"]) / "general221-report.json").open("x") as f:
@@ -391,10 +411,10 @@ def main():
         flush=True,
     )
     nodes = json.loads((ROOT / INPUT).read_bytes())["baseline_nodes"]
-    campaign.run(
+    focal.controls(receipt, policy, nodes)
+    focal.run(
         receipt,
-        int(part),
-        nodes,
+        policy,
         lambda identity: isolated(name, "mutant", identity=identity),
         lambda: cleanup(name),
     )

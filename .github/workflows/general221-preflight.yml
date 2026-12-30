@@ -1,4 +1,4 @@
-name: General 2.2.1 isolated serial campaign
+name: General 2.2.1 isolated focal five
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -9,20 +9,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.event.before == '7e1da2d982cdd8d3858ba574e19305367c002c1c' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == '6884cf6f09737a68f4e53e8affa247171b0de94b' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    strategy:
-      fail-fast: true
-      max-parallel: 1
-      matrix:
-        part: [3, 4]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 7
+          fetch-depth: 8
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -33,19 +28,19 @@ jobs:
           python3 -B scripts/test_native221_preflight.py
           python3 -B scripts/test_native221_campaign.py
           python3 -B scripts/test_general221.py
+          python3 -B scripts/test_general221_focal.py
       - name: Verify preflight and run one fixed partition once
-        timeout-minutes: 110
+        timeout-minutes: 25
         env:
-          GENERAL_PART: ${{ matrix.part }}
           APPROVED_PARENT: ${{ github.event.before }}
-        run: python3 -B scripts/general221_preflight.py --campaign
+        run: python3 -B scripts/general221_preflight.py --focal
       - name: Verify owned container cleanup
         if: always()
         run: python3 -B scripts/general221_preflight.py --cleanup
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: general221-part-${{ matrix.part }}
+          name: general221-focal-five
           path: |
             ${{ runner.temp }}/general221-report.json
             ${{ runner.temp }}/general221-ledger.jsonl

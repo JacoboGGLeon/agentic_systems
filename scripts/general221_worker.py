@@ -44,6 +44,10 @@ def validate_request(request):
     raise ValueError("Unexpected phase or variant outside partition")
 
 
+def focal_test():
+    return json.loads((POLICY / "focal.json").read_bytes())["tests"]
+
+
 def controls(request, diag):
     from native221_probe import Dispatch, ROOT, measure
 
@@ -56,6 +60,7 @@ def controls(request, diag):
             self.current = None
             self.calls = {}
             self.mismatch = False
+            self.dispatched = set()
 
         def pytest_runtest_setup(self, item):
             self.current = Path(item.path).stem + "::" + item.name
@@ -67,7 +72,11 @@ def controls(request, diag):
         def started(self, code, offset):
             if not code.co_name.endswith("__mutmut_orig"):
                 try:
-                    return super().started(code, offset)
+                    before = self.hits
+                    value = super().started(code, offset)
+                    if self.hits > before and self.current:
+                        self.dispatched.add(self.current)
+                    return value
                 except RuntimeError:
                     self.mismatch = True  # Fail even if a test catches the error.
                     raise
@@ -80,8 +89,14 @@ def controls(request, diag):
 
     probe = Probe()
     phase = request["phase"]
-    targets = TESTS if phase != "forced" else [TESTS[0] + "::" + CONTROL]
+    targets = [TESTS[0] + "::" + CONTROL]
+    if phase != "forced":
+        targets = [focal_test()]
+        if phase == "clean":
+            targets = [*TESTS, *targets]
     result = measure(phase, probe, targets, diag)
+    if phase == "mutant":
+        result["dispatched"] = sorted(probe.dispatched)
     if probe.mismatch:
         raise RuntimeError("unexpected dispatch")
     if phase == "clean":
@@ -116,7 +131,7 @@ def run(request, diag):
         result = catalogue({path: coverage[path]})
         result["module"] = request["module"]
     elif phase == "baseline":
-        result = baseline(diag, TESTS)
+        result = baseline(diag, (*TESTS, focal_test()))
     else:
         result = controls(request, diag)
     diag.stage = "postcheck"
