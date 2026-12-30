@@ -13,6 +13,11 @@ TESTS = (
     "tests/current/test_contract_boundaries.py",
     "tests/current/test_results_audit.py",
     "tests/current/test_results_closeout.py",
+    "tests/current/test_composite_evidence.py",
+    "tests/current/test_output_validation_evidence.py",
+    "tests/current/test_connection_propagation.py::test_actor_session_uses_inherited_remaining_deadline",
+    "tests/current/test_configuration_remaining.py::test_artifact_preserves_all_optional_fields",
+    "tests/v214_graph/test_resources.py::test_model_server_start_health_stop_with_simulated_process_only",
 )
 STEMS = ("_configuration", "_contracts", "_results")
 

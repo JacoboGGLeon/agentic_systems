@@ -29,9 +29,23 @@ from native221_preflight import (
 
 BASE = "9d5b9eae6f2961e93629cd124aa6e4e1e83e1022"
 INPUT = "quality/general221-inputs.json"
-PIN = "180f57d6f99cade7ebad2ee585436ea4fa7417138bf5f7a8b559f75d707985db"
+PIN = "88cc99fedfd4c14ce3a918c3448cd39b2f59d0c3e054445b4db0694c2d961369"
 COUNTS = dict(zip(STEMS, (408, 609, 1476)))
+PARENT = "48a60592045ba1358aa636a00b14b4ebf27710bb"
+# Frozen ID -> diff map from preflight 52682797456.
+INVENTORY_SHA = "14c5f8c8ed57e6c58a6f595e99172671d4a8df20e7f4c29dc7f5496a9e249f64"
+# test_resources imports these helpers at collection time.
+PROJECT_TESTS = {t.partition("::")[0] for t in TESTS} | {
+    "tests/v214_graph/test_graph_contracts.py"
+}
 CHANGES = {
+    INPUT,
+    ".github/workflows/general221-preflight.yml",
+    "scripts/general221_preflight.py",
+    "scripts/general221_worker.py",
+    "scripts/test_general221.py",
+}
+INITIAL = {
     INPUT,
     ".github/workflows/general221-preflight.yml",
     "scripts/general221_preflight.py",
@@ -133,8 +147,11 @@ def verify_inputs():
     )
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
-        and git("show", "-s", "--format=%P", "HEAD").decode().strip() == BASE
-        and set(git("diff", "--name-only", BASE, "HEAD").decode().splitlines())
+        and git("show", "-s", "--format=%P", "HEAD").decode().strip() == PARENT
+        and git("show", "-s", "--format=%P", PARENT).decode().strip() == BASE
+        and set(git("diff", "--name-only", BASE, PARENT).decode().splitlines())
+        == INITIAL
+        and set(git("diff", "--name-only", PARENT, "HEAD").decode().splitlines())
         == CHANGES
         and not git("diff", "--name-only", "HEAD"),
         "unexpected revision",
@@ -143,7 +160,7 @@ def verify_inputs():
     info = json.loads((ROOT / INPUT).read_bytes(), object_pairs_hook=unique_object)
     require(info["parent"] == BASE, "wrong candidate")
     files = info["files"].copy()
-    for path in CHANGES:
+    for path in INITIAL | CHANGES:
         files[path] = sha(git("show", "HEAD:" + path))
     for path, digest in files.items():
         verify_member(ROOT, path, digest)
@@ -186,6 +203,10 @@ def inventory(rows, pairs):
     require(
         counts == COUNTS and found == Counter(pairs), "count or reviewed diff drift"
     )
+    require(
+        sha(json.dumps(diffs, sort_keys=True).encode()) == INVENTORY_SHA,
+        "ID or diff changed since original preflight",
+    )
     return diffs
 
 
@@ -203,7 +224,7 @@ def original(reply, nodes):
     )
     require(
         actual == nodes
-        and len(set(actual)) == 86
+        and len(set(actual)) == 107
         and all(
             c.find(x) is None for c in cases for x in ("failure", "error", "skipped")
         ),
@@ -215,7 +236,7 @@ def original(reply, nodes):
 def links(associations, diffs, nodes):
     functions = {k.rsplit("__mutmut_", 1)[0] for k in diffs}
     require(
-        set(associations) <= functions
+        set(associations) == functions
         and all(
             v and v == sorted(set(v)) and set(v) <= set(nodes)
             for v in associations.values()
@@ -269,7 +290,7 @@ def preflight(name):
             name,
             files,
             requirements=lock,
-            project_tests=TESTS,
+            project_tests=PROJECT_TESTS,
             extra_files=extra,
         )
     baseline = original(isolated(name, "baseline"), nodes)
@@ -329,7 +350,7 @@ def main():
         return
     require(
         sys.argv[1:] == ["--preflight"]
-        and os.environ.get("APPROVED_PARENT") == BASE
+        and os.environ.get("APPROVED_PARENT") == PARENT
         and os.environ["GITHUB_EVENT_NAME"] == "push"
         and os.environ["GITHUB_REF"] == "refs/heads/tmp/native221-catalogue"
         and os.environ["GITHUB_REPOSITORY"] == "JacoboGGLeon/agentic_systems",

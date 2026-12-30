@@ -99,7 +99,13 @@ class Preflight(unittest.TestCase):
                 ],
             )
 
+        expected = {f"agentic_systems.{m}.x_f__mutmut_1": "2" * 64 for m in gate.STEMS}
         with (
+            patch.object(
+                gate,
+                "INVENTORY_SHA",
+                gate.sha(json.dumps(expected, sort_keys=True).encode()),
+            ),
             patch.object(gate, "COUNTS", dict.fromkeys(gate.STEMS, 1)),
             patch.object(gate, "isolated", side_effect=reply) as execute,
         ):
@@ -127,9 +133,19 @@ class Preflight(unittest.TestCase):
             {"id": first[:-1] + "2", "diff_sha256": "2" * 64},
         ]
         pairs = {("src/agentic_systems/_contracts.py", digest)}
-        with patch.object(gate, "COUNTS", {"_contracts": 2}):
+        expected = {r["id"]: r["diff_sha256"] for r in rows}
+        with (
+            patch.object(gate, "COUNTS", {"_contracts": 2}),
+            patch.object(
+                gate,
+                "INVENTORY_SHA",
+                gate.sha(json.dumps(expected, sort_keys=True).encode()),
+            ),
+        ):
             self.assertEqual(len(gate.inventory(rows, pairs)), 2)
             for bad in [
+                [rows[0], dict(rows[1], diff_sha256="3" * 64)],
+                [rows[0], dict(rows[1], id=first[:-1] + "3")],
                 rows[:1],
                 rows[:1] * 2,
                 [dict(rows[0], diff_sha256="0" * 64), rows[1]],
@@ -141,7 +157,7 @@ class Preflight(unittest.TestCase):
 
     def test_exact_test_nodes(self):
         nodes = self.info["baseline_nodes"]
-        self.assertEqual(len(nodes), 86)
+        self.assertEqual(len(nodes), 107)
         xml = "".join(
             '<testcase classname="%s" name="%s"/>' % tuple(n.split("::", 1))
             for n in nodes
@@ -167,7 +183,10 @@ class Preflight(unittest.TestCase):
         keys = ["agentic_systems." + stem + ".x_demo" for stem in gate.STEMS]
         rows = [k + "__mutmut_1" for k in keys] + [keys[0] + "_extra__mutmut_2"]
         links = {k: ["test"] for k in keys}
-        self.assertEqual(gate.links(links, rows, ["test"]), 3)
+        with self.assertRaises(ValueError):
+            gate.links(links, rows, ["test"])
+        links[keys[0] + "_extra"] = ["test"]
+        self.assertEqual(gate.links(links, rows, ["test"]), 4)
         with self.assertRaises(ValueError):
             gate.links(links, rows, ["other"])
         links.pop(keys[0])
@@ -178,7 +197,7 @@ class Preflight(unittest.TestCase):
         env = dict(
             GITHUB_RUN_ID="137",
             GITHUB_RUN_ATTEMPT="1",
-            APPROVED_PARENT=gate.BASE,
+            APPROVED_PARENT=gate.PARENT,
             GITHUB_EVENT_NAME="push",
             GITHUB_REF="refs/heads/tmp/native221-catalogue",
             GITHUB_REPOSITORY="JacoboGGLeon/agentic_systems",
@@ -249,7 +268,7 @@ class Preflight(unittest.TestCase):
         ):
             tmp = Path(folder)
             paths = [
-                *gate.TESTS,
+                *gate.PROJECT_TESTS,
                 "scripts/native221_probe.py",
                 "scripts/native221_worker.py",
                 "scripts/native221_guard.py",
@@ -267,7 +286,7 @@ class Preflight(unittest.TestCase):
                 "fixture",
                 manifest,
                 requirements=b"fixture",
-                project_tests=gate.TESTS,
+                project_tests=gate.PROJECT_TESTS,
                 extra_files={"general221_worker.py": b"fixture"},
             )
             policy = tmp / "policy"
@@ -291,7 +310,7 @@ class Preflight(unittest.TestCase):
                     p.relative_to(policy / "project").as_posix()
                     for p in (policy / "project/tests").rglob("*.py")
                 },
-                set(gate.TESTS),
+                set(gate.PROJECT_TESTS),
             )
             self.assertEqual(
                 len(json.loads((policy / "baseline.json").read_text())["sources"]), 105
