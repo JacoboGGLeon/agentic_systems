@@ -232,8 +232,9 @@ def test_retry_keeps_each_attempt_usage_and_prefers_recorded_result_errors():
 
 @pytest.mark.parametrize("limit", [-1, True, False, None, 1.5, "1"])
 def test_tool_row_budget_must_be_a_nonnegative_integer(limit):
-    with pytest.raises(ValueError, match="max_tool_rows must be nonnegative"):
+    with pytest.raises(ValueError) as raised:
         toolkit.RunResult().lineage(max_tool_rows=limit)
+    assert str(raised.value) == "max_tool_rows must be nonnegative"
 
 
 def test_tool_projection_limits_every_nested_list_and_never_changes_the_receipt():

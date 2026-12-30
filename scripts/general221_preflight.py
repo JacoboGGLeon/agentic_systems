@@ -38,7 +38,8 @@ PARENT = "7e1da2d982cdd8d3858ba574e19305367c002c1c"
 START = "faf4c0b4a02db2907674c6422c8ae715bc2f186d"
 FENCE = "1574ba7506af004fa2f2f7f23613d9b026141328"
 PREFLIGHT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
-APPROVED = "341c57d033181844fd980f532829b5435ae67eb8"
+FIVE = "341c57d033181844fd980f532829b5435ae67eb8"
+APPROVED = "51f5b881945162faa0a03ebc7b2daf35d6b6746c"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -158,9 +159,7 @@ def verify_inputs():
     updates = {
         ".github/workflows/general221-preflight.yml",
         "scripts/general221_preflight.py",
-        "scripts/general221_worker.py",
         "scripts/general221_focal.py",
-        "scripts/native221_worker.py",
         focal.PATH,
         policy["tests"],
     }
@@ -171,7 +170,8 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == GENERAL
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == FIVE
+        and git("show", "-s", "--format=%P", FIVE).decode().strip() == GENERAL
         and git("show", "-s", "--format=%P", GENERAL).decode().strip() == FENCE
         and git("show", "-s", "--format=%P", FENCE).decode().strip() == PARENT
         and git("show", "-s", "--format=%P", PARENT).decode().strip() == START
@@ -190,12 +190,15 @@ def verify_inputs():
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
         and set(git("diff", "--name-only", FENCE, GENERAL).decode().splitlines())
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
-        and set(git("diff", "--name-only", GENERAL, APPROVED).decode().splitlines())
-        == (updates - {"scripts/native221_worker.py", policy["tests"]})
+        and set(git("diff", "--name-only", GENERAL, FIVE).decode().splitlines())
+        == (updates - {policy["tests"]})
         | {
             "tests/focal221/test_declarations_and_json.py",
+            "scripts/general221_worker.py",
             "scripts/test_general221_focal.py",
         }
+        and set(git("diff", "--name-only", FIVE, APPROVED).decode().splitlines())
+        == updates | {"scripts/general221_worker.py", "scripts/native221_worker.py"}
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
         and not git("diff", "--name-only", "HEAD"),
