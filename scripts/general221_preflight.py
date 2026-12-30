@@ -40,7 +40,8 @@ FENCE = "1574ba7506af004fa2f2f7f23613d9b026141328"
 PREFLIGHT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
 FIVE = "341c57d033181844fd980f532829b5435ae67eb8"
 LINEAGE = "51f5b881945162faa0a03ebc7b2daf35d6b6746c"
-APPROVED = "fa3ec4bab7ea9a23af7257b46fe7bd6de1d9dbb1"
+DIAGNOSTIC = "fa3ec4bab7ea9a23af7257b46fe7bd6de1d9dbb1"
+APPROVED = "35f8e7ef8ffbbe51f97349fcaa3696c2e2851018"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -174,7 +175,8 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == LINEAGE
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == DIAGNOSTIC
+        and git("show", "-s", "--format=%P", DIAGNOSTIC).decode().strip() == LINEAGE
         and git("show", "-s", "--format=%P", LINEAGE).decode().strip() == FIVE
         and git("show", "-s", "--format=%P", FIVE).decode().strip() == GENERAL
         and git("show", "-s", "--format=%P", GENERAL).decode().strip() == FENCE
@@ -205,10 +207,16 @@ def verify_inputs():
         and set(git("diff", "--name-only", FIVE, LINEAGE).decode().splitlines())
         == prior_updates
         | {"scripts/general221_worker.py", "scripts/native221_worker.py"}
-        and set(git("diff", "--name-only", LINEAGE, APPROVED).decode().splitlines())
+        and set(git("diff", "--name-only", LINEAGE, DIAGNOSTIC).decode().splitlines())
         == prior_updates
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
-        == updates | {"scripts/general221_worker.py"}
+        == updates
+        and set(git("diff", "--name-only", DIAGNOSTIC, APPROVED).decode().splitlines())
+        == (updates - {policy["tests"]})
+        | {
+            "scripts/general221_worker.py",
+            "tests/focal221/test_human_results_contract.py",
+        }
         and not git("diff", "--name-only", "HEAD"),
         "unexpected revision",
     )
