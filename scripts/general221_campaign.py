@@ -18,18 +18,20 @@ GENERATED = {
 ASSOCIATIONS = "db341db068329b95ed0e5f6a7bceb21a85ab03e1d6f8a0a7294d837075228922"
 
 
-# Run 52687937800 reserved partition 0 and the first 38 of partition 1.
-# Include the unreturned TTL reservation. Never dispatch any of them again.
-RESERVED = "97a6499c06058dd02d2309bc4d26d504b0f485b33d9f054098f2366916ada638"
-UNTOUCHED = "4b2bb8cc760d20bcc6e248a4986e676d91fe8bc07d01ec74eda88177efab32cf"
+# Union of runs 52687937800 and 52694680127, including timeout and denial.
+# Partitions 0 through 2, plus the first 43 reservations in partition 3.
+RESERVED = "5d903a0e81f80c8cac6c95bcd01bd2ae14ba046fcb39b31e813a033a74cabb95"
+UNTOUCHED = "198a6a9148a189b2b288c465afe1da52b798198e894ec261349f8992e88a299c"
 
 
 def remaining(diffs, index):
-    if type(index) is not int or index not in range(1, PARTS):
+    if type(index) is not int or index not in range(3, PARTS):
         raise ValueError("invalid continuation partition")
-    prior = set(partition(diffs, 0)) | set(list(partition(diffs, 1))[:38])
+    prior = set().union(*(partition(diffs, i) for i in range(3))) | set(
+        list(partition(diffs, 3))[:43]
+    )
     if (
-        len(prior) != 537
+        len(prior) != 1540
         or sha(json.dumps(sorted(prior)).encode()) != RESERVED
         or sha(json.dumps(sorted(set(diffs) - prior)).encode()) != UNTOUCHED
     ):
@@ -89,7 +91,7 @@ def run(receipt, index, nodes, execute, cleanup):
                 revision=receipt["revision"],
                 attempt=1,
                 workers=1,
-                prior_run="52687937800",
+                prior_runs=["52687937800", "52694680127"],
                 reserved_sha256=RESERVED,
                 index=index,
                 parts=PARTS,

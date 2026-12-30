@@ -9,20 +9,20 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.event.before == 'faf4c0b4a02db2907674c6422c8ae715bc2f186d' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == '7e1da2d982cdd8d3858ba574e19305367c002c1c' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: true
       max-parallel: 1
       matrix:
-        part: [1, 2, 3, 4]
+        part: [3, 4]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 5
+          fetch-depth: 6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'

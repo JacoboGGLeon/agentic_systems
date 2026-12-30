@@ -72,10 +72,10 @@ class Preflight(unittest.TestCase):
     def test_reservation_fence(self):
         cases = {f"case{i}": str(i) for i in range(2493)}
         ordered = sorted(cases)
-        prior = set(ordered[::5] + ordered[1::5][:38])
+        prior = set(ordered[::5] + ordered[1::5] + ordered[2::5] + ordered[3::5][:43])
         untouched = set(ordered) - prior
         with self.assertRaises(ValueError):
-            gate.campaign.remaining(cases, 1)
+            gate.campaign.remaining(cases, 3)
         with (
             patch.object(
                 gate.campaign, "RESERVED", gate.sha(json.dumps(sorted(prior)).encode())
@@ -88,8 +88,8 @@ class Preflight(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 gate.campaign.remaining(cases, 0)
-            parts = [gate.campaign.remaining(cases, i) for i in range(1, 5)]
-            self.assertEqual([len(p) for p in parts], [461, 499, 498, 498])
+            parts = [gate.campaign.remaining(cases, i) for i in range(3, 5)]
+            self.assertEqual([len(p) for p in parts], [455, 498])
             self.assertEqual(set().union(*parts), untouched)
             self.assertFalse(set().union(*parts) & prior)
 
@@ -272,7 +272,7 @@ class Preflight(unittest.TestCase):
     def test_workflow_denies_retries_and_wrong_revision(self):
         env = dict(
             GITHUB_RUN_ID="137",
-            GENERAL_PART="1",
+            GENERAL_PART="3",
             GITHUB_RUN_ATTEMPT="1",
             APPROVED_PARENT=gate.PARENT,
             GITHUB_EVENT_NAME="push",
