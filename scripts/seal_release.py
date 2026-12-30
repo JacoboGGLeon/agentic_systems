@@ -67,7 +67,12 @@ def seal(quality, mutation, policy_path, output):
     for name, expected in build['source_sha256'].items():
         if sha256(ROOT / name) != expected:
             raise ValueError('Quality source changed: ' + name)
-    report = verify_mutation(mutation, (ROOT / 'mutation-equivalents.json').read_bytes())
+    if version == '2.2.1':
+        from verify_isolated_221 import verify_delivery as verify_isolated_delivery
+
+        report = verify_isolated_delivery(mutation, commit, policy)
+    else:
+        report = verify_mutation(mutation, (ROOT / 'mutation-equivalents.json').read_bytes())
     output.mkdir(parents=True, exist_ok=False)
     for name in build['artifacts']:
         shutil.copyfile(distributions / name, output / name)
