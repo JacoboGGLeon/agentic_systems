@@ -1,4 +1,4 @@
-name: General 2.2.1 isolated focal JSON normalization
+name: General 2.2.1 isolated focal validation export
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.event.before == '5f0200cf14ff1c1c41b58690c228751925b7a70b' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == '51ed6c60757396c6180203f7a4aebc859e1d33fa' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -17,7 +17,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 35
+          fetch-depth: 36
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -40,7 +40,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: general221-focal-jsondata
+          name: general221-focal-validation
           path: |
             ${{ runner.temp }}/general221-report.json
             ${{ runner.temp }}/general221-ledger.jsonl

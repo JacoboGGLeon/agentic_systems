@@ -9,7 +9,7 @@ from native221_preflight import unique_object
 from general221_campaign import validate_controls
 
 PATH = "quality/general221-focus.json"
-PIN = "7a972fcb3c930b364b86f1a173587efc306a1416411cb564a813889d7a212201"
+PIN = "1d9cdecadc099a8e4d13da89d98c1a9b84977a09462a1521a3e344182f079201"
 COUNT = 3
 
 
