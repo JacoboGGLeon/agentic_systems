@@ -59,7 +59,8 @@ RUNTIME_OPTIONS_PARENT = "7f28719293d7ea2a0cd038175c558a5889003a87"
 EXPLAIN_PARENT = "f89b409cdca84a4f6170c21f9029420da4bf4ec0"
 EXPORT_PARENT = "99935a46282687c28b5f986ab1249d35915b8c5a"
 INSPECTION_PARENT = "674f8b6b5ba1f9b2402c6578ed634d815b4d28ad"
-APPROVED = "8e13e6c3eaf5544bb241648aa9f645084c54d82d"
+ARTIFACT_PARENT = "8e13e6c3eaf5544bb241648aa9f645084c54d82d"
+APPROVED = "d8f8278a36b2bd1557e197e9cfb3a85d097c1e5e"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -194,6 +195,8 @@ def verify_inputs():
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
         and git("show", "-s", "--format=%P", APPROVED).decode().strip()
+        == ARTIFACT_PARENT
+        and git("show", "-s", "--format=%P", ARTIFACT_PARENT).decode().strip()
         == INSPECTION_PARENT
         and git("show", "-s", "--format=%P", INSPECTION_PARENT).decode().strip()
         == EXPORT_PARENT
@@ -267,7 +270,12 @@ def verify_inputs():
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
         and set(
-            git("diff", "--name-only", INSPECTION_PARENT, APPROVED)
+            git("diff", "--name-only", ARTIFACT_PARENT, APPROVED).decode().splitlines()
+        )
+        == (updates - {policy["tests"]})
+        | {"tests/focal221/test_model_artifact_options.py"}
+        and set(
+            git("diff", "--name-only", INSPECTION_PARENT, ARTIFACT_PARENT)
             .decode()
             .splitlines()
         )
