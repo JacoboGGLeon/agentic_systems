@@ -1,4 +1,4 @@
-# Install Agentic Systems 2.2.0
+# Install Agentic Systems 2.2.1
 
 Choose one SDK installation in a clean Python 3.10–3.14 environment. Activate it before running the commands. In Jupyter use `%pip` in the active kernel, then restart it.
 
@@ -10,13 +10,17 @@ Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/ac
 
 ## Published SDK
 
-For a version listed on [PyPI](https://pypi.org/project/agentic-systems/), install the matching distribution with `python -m pip install "agentic-systems==2.2.0"`. Otherwise [run this checkout](#run-this-checkout) or install the verified wheel from a local directory. Check `agentic-systems version` before following the [first lesson](docs/ONBOARDING_FIRST_RUN.md).
+This checkout targets the 2.2.1 candidate. Use the checkout instructions below until the patch has been published.
+
+For a version listed on [PyPI](https://pypi.org/project/agentic-systems/), install the matching distribution with `python -m pip install "agentic-systems==2.2.1"`. Otherwise [run this checkout](#run-this-checkout) or install the verified wheel from a local directory. Check `agentic-systems version` before following the [first lesson](docs/ONBOARDING_FIRST_RUN.md).
 
 ## Optional Wallet candidate
 
+Use a separate virtual environment for Wallet 1.5.0. Its declared range ends at SDK 2.2.0.
+
 Follow the [invoice investigation](docs/INVOICE_AUDIT.md) to check the Environment stop rule and inspect Tool lineage offline.
 
-Use Python 3.11–3.14 for Systems 2.2.0 with Wallet 1.5.0. For a pair available on your index, install `"agentic-systems==2.2.0" "agentic-wallet[monitor]==1.5.0"` together with pip. Omit `[monitor]` for the Python API alone. If using local distributions, place both verified wheels in the current directory.
+Use Python 3.11–3.14 for Systems 2.2.0 with Wallet 1.5.0. Use the paired wheels below. Omit `[monitor]` for the Python API alone. If using local distributions, place both verified wheels in the current directory.
 
 ```bash
 python -m pip install ./agentic_systems-2.2.0-py3-none-any.whl "./agentic_wallet-1.5.0-py3-none-any.whl[monitor]"
@@ -76,10 +80,12 @@ python -m agentic_systems.cli version
 python -m pip check
 ```
 
-For the complete notebook suite use the editable installation and optional packages below. A command with a 2.2.0 index pin requires a matching distribution. During preparation install the checkout or use the locally built wheels.
+## Historical lessons and applications
+
+Start a second clean environment for the frozen Tokyo lessons, Studio and ADA. Both applications require SDK 2.2.0. Keep the SDK candidate in its own environment.
 
 ```bash
-python -m pip install -e ".[bedrock,openai,openai-agents,strands]"
+python -m pip install "./agentic_systems-2.2.0-py3-none-any.whl[bedrock,openai,openai-agents,strands]"
 python -m pip install jupyterlab ipykernel nbformat nbclient "nbconvert==7.17.2" "matplotlib>=3.8"
 python -m pip install ./integrations/ada "./examples/agentic_systems_studio[ui,notebook]"
 python -m pip check

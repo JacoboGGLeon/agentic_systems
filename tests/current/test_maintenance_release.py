@@ -73,7 +73,7 @@ def test_maintenance_requires_exact_mutation_evidence(tmp_path, change):
             seal.verify_mutation(tmp_path, policy)
 
 
-@pytest.mark.parametrize('change', ['none', 'source', 'application'])
+@pytest.mark.parametrize('change', ['none', 'source', 'application', 'sdk-only'])
 def test_seal_retains_bound_evidence_without_rebuilding(tmp_path, monkeypatch, change):
     seal = module()
     root = tmp_path / 'source'
@@ -105,6 +105,8 @@ def test_seal_retains_bound_evidence_without_rebuilding(tmp_path, monkeypatch, c
     with zipfile.ZipFile(wheel, 'w') as archive:
         for name in ('__init__.py', 'work.py'):
             archive.write(root / 'src/agentic_systems' / name, 'agentic_systems/' + name)
+        if change == 'sdk-only':
+            archive.writestr('agentic_systems/resource.txt', b'GUIDE')
     sdist = dist / 'agentic_systems-2.1.5.tar.gz'
     sdist.write_bytes(b'original quality sdist')
     for package in ('agentic_systems_studio', 'agentic_systems_ada'):
@@ -120,6 +122,9 @@ def test_seal_retains_bound_evidence_without_rebuilding(tmp_path, monkeypatch, c
                                           for name in bound if name.startswith('src/')},
               'stable_init_sha256': seal.sha256(root / 'src/agentic_systems/__init__.py'),
               'reference_commit_sha': 'b' * 40, 'known_limitations': ['No new live acceptance']}
+    if change == 'sdk-only':
+        policy.update(artifact_scope='sdk-only', reference_resource_sha256={
+            'agentic_systems/resource.txt': hashlib.sha256(b'GUIDE').hexdigest()})
     policy_path = tmp_path / 'policy.json'
     policy_path.write_text(json.dumps(policy))
     monkeypatch.setattr(seal, 'ROOT', root)
@@ -129,12 +134,16 @@ def test_seal_retains_bound_evidence_without_rebuilding(tmp_path, monkeypatch, c
     elif change == 'application':
         (dist / 'agentic_systems_ada-2.1.5-py3-none-any.whl').unlink()
     output = tmp_path / 'sealed'
-    if change != 'none':
+    if change not in ('none', 'sdk-only'):
         with pytest.raises(ValueError):
             seal.seal(quality, mutation, policy_path, output)
         assert not (output / 'release-manifest.json').exists()
         return
     seal.seal(quality, mutation, policy_path, output)
+    if change == 'sdk-only':
+        for component in ('studio', 'ada', 'learning'):
+            assert not list(output.glob(f'agentic-systems-{component}-*.zip'))
+        assert (output / 'agentic-systems-skill-2.1.5.zip').is_file()
     manifest = seal.ReleaseManifest.model_validate_json((output / 'release-manifest.json').read_bytes())
     seal.verify_artifacts(manifest, output)
     assert (output / wheel.name).read_bytes() == wheel.read_bytes()

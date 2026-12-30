@@ -1,15 +1,15 @@
 ---
 name: agentic-systems
-description: Design, implement or audit applications using the Agentic Systems 2.2.0 API, LangGraph orchestration, deterministic Tools and portable agent actors.
+description: Design, implement or audit applications using the Agentic Systems 2.2.1 API, LangGraph orchestration, deterministic Tools and portable agent actors.
 metadata:
-  short-description: Build and validate Agentic Systems 2.2.0 apps
+  short-description: Build and validate Agentic Systems 2.2.1 apps
 ---
 
-# Agentic Systems 2.2.0
+# Agentic Systems 2.2.1
 
 ![Agentic Systems](assets/logo_agentic_systems.png)
 
-Use `import agentic_systems as toolkit`. Target version 2.2.0 and verify installed signatures before writing executable examples.
+Use `import agentic_systems as toolkit`. Target version 2.2.1 and verify installed signatures before writing executable examples.
 
 The SDK bundles this authoring skill. Use `agentic-systems skill install`
 to copy it into `.agents/skills/agentic-systems`, or `agentic-systems skill export skill.zip`
@@ -31,7 +31,7 @@ from importlib.metadata import PackageNotFoundError, version
 print(sys.executable, sys.version.split()[0])
 if not ((3, 10) <= sys.version_info[:2] <= (3, 14)):
     print("Use a tested Python 3.10 through 3.14 environment.")
-for package, target in {'agentic-systems': '2.2.0'}.items():
+for package, target in {'agentic-systems': '2.2.1'}.items():
     try:
         installed = version(package)
     except PackageNotFoundError:
@@ -48,7 +48,7 @@ If setup is needed, explain the difference and offer this command in a fresh
 environment only after verifying the versions exist on the chosen index:
 
 ```bash
-python -m pip install "agentic-systems==2.2.0"
+python -m pip install "agentic-systems==2.2.1"
 ```
 
 Use the printed interpreter in place of `python`. In a notebook use `%pip install`
@@ -124,7 +124,7 @@ are not isolated. Do not describe Eval as a general sandbox or a side-effect-fre
 Context holds immutable finite JSON and source identifiers; Memory stores
 bounded local episodes. State holds business channels; lineage explains actual
 work. Tools request context with `*, context: toolkit.Context`; LangGraph nodes
-use the same keyword-only context: toolkit.Context. Pass `context=toolkit.Context({...})` to direct Tool.run or Tool.arun calls in 2.2.0. Omit it to inherit a graph's context. Keep reference data separate from business input. No clients or credentials in Context or state.
+use the same keyword-only context: toolkit.Context. Pass `context=toolkit.Context({...})` to direct Tool.run or Tool.arun calls in 2.2.1. Omit it to inherit a graph's context. Keep reference data separate from business input. No clients or credentials in Context or state.
 
 compile prepares without inference. Agent/System run(input); Environment/Eval
 run their configured records/cases. arun is the async form. Return RunResult;
@@ -154,7 +154,7 @@ it is not installed by all and does not certify AWS/ADA access or repair variabl
 ## Workflow and evidence
 
 Start with one small declaration and a deterministic input â†’ process â†’ output.
-For the 2.2.0 core lesson, use Tool validation, external Evals, negative controls and a bounded root deadline before external providers. Explicit Agent contracts and policies are advanced choices, not mandatory onboarding steps. Do not imply blanket provider/framework acceptance; the expanded matrix is pending separate validation beyond this retry fix.
+For the 2.2.1 core lesson, use Tool validation, external Evals, negative controls and a bounded root deadline before external providers. Explicit Agent contracts and policies are advanced choices, not mandatory onboarding steps. Do not imply blanket provider/framework acceptance; the expanded matrix is pending separate validation beyond this retry fix.
 Read [the conceptual model](references/conceptual-model.md) for architecture,
 [project structure](references/project-contract.md) for application layout,
 [provider/framework rules](references/provider-framework.md) for SDK options,
@@ -184,7 +184,7 @@ from permission to build or test.
 
 Declare endpoint and credentials per actor when mixing Ollama local/cloud; native honors explicit connection settings before environment defaults. Keep credentials out of Context and traces. Bedrock/Qwen may omit a required nullable field even with strict schema; fail closed, retain evidence and never invent defaults. This is a documented known limitation, not a passed compatibility case.
 
-## Execution evidence for 2.2.0 applications
+## Execution evidence for 2.2.1 applications
 
 Use result.evidence() as the primary RunResult export; to_dict() remains a compatible alias. Do not rename Context, Lineage or Validation to_dict(). trace() returns dict, human_results() returns str, lineage() returns an object with to_dict(), walk() yields RunResults, check_invariants() returns an object with ok/issues/to_dict().
 
@@ -214,7 +214,7 @@ to test this path offline before real inference.
 
 ## Wallet integration
 
-Pair Systems 2.2.0 with Wallet 1.5.0 on Python 3.11 through 3.14. Import
+Wallet 1.5.0 excludes Systems 2.2.1. For Wallet workflows, pair Systems 2.2.0 with Wallet 1.5.0 on Python 3.11 through 3.14. Import
 `agentic_wallet as walletkit`. Use `walletkit.activate(path="./my-wallet")`
 before the first run and `wallet.deactivate()` on the returned handle in
 `finally`. Direct Tool and Environment runs are roots. Inspect nested Tools

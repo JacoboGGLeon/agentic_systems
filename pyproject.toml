@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-systems"
-version = "2.2.0"
+version = "2.2.1"
 description = "Agentic Systems: a computational grammar for building, executing, observing, and evaluating intelligent systems."
 readme = {file = "README.pypi.txt", content-type = "text/markdown"}
 requires-python = ">=3.10"
@@ -137,7 +137,7 @@ exclude_lines = [
 
 [tool.mutmut]
 debug = true
-also_copy = ["README.md", "docs", "tutorials", "examples", "scripts", "skills"]
+also_copy = ["README.md", "docs", "tutorials", "examples", "scripts", "skills", "integrations/ada", "downloads", "quality"]
 source_paths = ["src/agentic_systems"]
 only_mutate = ["src/agentic_systems/_contracts.py", "src/agentic_systems/_configuration.py", "src/agentic_systems/_results.py"]
 pytest_add_cli_args_test_selection = ["tests/v214_graph", "tests/grammar214", "tests/current"]

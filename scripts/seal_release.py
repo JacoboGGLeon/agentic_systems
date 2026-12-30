@@ -16,6 +16,9 @@ def verify_delivery(distributions, build, policy, version, commit):
     if (policy['release'] != version or policy['mode'] not in {'offline-verified-maintenance-release', 'offline-verified-feature-release'}
             or policy['new_live_inference'] is not False):
         raise ValueError('Release policy does not authorize this version/mode')
+    scope = policy.get('artifact_scope', 'combined')
+    if scope not in {'sdk-only', 'combined'} or (version == '2.2.1' and scope != 'sdk-only'):
+        raise ValueError('Invalid distribution scope')
     if build['version'] != version or build['commit'] != commit:
         raise ValueError('Quality build belongs to another version/commit')
     expected = {f'agentic_systems-{version}-py3-none-any.whl', f'agentic_systems-{version}.tar.gz'}
@@ -70,16 +73,17 @@ def seal(quality, mutation, policy_path, output):
         shutil.copyfile(distributions / name, output / name)
     bundle(output / f'agentic-systems-skill-{version}.zip',
            [(ROOT / 'skills/agentic-systems', Path('agentic-systems'))])
-    for application, root, package in (
-            ('studio', ROOT / 'examples/agentic_systems_studio', 'agentic_systems_studio'),
-            ('ada', ROOT / 'integrations/ada', 'agentic_systems_ada')):
-        wheel = distributions / f'{package}-{version}-py3-none-any.whl'
-        if not wheel.is_file():
-            raise ValueError('Missing quality-tested optional application: ' + wheel.name)
-        bundle(output / f'agentic-systems-{application}-{version}.zip',
-               [(root, Path(application)), (wheel, Path(application) / 'wheels')])
-    bundle(output / f'agentic-systems-learning-{version}.zip',
-           [(ROOT / name, Path(name)) for name in ('tutorials', 'examples', 'docs')])
+    if policy.get('artifact_scope', 'combined') == 'combined':
+        for application, root, package in (
+                ('studio', ROOT / 'examples/agentic_systems_studio', 'agentic_systems_studio'),
+                ('ada', ROOT / 'integrations/ada', 'agentic_systems_ada')):
+            wheel = distributions / f'{package}-{version}-py3-none-any.whl'
+            if not wheel.is_file():
+                raise ValueError('Missing quality-tested optional application: ' + wheel.name)
+            bundle(output / f'agentic-systems-{application}-{version}.zip',
+                   [(root, Path(application)), (wheel, Path(application) / 'wheels')])
+        bundle(output / f'agentic-systems-learning-{version}.zip',
+               [(ROOT / name, Path(name)) for name in ('tutorials', 'examples', 'docs')])
     bundle(output / f'mutation-evidence-{version}.zip', [(mutation, Path('mutation'))])
     shutil.copyfile(ROOT / 'docs' / f'RELEASE_NOTES_{version.replace(".", "")}.md',
                     output / 'release-notes.md')

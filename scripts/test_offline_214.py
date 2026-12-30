@@ -8,6 +8,10 @@ source = "--source" in sys.argv
 if source:
     sys.argv.remove("--source")
     sys.path.insert(0, str(ROOT / "src"))
+# Companion source exercises integration behavior without installing incompatible pins.
+if source or "--companion-source" in sys.argv:
+    if "--companion-source" in sys.argv:
+        sys.argv.remove("--companion-source")
     sys.path.insert(0, str(ROOT / "examples/agentic_systems_studio/src"))
     sys.path.insert(0, str(ROOT / "integrations/ada/src"))
 sys.path.insert(0, str(ROOT))
