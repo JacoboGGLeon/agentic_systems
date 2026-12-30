@@ -18,6 +18,25 @@ GENERATED = {
 ASSOCIATIONS = "db341db068329b95ed0e5f6a7bceb21a85ab03e1d6f8a0a7294d837075228922"
 
 
+# Run 52687937800 reserved partition 0 and the first 38 of partition 1.
+# Include the unreturned TTL reservation. Never dispatch any of them again.
+RESERVED = "97a6499c06058dd02d2309bc4d26d504b0f485b33d9f054098f2366916ada638"
+UNTOUCHED = "4b2bb8cc760d20bcc6e248a4986e676d91fe8bc07d01ec74eda88177efab32cf"
+
+
+def remaining(diffs, index):
+    if type(index) is not int or index not in range(1, PARTS):
+        raise ValueError("invalid continuation partition")
+    prior = set(partition(diffs, 0)) | set(list(partition(diffs, 1))[:38])
+    if (
+        len(prior) != 537
+        or sha(json.dumps(sorted(prior)).encode()) != RESERVED
+        or sha(json.dumps(sorted(set(diffs) - prior)).encode()) != UNTOUCHED
+    ):
+        raise ValueError("reservation boundary drift")
+    return {k: v for k, v in partition(diffs, index).items() if k not in prior}
+
+
 def partition(diffs, index):
     if len(diffs) != TOTAL or type(index) is not int or index not in range(PARTS):
         raise ValueError("unexpected catalogue or serial partition")
@@ -54,7 +73,7 @@ def measure_once(selected, nodes, execute, write):
 
 def run(receipt, index, nodes, execute, cleanup):
     validate_controls(receipt)
-    selected = partition(receipt["inventory"], index)
+    selected = remaining(receipt["inventory"], index)
     dest = Path(os.environ["RUNNER_TEMP"]) / "general221-ledger.jsonl"
     with dest.open("x", encoding="ascii") as stream:
 
@@ -70,6 +89,8 @@ def run(receipt, index, nodes, execute, cleanup):
                 revision=receipt["revision"],
                 attempt=1,
                 workers=1,
+                prior_run="52687937800",
+                reserved_sha256=RESERVED,
                 index=index,
                 parts=PARTS,
                 size=len(selected),

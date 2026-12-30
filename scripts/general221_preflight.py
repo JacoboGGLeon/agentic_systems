@@ -32,7 +32,8 @@ BASE = "9d5b9eae6f2961e93629cd124aa6e4e1e83e1022"
 INPUT = "quality/general221-inputs.json"
 PIN = "88cc99fedfd4c14ce3a918c3448cd39b2f59d0c3e054445b4db0694c2d961369"
 COUNTS = dict(zip(STEMS, (408, 609, 1476)))
-PARENT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
+PARENT = "faf4c0b4a02db2907674c6422c8ae715bc2f186d"
+PREFLIGHT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
 INVENTORY_SHA = "14c5f8c8ed57e6c58a6f595e99172671d4a8df20e7f4c29dc7f5496a9e249f64"
@@ -154,14 +155,17 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == PARENT
-        and git("show", "-s", "--format=%P", PARENT).decode().strip() == FIRST
+        and git("show", "-s", "--format=%P", PARENT).decode().strip() == PREFLIGHT
+        and git("show", "-s", "--format=%P", PREFLIGHT).decode().strip() == FIRST
         and git("show", "-s", "--format=%P", FIRST).decode().strip() == BASE
         and set(git("diff", "--name-only", BASE, FIRST).decode().splitlines())
         == INITIAL
-        and set(git("diff", "--name-only", FIRST, PARENT).decode().splitlines())
+        and set(git("diff", "--name-only", FIRST, PREFLIGHT).decode().splitlines())
         == CHANGES
-        and set(git("diff", "--name-only", PARENT, "HEAD").decode().splitlines())
+        and set(git("diff", "--name-only", PREFLIGHT, PARENT).decode().splitlines())
         == CAMPAIGN
+        and set(git("diff", "--name-only", PARENT, "HEAD").decode().splitlines())
+        == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
         and not git("diff", "--name-only", "HEAD"),
         "unexpected revision",
     )
@@ -313,7 +317,7 @@ def preflight(name, index):
         {"manifest": files, "generated_hashes": hashes},
         payload,
         STEMS,
-        selection_ids=campaign.partition(diffs, index),
+        selection_ids=campaign.remaining(diffs, index),
     )
     clean = isolated(name, "clean", identity="")
     checked = classify(clean, "clean", "", nodes)
@@ -360,7 +364,7 @@ def main():
         return
     part = os.environ.get("GENERAL_PART", "")
     require(
-        part in tuple(map(str, range(campaign.PARTS)))
+        part in tuple(map(str, range(1, campaign.PARTS)))
         and sys.argv[1:] == ["--campaign"]
         and os.environ.get("APPROVED_PARENT") == PARENT
         and os.environ["GITHUB_EVENT_NAME"] == "push"
