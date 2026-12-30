@@ -1,4 +1,4 @@
-name: Native 2.2.1 Skill root-path single attempt
+name: Native 2.2.1 doctor single attempt
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   campaign:
-    if: github.event.before == '02abb2a315601cfe3e695ae92b9a1ab9f9d4c146' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == '38bda230d39ef8196f0078cf1a10192a5bfbe395' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -17,7 +17,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 7
+          fetch-depth: 8
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -28,7 +28,7 @@ jobs:
           python3 -B scripts/test_native221_preflight.py
           python3 -B scripts/test_native221_catalogue.py
           python3 -B scripts/test_native221_campaign.py
-      - name: Verify baseline, instrumented controls and one root-path case
+      - name: Verify baseline, instrumented controls and doctor focus
         env:
           APPROVED_PARENT: ${{ github.event.before }}
         run: python3 -B scripts/native221_preflight.py --campaign

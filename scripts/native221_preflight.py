@@ -212,7 +212,8 @@ def bounded_start(name, request):
         process.stderr.close()
 
 
-PARENT = "02abb2a315601cfe3e695ae92b9a1ab9f9d4c146"
+PARENT = "38bda230d39ef8196f0078cf1a10192a5bfbe395"
+TOOLS_FOCUS = "02abb2a315601cfe3e695ae92b9a1ab9f9d4c146"
 FIRST_FOCUS = "a7c87753fc36a19bfa8be5294d2eb03655cc5f04"
 PREFLIGHT = "ae4f81ad2b3cfccb76b814efbffc13b00f3a1efc"
 DIAGNOSTICS = "47c9af2ff174e260c4f3047e5eeb8e786466f763"
@@ -243,7 +244,8 @@ def verify_inputs():
     if (
         git("rev-parse", "HEAD") != os.environ["GITHUB_SHA"]
         or git("show", "-s", "--format=%P", "HEAD") != PARENT
-        or git("show", "-s", "--format=%P", PARENT) != FIRST_FOCUS
+        or git("show", "-s", "--format=%P", PARENT) != TOOLS_FOCUS
+        or git("show", "-s", "--format=%P", TOOLS_FOCUS) != FIRST_FOCUS
         or git("show", "-s", "--format=%P", FIRST_FOCUS) != PREFLIGHT
         or git("show", "-s", "--format=%P", PREFLIGHT) != DIAGNOSTICS
         or git("show", "-s", "--format=%P", DIAGNOSTICS) != FIRST
@@ -252,13 +254,12 @@ def verify_inputs():
         != {
             ".github/workflows/native221-catalogue.yml",
             "quality/native221-bindings.json",
-            "quality/native221-root31.json",
+            "quality/native221-doctor.json",
             "scripts/native221_campaign.py",
             "scripts/native221_probe.py",
             "scripts/native221_preflight.py",
             "scripts/test_native221_preflight.py",
-            "tests/current/native221/test_native_adaptation_contracts.py",
-            "scripts/test_native221_campaign.py",
+            "tests/current/native221/test_doctor_dependency_contracts.py",
         }
         or git("diff", "--name-only", BASE, "HEAD", "--", "src", "pyproject.toml")
     ):
@@ -266,6 +267,7 @@ def verify_inputs():
     if set(git("diff", "--name-only", BASE, "HEAD", "--", "tests").splitlines()) != {
         "tests/current/native221/test_native_adaptation_contracts.py",
         "tests/current/native221/test_native_skill_metadata_contracts.py",
+        "tests/current/native221/test_doctor_dependency_contracts.py",
     }:
         raise RuntimeError("unreviewed tests")
     manifest = json.loads((ROOT / "quality/native221-bindings.json").read_bytes())
@@ -338,7 +340,7 @@ def build(root, tag, manifest):
             "scripts/native221_offline.py",
             "quality/native221-mutmut.json",
             "scripts/native221_probe.py",
-            "quality/native221-root31.json",
+            "quality/native221-doctor.json",
         ):
             target = policy / Path(path).name
         else:
@@ -429,8 +431,8 @@ def baseline_digest(response):
         raise ValueError("unsafe XML")
     cases = ET.fromstring(data).findall(".//testcase")
     if (
-        len(cases) != 101
-        or len({(c.attrib["classname"], c.attrib["name"]) for c in cases}) != 101
+        len(cases) != 103
+        or len({(c.attrib["classname"], c.attrib["name"]) for c in cases}) != 103
         or any(
             any(c.find(k) is not None for k in ("error", "failure", "skipped"))
             for c in cases
@@ -470,10 +472,10 @@ def main():
     )
     if (
         sha("\n".join(nodes).encode())
-        != "81bf4b8a57a13bb7c471b4b008f01970b13ac3a15c827d47a5a611171d5d941e"
+        != "9cbebdafc97483002a7643bd32a58cabfa17c5ff449ce5eb551ae1aa8446df68"
     ):
         raise RuntimeError("baseline node identity drift")
-    print("Baseline 101 passed. Starting syntax inventory only.", flush=True)
+    print("Baseline 103 passed. Starting syntax inventory only.", flush=True)
     result = isolated(name, "catalogue")
     rows = result["rows"]
     if (
@@ -508,7 +510,7 @@ def main():
         manifest=manifest,
         baseline_xml_sha256=baseline,
         offline_profile=response["offline_profile"],
-        passed=101,
+        passed=103,
         generated_hashes=result["generated_hashes"],
         guard_events=0,
         inventory={r["id"]: sha(r["diff"].encode()) for r in rows},

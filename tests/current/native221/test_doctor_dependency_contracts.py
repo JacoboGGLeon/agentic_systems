@@ -362,3 +362,50 @@ def test_no_distribution_report_does_not_claim_installed_or_configured_availabil
     )
     assert report["services_checked"] is report["inference_executed"] is False
     assert synthetic_boundary.imports == []
+
+
+def test_source_report_reads_utf8_even_when_locale_defaults_to_ascii(
+    synthetic_boundary, monkeypatch, tmp_path
+):
+    """Simulate a non-UTF8 locale only for the checkout's TOML reader."""
+    from pathlib import Path
+
+    class AsciiDefaultPath(type(Path())):
+        def read_text(self, encoding=None, **options):
+            return super().read_text(encoding=encoding or "ascii", **options)
+
+    source_project(
+        tmp_path,
+        monkeypatch,
+        '# Tokyo 東京\n[project]\ndependencies=["fixture-demo>=1"]\n'
+        '[project.optional-dependencies]\nfeature=["fixture-extra>=2"]\n',
+    )
+    monkeypatch.setattr(doctor, "Path", AsciiDefaultPath)
+    report = doctor.report()
+    assert report["requirements_source"] == "pyproject.toml"
+    assert report["dependencies"]["fixture-demo"]["required"] is True
+    assert report["dependencies"]["fixture-extra"]["extras"] == ["feature"]
+    assert report["services_checked"] is report["inference_executed"] is False
+
+
+def test_wheel_metadata_separates_empty_extra_from_selected_extras(synthetic_boundary):
+    dist = distribution(
+        requires=[
+            'fixture-demo; extra == ""',
+            'fixture-extra; extra == "feature"',
+            'not-installed; extra == "unknown"',
+        ]
+    )
+    dist.metadata["pRoViDeS-ExTrA"] = "feature"
+    synthetic_boundary.distribution = dist
+    report = doctor.report()
+    deps = report["dependencies"]
+    assert set(deps) == {"fixture-demo", "fixture-extra"}
+    assert (
+        deps["fixture-demo"]["required"] is True
+        and deps["fixture-demo"]["extras"] == []
+    )
+    assert deps["fixture-extra"]["required"] is False and deps["fixture-extra"][
+        "extras"
+    ] == ["feature"]
+    assert report["services_checked"] is report["inference_executed"] is False

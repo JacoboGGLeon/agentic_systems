@@ -13,7 +13,7 @@ from xml.etree import ElementTree as ET
 
 POLICY = Path(__file__).resolve().parents[1] / "quality/native221-selected.json"
 POLICY_SHA = "ab44b3f294b2d8812b65479bd7356f39f2ee021a97c988050bfdffa44ea2254f"
-FOCUS_SHA = "2386c1b1a4d29a3205b2638df19ebf5b11052fdfede9d1e64420cc1858f1ca19"
+FOCUS_SHA = "12106f8ba27859984e076bc9f6fd28265ae1c576ab462d1d5327ccc7666bb107"
 CONTROL = "test_context_memory_semantic_contracts::test_public_fingerprint_is_canonical_compact_ordered_unicode_json"
 
 
@@ -41,12 +41,12 @@ def selection(receipt):
         )
     ):
         raise RuntimeError("catalogue drift")
-    focus = (POLICY.parent / "native221-root31.json").read_bytes()
+    focus = (POLICY.parent / "native221-doctor.json").read_bytes()
     if sha(focus) != FOCUS_SHA:
         raise RuntimeError("unreviewed focus")
     cases = json.loads(focus)["selected"]
     if len(cases) != 1 or any(
-        not key.startswith("agentic_systems._tools.") or selected.get(key) != digest
+        not key.startswith("agentic_systems._doctor.") or selected.get(key) != digest
         for key, digest in cases.items()
     ):
         raise RuntimeError("unexpected scope")
