@@ -9,8 +9,8 @@ from native221_preflight import unique_object
 from general221_campaign import validate_controls
 
 PATH = "quality/general221-focus.json"
-PIN = "dba3ef9034102b6fba3e146e91c65f1f760a5f20c219f3634b608069eafc827c"
-COUNT = 22
+PIN = "37a4f814a314075dbb2a6b10876d623bd3f49b82b933c5ec9eaac5a2adee7c98"
+COUNT = 20
 
 
 def load(root):
