@@ -34,6 +34,7 @@ PIN = "88cc99fedfd4c14ce3a918c3448cd39b2f59d0c3e054445b4db0694c2d961369"
 COUNTS = dict(zip(STEMS, (408, 609, 1476)))
 PARENT = "7e1da2d982cdd8d3858ba574e19305367c002c1c"
 START = "faf4c0b4a02db2907674c6422c8ae715bc2f186d"
+FENCE = "1574ba7506af004fa2f2f7f23613d9b026141328"
 PREFLIGHT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -155,7 +156,8 @@ def verify_inputs():
     )
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
-        and git("show", "-s", "--format=%P", "HEAD").decode().strip() == PARENT
+        and git("show", "-s", "--format=%P", "HEAD").decode().strip() == FENCE
+        and git("show", "-s", "--format=%P", FENCE).decode().strip() == PARENT
         and git("show", "-s", "--format=%P", PARENT).decode().strip() == START
         and git("show", "-s", "--format=%P", START).decode().strip() == PREFLIGHT
         and git("show", "-s", "--format=%P", PREFLIGHT).decode().strip() == FIRST
@@ -168,7 +170,9 @@ def verify_inputs():
         == CAMPAIGN
         and set(git("diff", "--name-only", START, PARENT).decode().splitlines())
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
-        and set(git("diff", "--name-only", PARENT, "HEAD").decode().splitlines())
+        and set(git("diff", "--name-only", PARENT, FENCE).decode().splitlines())
+        == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
+        and set(git("diff", "--name-only", FENCE, "HEAD").decode().splitlines())
         == CAMPAIGN - {"scripts/general221_worker.py", "scripts/native221_campaign.py"}
         and not git("diff", "--name-only", "HEAD"),
         "unexpected revision",

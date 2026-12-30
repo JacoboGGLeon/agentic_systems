@@ -69,6 +69,14 @@ class Preflight(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.campaign.partition({}, 0)
 
+    def test_deadline_last_preserves_case_identity_and_partition(self):
+        key = gate.campaign.DEADLINE_CASE
+        cases = {"a": "1", key: "2", "c": "3"}
+        ordered = gate.campaign.deadline_last(cases)
+        self.assertEqual(cases, ordered)
+        self.assertEqual(list(ordered), ["a", "c", key])
+        self.assertEqual(gate.campaign.deadline_last({"a": "1"}), {"a": "1"})
+
     def test_reservation_fence(self):
         cases = {f"case{i}": str(i) for i in range(2493)}
         ordered = sorted(cases)

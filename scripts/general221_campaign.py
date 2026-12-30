@@ -24,6 +24,15 @@ RESERVED = "5d903a0e81f80c8cac6c95bcd01bd2ae14ba046fcb39b31e813a033a74cabb95"
 UNTOUCHED = "198a6a9148a189b2b288c465afe1da52b798198e894ec261349f8992e88a299c"
 
 
+# Removing the simulated served name can exhaust the attempt deadline.
+# Keep its original partition and all controls, but reserve it last.
+DEADLINE_CASE = "agentic_systems._configuration.x_model_server__mutmut_74"
+
+
+def deadline_last(selected):
+    return dict(sorted(selected.items(), key=lambda pair: pair[0] == DEADLINE_CASE))
+
+
 def remaining(diffs, index):
     if type(index) is not int or index not in range(3, PARTS):
         raise ValueError("invalid continuation partition")
@@ -36,7 +45,9 @@ def remaining(diffs, index):
         or sha(json.dumps(sorted(set(diffs) - prior)).encode()) != UNTOUCHED
     ):
         raise ValueError("reservation boundary drift")
-    return {k: v for k, v in partition(diffs, index).items() if k not in prior}
+    return deadline_last(
+        {k: v for k, v in partition(diffs, index).items() if k not in prior}
+    )
 
 
 def partition(diffs, index):
