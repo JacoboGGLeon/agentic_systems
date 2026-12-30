@@ -58,6 +58,58 @@ class Preflight(unittest.TestCase):
         with self.assertRaises((ValueError, SystemExit)):
             gate.requirements(original, self.info["tool_lock"] + "--index-url bad\n")
 
+    def test_serial_partitions_are_disjoint_and_exhaustive(self):
+        cases = {f"case{i}": str(i) for i in range(2493)}
+        parts = [gate.campaign.partition(cases, i) for i in range(5)]
+        self.assertEqual([len(p) for p in parts], [499, 499, 499, 498, 498])
+        self.assertEqual({k: v for p in parts for k, v in p.items()}, cases)
+        for invalid in (-1, 5, None, True):
+            with self.assertRaises(ValueError):
+                gate.campaign.partition(cases, invalid)
+        with self.assertRaises(ValueError):
+            gate.campaign.partition({}, 0)
+
+    def test_worker_checks_readonly_selection(self):
+        with patch.object(Path, "read_bytes", return_value=b'["fixture"]'):
+            request = dict(phase="mutant", nonce="n", identity="fixture")
+            self.assertEqual(validate_request(request), "mutant")
+            for key in ("other", "fail", "", [], None):
+                with self.assertRaises(ValueError):
+                    validate_request(dict(request, identity=key))
+
+    def test_single_attempt_records_before_failure(self):
+        rows = []
+
+        def fail(identity):
+            self.assertEqual(rows, [dict(event="reserve", id="one", diff_sha256="a")])
+            raise TimeoutError
+
+        with self.assertRaises(TimeoutError):
+            gate.campaign.measure_once({"one": "a", "two": "b"}, [], fail, rows.append)
+        self.assertEqual(len(rows), 1)
+
+    def test_prior_control_attestation(self):
+        receipt = dict(
+            generated_hashes=gate.campaign.GENERATED,
+            baseline_tests=107,
+            linked_to_smoke=2493,
+            associations={"a": ["test"]},
+            clean=dict(status="CLEAN"),
+            forced=dict(status="FORCED_CONFIRMED"),
+        )
+        with self.assertRaises(ValueError):
+            gate.campaign.validate_controls(receipt)
+        with patch.object(
+            gate.campaign,
+            "ASSOCIATIONS",
+            gate.sha(json.dumps(receipt["associations"]).encode()),
+        ):
+            gate.campaign.validate_controls(receipt)
+            for key in receipt:
+                with self.assertRaises(ValueError):
+                    wrong = dict(status="invalid") if key in ("clean", "forced") else 0
+                    gate.campaign.validate_controls({**receipt, key: wrong})
+
     def test_no_business_selector(self):
         for phase, identity in [
             ("baseline", None),
@@ -196,6 +248,7 @@ class Preflight(unittest.TestCase):
     def test_workflow_denies_retries_and_wrong_revision(self):
         env = dict(
             GITHUB_RUN_ID="137",
+            GENERAL_PART="0",
             GITHUB_RUN_ATTEMPT="1",
             APPROVED_PARENT=gate.PARENT,
             GITHUB_EVENT_NAME="push",
@@ -204,7 +257,7 @@ class Preflight(unittest.TestCase):
         )
         with (
             patch.object(gate, "preflight") as runner,
-            patch.object(gate.sys, "argv", ["test", "--preflight"]),
+            patch.object(gate.sys, "argv", ["test", "--campaign"]),
         ):
             for field in env:
                 with (
@@ -215,7 +268,7 @@ class Preflight(unittest.TestCase):
                     gate.main()
             with (
                 patch.dict(gate.os.environ, env),
-                patch.object(gate.sys, "argv", ["test", "--campaign"]),
+                patch.object(gate.sys, "argv", ["test", "--invalid"]),
                 self.assertRaises(ValueError),
             ):
                 gate.main()

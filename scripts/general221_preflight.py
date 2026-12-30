@@ -1,4 +1,4 @@
-"""One-shot, control-only preflight. No campaign selector or mutant status output."""
+"""Verify the preflight before one fixed partition of the general campaign."""
 
 from collections import Counter
 import base64
@@ -12,6 +12,7 @@ import tempfile
 import tomllib
 import xml.etree.ElementTree as ET
 
+import general221_campaign as campaign
 from general221_worker import CONTROL, STEMS, TESTS
 from native221_campaign import bind_image, classify
 from native221_preflight import (
@@ -31,7 +32,8 @@ BASE = "9d5b9eae6f2961e93629cd124aa6e4e1e83e1022"
 INPUT = "quality/general221-inputs.json"
 PIN = "88cc99fedfd4c14ce3a918c3448cd39b2f59d0c3e054445b4db0694c2d961369"
 COUNTS = dict(zip(STEMS, (408, 609, 1476)))
-PARENT = "48a60592045ba1358aa636a00b14b4ebf27710bb"
+PARENT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
+FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
 INVENTORY_SHA = "14c5f8c8ed57e6c58a6f595e99172671d4a8df20e7f4c29dc7f5496a9e249f64"
 # test_resources imports these helpers at collection time.
@@ -44,6 +46,10 @@ CHANGES = {
     "scripts/general221_preflight.py",
     "scripts/general221_worker.py",
     "scripts/test_general221.py",
+}
+CAMPAIGN = (CHANGES - {INPUT}) | {
+    "scripts/native221_campaign.py",
+    "scripts/general221_campaign.py",
 }
 INITIAL = {
     INPUT,
@@ -148,11 +154,14 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == PARENT
-        and git("show", "-s", "--format=%P", PARENT).decode().strip() == BASE
-        and set(git("diff", "--name-only", BASE, PARENT).decode().splitlines())
+        and git("show", "-s", "--format=%P", PARENT).decode().strip() == FIRST
+        and git("show", "-s", "--format=%P", FIRST).decode().strip() == BASE
+        and set(git("diff", "--name-only", BASE, FIRST).decode().splitlines())
         == INITIAL
-        and set(git("diff", "--name-only", PARENT, "HEAD").decode().splitlines())
+        and set(git("diff", "--name-only", FIRST, PARENT).decode().splitlines())
         == CHANGES
+        and set(git("diff", "--name-only", PARENT, "HEAD").decode().splitlines())
+        == CAMPAIGN
         and not git("diff", "--name-only", "HEAD"),
         "unexpected revision",
     )
@@ -160,7 +169,7 @@ def verify_inputs():
     info = json.loads((ROOT / INPUT).read_bytes(), object_pairs_hook=unique_object)
     require(info["parent"] == BASE, "wrong candidate")
     files = info["files"].copy()
-    for path in INITIAL | CHANGES:
+    for path in INITIAL | CHANGES | CAMPAIGN:
         files[path] = sha(git("show", "HEAD:" + path))
     for path, digest in files.items():
         verify_member(ROOT, path, digest)
@@ -270,7 +279,7 @@ def collect_inventory(name, pairs):
     return hashes, payload, inventory(rows, pairs)
 
 
-def preflight(name):
+def preflight(name, index):
     files, info, pairs, lock = verify_inputs()
     nodes = info["baseline_nodes"]
     extra = {
@@ -304,6 +313,7 @@ def preflight(name):
         {"manifest": files, "generated_hashes": hashes},
         payload,
         STEMS,
+        selection_ids=campaign.partition(diffs, index),
     )
     clean = isolated(name, "clean", identity="")
     checked = classify(clean, "clean", "", nodes)
@@ -348,15 +358,17 @@ def main():
     if sys.argv[1:] == ["--cleanup"]:
         cleanup(name)
         return
+    part = os.environ.get("GENERAL_PART", "")
     require(
-        sys.argv[1:] == ["--preflight"]
+        part in tuple(map(str, range(campaign.PARTS)))
+        and sys.argv[1:] == ["--campaign"]
         and os.environ.get("APPROVED_PARENT") == PARENT
         and os.environ["GITHUB_EVENT_NAME"] == "push"
         and os.environ["GITHUB_REF"] == "refs/heads/tmp/native221-catalogue"
         and os.environ["GITHUB_REPOSITORY"] == "JacoboGGLeon/agentic_systems",
         "wrong invocation",
     )
-    receipt = preflight(name)
+    receipt = preflight(name, int(part))
     cleanup(name)
     receipt["containers_remaining"] = 0
     with (Path(os.environ["RUNNER_TEMP"]) / "general221-report.json").open("x") as f:
@@ -364,6 +376,15 @@ def main():
     print(
         "PASS preflight only; zero executed. Linked to smoke:",
         receipt["linked_to_smoke"],
+        flush=True,
+    )
+    nodes = json.loads((ROOT / INPUT).read_bytes())["baseline_nodes"]
+    campaign.run(
+        receipt,
+        int(part),
+        nodes,
+        lambda identity: isolated(name, "mutant", identity=identity),
+        lambda: cleanup(name),
     )
 
 

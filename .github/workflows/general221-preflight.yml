@@ -1,4 +1,4 @@
-name: General 2.2.1 isolated preflight only
+name: General 2.2.1 isolated serial campaign
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -9,15 +9,20 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.event.before == '48a60592045ba1358aa636a00b14b4ebf27710bb' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == '16d209f1d8ee9209df68a607f6e275b60c5031cb' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        part: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -28,23 +33,22 @@ jobs:
           python3 -B scripts/test_native221_preflight.py
           python3 -B scripts/test_native221_campaign.py
           python3 -B scripts/test_general221.py
-      - name: Verify original, syntax inventory, clean dispatch and failure sentinel
+      - name: Verify preflight and run one fixed partition once
+        timeout-minutes: 110
         env:
+          GENERAL_PART: ${{ matrix.part }}
           APPROVED_PARENT: ${{ github.event.before }}
-        run: python3 -B scripts/general221_preflight.py --preflight
+        run: python3 -B scripts/general221_preflight.py --campaign
       - name: Verify owned container cleanup
         if: always()
         run: python3 -B scripts/general221_preflight.py --cleanup
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: general221-preflight
-          path: ${{ runner.temp }}/general221-report.json
-          retention-days: 7
-          if-no-files-found: error
-      - if: failure()
+      - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: general221-preflight-diagnostic
-          path: ${{ runner.temp }}/native221-diagnostic.json
-          retention-days: 7
-          if-no-files-found: warn
+          name: general221-part-${{ matrix.part }}
+          path: |
+            ${{ runner.temp }}/general221-report.json
+            ${{ runner.temp }}/general221-ledger.jsonl
+            ${{ runner.temp }}/native221-diagnostic.json
+          retention-days: 14
+          if-no-files-found: error

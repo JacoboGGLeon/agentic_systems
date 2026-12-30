@@ -53,7 +53,14 @@ def selection(receipt):
     return cases
 
 
-def bind_image(name, receipt, payload, stems=("_tools", "_context", "_doctor")):
+def bind_image(
+    name,
+    receipt,
+    payload,
+    stems=("_tools", "_context", "_doctor"),
+    *,
+    selection_ids=None,
+):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         folder = root / "policy/project/src/agentic_systems"
@@ -67,6 +74,10 @@ def bind_image(name, receipt, payload, stems=("_tools", "_context", "_doctor")):
                 raise RuntimeError("instrumented source drift")
             (folder / (stem + ".py")).write_bytes(data)
             sources["agentic_systems/" + stem + ".py"] = sha(data)
+        if selection_ids is not None:
+            (root / "policy/general221-selection.json").write_text(
+                json.dumps(list(selection_ids))
+            )
         (root / "policy/execution.json").write_text(
             json.dumps(
                 dict(sdk_root="/opt/project/src", sources=sources, generation=False)

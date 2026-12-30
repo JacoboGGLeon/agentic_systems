@@ -1,4 +1,4 @@
-"""Preflight-only entry point for the isolated CPython 3.14.8 worker."""
+"""General campaign entry point for the isolated CPython 3.14.8 worker."""
 
 import json
 import os
@@ -33,7 +33,15 @@ def validate_request(request):
     if phase in ("clean", "forced") and set(request) == {"phase", "nonce", "identity"}:
         if request["identity"] == ("" if phase == "clean" else "fail"):
             return phase
-    raise ValueError("Preflight only. Variant selection is forbidden.")
+    if (
+        phase == "mutant"
+        and set(request) == {"phase", "nonce", "identity"}
+        and request["identity"]
+    ):
+        selected = json.loads((POLICY / "general221-selection.json").read_bytes())
+        if isinstance(request["identity"], str) and request["identity"] in selected:
+            return phase
+    raise ValueError("Unexpected phase or variant outside partition")
 
 
 def controls(request, diag):
@@ -47,6 +55,7 @@ def controls(request, diag):
             super().__init__(request["identity"])
             self.current = None
             self.calls = {}
+            self.mismatch = False
 
         def pytest_runtest_setup(self, item):
             self.current = Path(item.path).stem + "::" + item.name
@@ -60,7 +69,7 @@ def controls(request, diag):
                 try:
                     return super().started(code, offset)
                 except RuntimeError:
-                    self.hits += 1  # Remain invalid even if a test catches the error.
+                    self.mismatch = True  # Fail even if a test catches the error.
                     raise
             src = Path(code.co_filename)
             if src.parent == ROOT and src.stem in STEMS and self.current:
@@ -71,8 +80,10 @@ def controls(request, diag):
 
     probe = Probe()
     phase = request["phase"]
-    targets = TESTS if phase == "clean" else [TESTS[0] + "::" + CONTROL]
+    targets = TESTS if phase != "forced" else [TESTS[0] + "::" + CONTROL]
     result = measure(phase, probe, targets, diag)
+    if probe.mismatch:
+        raise RuntimeError("unexpected dispatch")
     if phase == "clean":
         result["associations"] = {k: sorted(v) for k, v in probe.calls.items()}
     return result
@@ -93,7 +104,7 @@ def run(request, diag):
     tool_identity("3.8.1")
     os.chdir(PROJECT)
     diag.stage = "guard"
-    mode = "execution" if phase in ("clean", "forced") else phase
+    mode = "execution" if phase in ("clean", "forced", "mutant") else phase
     guard = install(POLICY / (mode + ".json"), capture_denial=denial_stack)
     diag.guard = guard
     if guard.generation != (phase == "catalogue"):
@@ -116,7 +127,13 @@ def run(request, diag):
     ]
     if guard.violations or guard.import_attempts or bool(sdk) == guard.generation:
         raise RuntimeError("Guard or SDK origin mismatch")
-    if sdk and sys.modules["agentic_systems"].__version__ != "2.2.1":
+    if (
+        phase == "mutant"
+        and result["pytest_exit"] in (2, 3, 4, 5, 6)
+        and "agentic_systems" not in sys.modules
+    ):
+        result["partial_import"] = True
+    elif sdk and sys.modules["agentic_systems"].__version__ != "2.2.1":
         raise RuntimeError("Incorrect SDK")
     diag.stage = "reply"
     data = json.dumps(
