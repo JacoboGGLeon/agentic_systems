@@ -175,7 +175,7 @@ class Contracts(unittest.TestCase):
                     prepare.isolated("native221-preflight-123-1", phase)
             launch.assert_not_called()
 
-    def test_xml_requires_all_103_distinct_and_passed(self):
+    def test_xml_requires_all_104_distinct_and_passed(self):
         def report(cases):
             return {
                 "xml": base64.b64encode(
@@ -184,13 +184,13 @@ class Contracts(unittest.TestCase):
             }
 
         cases = [
-            f'<testcase classname="native" name="c{i}"></testcase>' for i in range(103)
+            f'<testcase classname="native" name="c{i}"></testcase>' for i in range(104)
         ]
         valid = "".join(cases)
         self.assertEqual(len(prepare.baseline_digest(report(valid))), 64)
         for invalid in [
             "".join(cases[:-1]),
-            cases[0] * 103,
+            cases[0] * 104,
             *[
                 valid.replace("</testcase>", f"<{kind}/></testcase>", 1)
                 for kind in ("skipped", "error", "failure")

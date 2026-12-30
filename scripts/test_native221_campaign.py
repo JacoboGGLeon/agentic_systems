@@ -65,7 +65,7 @@ class Controls(unittest.TestCase):
     def test_single_worker_ledger(self, _):
         state = {"cases": []}
         order = []
-        selected = {str(i): str(i) for i in range(1)}
+        selected = {str(i): str(i) for i in range(21)}
 
         def execute(phase, identity):
             if phase == "mutant":
@@ -82,7 +82,7 @@ class Controls(unittest.TestCase):
 
         campaign.run_once(state, selected, ["sample::test"], execute, save)
         self.assertEqual(order, list(selected))
-        self.assertEqual(state["counts"], {"SURVIVED": 1})
+        self.assertEqual(state["counts"], {"SURVIVED": 21})
         with self.assertRaises(RuntimeError):
             campaign.run_once(state, selected, ["sample::test"], execute, save)
 
@@ -97,7 +97,7 @@ class Controls(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             campaign.run_once(
                 state,
-                {str(i): str(i) for i in range(1)},
+                {str(i): str(i) for i in range(21)},
                 ["sample::test"],
                 execute,
                 lambda: None,

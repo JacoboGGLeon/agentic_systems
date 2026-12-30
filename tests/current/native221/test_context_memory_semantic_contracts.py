@@ -8,6 +8,7 @@ import threading
 import pytest
 
 import agentic_systems as toolkit
+from test_native_adaptation_contracts import diagnostic
 from agentic_systems import _context as semantic
 
 
@@ -54,7 +55,9 @@ def test_context_constructor_and_all_returned_data_are_detached():
     "sources", [[], ["synthetic"], ("",), (None,), (1,), ("synthetic", "")]
 )
 def test_context_rejects_invalid_explicit_source_identifiers(sources):
-    with pytest.raises(TypeError):
+    with diagnostic(
+        TypeError, "Context sources must be a tuple of nonempty source identifiers"
+    ):
         toolkit.Context({}, sources=sources)
 
 
@@ -62,8 +65,13 @@ def test_context_rejects_invalid_explicit_source_identifiers(sources):
     "data", [[], (), "not-a-dictionary", None, {1: "non-string-key"}]
 )
 def test_context_rejects_non_dictionary_or_invalid_json_data(data):
-    with pytest.raises(TypeError):
-        toolkit.Context(data)
+    # Values rejected by JSON validation fail before the top-level shape check.
+    if isinstance(data, list):
+        with diagnostic(TypeError, "Context data must be a JSON dictionary"):
+            toolkit.Context(data)
+    else:
+        with pytest.raises(TypeError):
+            toolkit.Context(data)
 
 
 def test_scope_merge_preserves_data_sources_and_parent_without_implicit_overwrite():
@@ -91,7 +99,7 @@ def test_scope_conflicts_use_typed_json_not_python_scalar_equality(
     parent = toolkit.Context({"value": parent_value})
     local = toolkit.Context({"value": local_value})
     before = parent.to_dict()
-    with pytest.raises(ValueError):
+    with diagnostic(ValueError, "Conflicting Context key: value"):
         semantic._scope_context(parent, local)
     assert parent.to_dict() == before
 
@@ -112,7 +120,7 @@ def test_scoped_lineage_is_exactly_last_eight_detached_observations():
 
 @pytest.mark.parametrize("capacity", [0, -1, True, 1.0, "20", None])
 def test_memory_capacity_rejects_non_positive_or_non_integer_declarations(capacity):
-    with pytest.raises(ValueError):
+    with diagnostic(ValueError, "Memory capacity must be a positive integer"):
         toolkit.Memory(capacity=capacity)
 
 
@@ -162,7 +170,7 @@ def test_memory_rejects_non_run_result_without_changing_history():
     memory = toolkit.Memory()
     memory.remember(result("before"))
     before = memory.read()
-    with pytest.raises(TypeError):
+    with diagnostic(TypeError, "Memory remembers public RunResult values"):
         memory.remember({"data": {}, "ok": True})
     assert memory.read() == before
 
@@ -238,3 +246,18 @@ def test_concurrent_local_scopes_do_not_share_mutable_memory_views():
         assert first.result(timeout=5) == ["synthetic-root", "synthetic-scope-a"]
         assert second.result(timeout=5) == ["synthetic-root", "synthetic-scope-b"]
     assert [entry["execution_id"] for entry in memory.read()] == ["synthetic-root"]
+
+
+def test_fresh_context_owns_its_history_even_with_inherited_defaults():
+    # Use a distinct subclass so no live context or base class is patched.
+    # A missing instance field would expose evidence from the class instead.
+    class PriorDefaults(toolkit.Context):
+        _episodes = '[{"execution_id":"prior-episode"}]'
+        _lineage = '[{"execution_id":"prior-run"}]'
+
+    fresh = PriorDefaults({"quantity": 6})
+    assert fresh.episodes == []
+    assert fresh.lineage == []
+    assert fresh.fingerprint == toolkit.Context({"quantity": 6}).fingerprint
+    inherited = semantic._scope_context(fresh, None)
+    assert inherited.to_dict() == fresh.to_dict()

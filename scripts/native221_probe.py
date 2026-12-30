@@ -61,7 +61,7 @@ def exercise(request, diag):
 
     phase = request["phase"]
     identity = request["identity"]
-    policy = json.loads(Path("/opt/native221-doctor.json").read_bytes())
+    policy = json.loads(Path("/opt/native221-context.json").read_bytes())
     if not (
         (phase == "clean" and identity == "")
         or (phase == "forced" and identity == "fail")
