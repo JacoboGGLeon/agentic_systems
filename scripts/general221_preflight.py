@@ -47,7 +47,8 @@ OPTIONS_PARENT = "f75b7705ae3637fee46d19e5f0fb6e85e0ff96ed"
 ENGINE_PARENT = "a50d5506178fdbd26e06e711954e5426fc143c1d"
 TRACE_PARENT = "8ff2ff9942e7a8d688b5f0351c00079d9a5cdecf"
 SERVER_PARENT = "3fadb70c56dafabac5ff44aba9b54e76379d1880"
-APPROVED = "5157259540b2dc5daedd46dc12ad0f88d7b7705a"
+INVARIANTS_PARENT = "5157259540b2dc5daedd46dc12ad0f88d7b7705a"
+APPROVED = "09ed12759d879802692db200b21760dade504eda"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -181,7 +182,10 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == SERVER_PARENT
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip()
+        == INVARIANTS_PARENT
+        and git("show", "-s", "--format=%P", INVARIANTS_PARENT).decode().strip()
+        == SERVER_PARENT
         and git("show", "-s", "--format=%P", SERVER_PARENT).decode().strip()
         == TRACE_PARENT
         and git("show", "-s", "--format=%P", TRACE_PARENT).decode().strip()
@@ -230,7 +234,15 @@ def verify_inputs():
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
         and set(
-            git("diff", "--name-only", SERVER_PARENT, APPROVED).decode().splitlines()
+            git("diff", "--name-only", INVARIANTS_PARENT, APPROVED)
+            .decode()
+            .splitlines()
+        )
+        == (updates - {policy["tests"]}) | {"tests/focal221/test_run_invariants.py"}
+        and set(
+            git("diff", "--name-only", SERVER_PARENT, INVARIANTS_PARENT)
+            .decode()
+            .splitlines()
         )
         == (updates - {policy["tests"]}) | {"tests/focal221/test_server_declaration.py"}
         and set(
