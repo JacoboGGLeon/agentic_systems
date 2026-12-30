@@ -1,4 +1,4 @@
-name: General 2.2.1 isolated focal runtime translation
+name: General 2.2.1 isolated focal actor lease
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.event.before == 'cfaf87cab08238255602e58cbc11e51b9ed5604d' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == '4933c1c8c869c1bc242b4ae9c63a5a4b53044083' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -17,7 +17,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 24
+          fetch-depth: 25
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -40,7 +40,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: general221-focal-translation
+          name: general221-focal-lease
           path: |
             ${{ runner.temp }}/general221-report.json
             ${{ runner.temp }}/general221-ledger.jsonl
