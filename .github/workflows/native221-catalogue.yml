@@ -1,4 +1,4 @@
-name: Native 2.2.1 isolated 222 single attempt
+name: Native 2.2.1 Tools and Skills 53 single attempt
 on:
   push:
     branches: ['tmp/native221-catalogue']
@@ -9,15 +9,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   campaign:
-    if: github.event.before == 'ae4f81ad2b3cfccb76b814efbffc13b00f3a1efc' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    if: github.event.before == 'a7c87753fc36a19bfa8be5294d2eb03655cc5f04' && github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 5
+          fetch-depth: 6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -28,7 +28,7 @@ jobs:
           python3 -B scripts/test_native221_preflight.py
           python3 -B scripts/test_native221_catalogue.py
           python3 -B scripts/test_native221_campaign.py
-      - name: Verify baseline, instrumented controls and 222 sequential cases
+      - name: Verify baseline, instrumented controls and 53 sequential cases
         env:
           APPROVED_PARENT: ${{ github.event.before }}
         run: python3 -B scripts/native221_preflight.py --campaign

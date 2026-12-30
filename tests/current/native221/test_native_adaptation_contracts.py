@@ -1,5 +1,6 @@
 """Explicit legacy loading and native execution; no external transport."""
 
+from contextlib import contextmanager
 import gc
 import inspect
 import sys
@@ -8,6 +9,18 @@ from pydantic import BaseModel, ConfigDict, Field
 import pytest
 
 import agentic_systems as toolkit
+
+
+@contextmanager
+def diagnostic(kind, message):
+    """Pin caller-visible 2.2 diagnostics separately from business outcomes.
+
+    Exact args preserve spelling of identifiers, file names and remediation.
+    An intentional copy edit requires review, not a change to the public API.
+    """
+    with pytest.raises(kind) as caught:
+        yield
+    assert caught.value.args == (message,)
 
 
 def loaded_modules():
@@ -28,7 +41,7 @@ def test_load_requires_both_explicit_files_before_executing_code(tmp_path, missi
         'raise AssertionError("must not execute")\n', encoding="utf-8"
     )
     before = loaded_modules()
-    with pytest.raises(ValueError):
+    with diagnostic(ValueError, "Skill requires SKILL.md and skill.py"):
         toolkit.load_skill(tmp_path)
     assert not (loaded_modules() - before)
 
@@ -47,7 +60,12 @@ def test_failed_legacy_factory_removes_only_its_new_module_registration(
     (tmp_path / "SKILL.md").write_text("# Synthetic legacy fixture\n", encoding="utf-8")
     (tmp_path / "skill.py").write_text(body, encoding="utf-8")
     before = loaded_modules()
-    with pytest.raises(error):
+    message = (
+        "skill.py must define build_skill()"
+        if error is ValueError
+        else "build_skill must return skill(...)"
+    )
+    with diagnostic(error, message):
         toolkit.load_skill(tmp_path)
     assert not (loaded_modules() - before)
 
@@ -110,7 +128,10 @@ def test_contextual_schema_mismatch_is_rejected_at_public_tool_declaration():
         calls.append(True)
         return {"total_cents": 0}
 
-    with pytest.raises(TypeError):
+    with diagnostic(
+        TypeError,
+        "A single-parameter Tool with input_schema receives that Pydantic model; annotate the parameter accordingly",
+    ):
         toolkit.tool(incompatible, input_schema=Quantity, output_schema=Total)
     assert calls == []
 
@@ -123,7 +144,12 @@ def test_injected_context_declaration_requires_keyword_only_and_context_type(kin
     def untyped(quantity: int, *, context) -> dict:
         return {"total_cents": quantity}
 
-    with pytest.raises(TypeError):
+    message = (
+        "Injected Tool context must be keyword-only"
+        if kind == "positional-context"
+        else "Injected Tool context must be annotated with Context"
+    )
+    with diagnostic(TypeError, message):
         toolkit.tool(positional if kind == "positional-context" else untyped)
 
 
@@ -180,3 +206,58 @@ def test_public_graph_tool_does_not_treat_state_context_as_business_input_or_sem
     for run in tools:
         assert "context" not in run.meta["input"]
         assert run.tool_events[0].input == {"quantity": 6}
+
+
+def test_reject_non_path_before_module_registration():
+    before = loaded_modules()
+    with diagnostic(TypeError, "load_skill accepts a filesystem path"):
+        toolkit.load_skill(object())
+    assert not (loaded_modules() - before)
+
+
+def test_tool_failure_outside_graph_preserves_business_reason():
+    @toolkit.tool
+    def quote(quantity: int) -> dict:
+        raise ValueError("Tokyo quantity must be positive")
+
+    with pytest.raises(RuntimeError) as caught:
+        quote({"quantity": -1})
+    assert "Tokyo quantity must be positive" in str(caught.value)
+
+
+@pytest.mark.parametrize("quantity", [6, -1])
+def test_graph_retains_the_latest_tool_outcome_once_even_on_failure(quantity):
+    # Check the execution cursor at the Tool boundary, before Graph reduces
+    # children by ID. A duplicate child can otherwise mask a lost cursor.
+    from agentic_systems._context import _active_execution
+
+    observed = []
+
+    @toolkit.tool
+    def quote(quantity: int) -> dict:
+        if quantity <= 0:
+            raise ValueError("Tokyo quantity must be positive")
+        return {"total_cents": quantity * 4410}
+
+    def price(state: Basket) -> dict:
+        delta = quote({"quantity": state.quantity})
+        scope = _active_execution.get()
+        observed.append((scope.last_result, tuple(scope.child_results)))
+        return delta
+
+    graph = toolkit.Graph(Basket)
+    graph.add_node("price", price)
+    graph.add_edge(toolkit.START, "price")
+    graph.add_edge("price", toolkit.END)
+    report = toolkit.System("bakery", graph=graph).run(
+        {"quantity": quantity, "context": {}}
+    )
+    assert len(observed) == 1
+    latest, children = observed[0]
+    assert len(children) == 1 and latest is children[0]
+    assert latest.ok is (quantity > 0)
+    assert sum(run.execution_id == latest.execution_id for run in report.walk()) == 1
+    if quantity > 0:
+        assert report.ok and report.data["total_cents"] == 26460
+    else:
+        assert "Tokyo quantity must be positive" in str(latest.errors)

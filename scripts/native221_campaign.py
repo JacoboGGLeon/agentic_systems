@@ -13,6 +13,7 @@ from xml.etree import ElementTree as ET
 
 POLICY = Path(__file__).resolve().parents[1] / "quality/native221-selected.json"
 POLICY_SHA = "ab44b3f294b2d8812b65479bd7356f39f2ee021a97c988050bfdffa44ea2254f"
+FOCUS_SHA = "1cb807a742fb9874e38e37ed69f21149e53fe9d21f4eb3f9f256fbbb82e92cb4"
 CONTROL = "test_context_memory_semantic_contracts::test_public_fingerprint_is_canonical_compact_ordered_unicode_json"
 
 
@@ -40,7 +41,16 @@ def selection(receipt):
         )
     ):
         raise RuntimeError("catalogue drift")
-    return selected
+    focus = (POLICY.parent / "native221-tools53.json").read_bytes()
+    if sha(focus) != FOCUS_SHA:
+        raise RuntimeError("unreviewed focus")
+    cases = json.loads(focus)["selected"]
+    if len(cases) != 53 or any(
+        not key.startswith("agentic_systems._tools.") or selected.get(key) != digest
+        for key, digest in cases.items()
+    ):
+        raise RuntimeError("unexpected scope")
+    return cases
 
 
 def bind_image(name, receipt, payload):
@@ -142,7 +152,7 @@ def classify(reply, phase, identity, nodes):
 
 
 def run_once(state, selected, nodes, execute, save):
-    if state["cases"] or len(selected) != 222:
+    if state["cases"] or len(selected) != 53:
         raise RuntimeError("nonempty ledger or incorrect scope")
     for phase, identity in (("clean", ""), ("forced", "fail")):
         start = time.monotonic()
@@ -163,7 +173,7 @@ def run_once(state, selected, nodes, execute, save):
         finally:
             record["seconds"] = round(time.monotonic() - start, 3)
             save()
-        print(f"{index}/222 {record['status']} {record['seconds']}s", flush=True)
+        print(f"{index}/53 {record['status']} {record['seconds']}s", flush=True)
     state["complete"] = True
     state["counts"] = dict(Counter(row["status"] for row in state["cases"]))
     save()
@@ -176,6 +186,7 @@ def campaign(name, receipt, payload, nodes, isolated):
     state = dict(
         commit=receipt["commit"],
         policy_sha256=POLICY_SHA,
+        focus_sha256=FOCUS_SHA,
         run=os.environ["GITHUB_RUN_ID"],
         workers=1,
         attempt=1,

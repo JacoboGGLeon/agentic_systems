@@ -212,7 +212,8 @@ def bounded_start(name, request):
         process.stderr.close()
 
 
-PARENT = "ae4f81ad2b3cfccb76b814efbffc13b00f3a1efc"
+PARENT = "a7c87753fc36a19bfa8be5294d2eb03655cc5f04"
+PREFLIGHT = "ae4f81ad2b3cfccb76b814efbffc13b00f3a1efc"
 DIAGNOSTICS = "47c9af2ff174e260c4f3047e5eeb8e786466f763"
 FIRST = "1d577ac1192c62b43bef1a702d1d816b079c41e8"
 BASE = "d78980791afb77f860815b0683c346d24f5a2bbc"
@@ -241,25 +242,31 @@ def verify_inputs():
     if (
         git("rev-parse", "HEAD") != os.environ["GITHUB_SHA"]
         or git("show", "-s", "--format=%P", "HEAD") != PARENT
-        or git("show", "-s", "--format=%P", PARENT) != DIAGNOSTICS
+        or git("show", "-s", "--format=%P", PARENT) != PREFLIGHT
+        or git("show", "-s", "--format=%P", PREFLIGHT) != DIAGNOSTICS
         or git("show", "-s", "--format=%P", DIAGNOSTICS) != FIRST
         or git("show", "-s", "--format=%P", FIRST) != BASE
         or set(git("diff", "--name-only", PARENT, "HEAD").splitlines())
         != {
             ".github/workflows/native221-catalogue.yml",
             "quality/native221-bindings.json",
-            "quality/native221-selected.json",
+            "quality/native221-tools53.json",
             "scripts/native221_campaign.py",
             "scripts/native221_probe.py",
-            "scripts/native221_worker.py",
             "scripts/native221_preflight.py",
+            "scripts/test_native221_preflight.py",
+            "tests/current/native221/test_native_adaptation_contracts.py",
+            "tests/current/native221/test_native_skill_metadata_contracts.py",
             "scripts/test_native221_campaign.py",
         }
-        or git(
-            "diff", "--name-only", BASE, "HEAD", "--", "src", "tests", "pyproject.toml"
-        )
+        or git("diff", "--name-only", BASE, "HEAD", "--", "src", "pyproject.toml")
     ):
         raise RuntimeError("unreviewed source revision")
+    if set(git("diff", "--name-only", BASE, "HEAD", "--", "tests").splitlines()) != {
+        "tests/current/native221/test_native_adaptation_contracts.py",
+        "tests/current/native221/test_native_skill_metadata_contracts.py",
+    }:
+        raise RuntimeError("unreviewed tests")
     manifest = json.loads((ROOT / "quality/native221-bindings.json").read_bytes())
     for path, h in manifest.items():
         verify_member(ROOT, path, h)
@@ -330,7 +337,7 @@ def build(root, tag, manifest):
             "scripts/native221_offline.py",
             "quality/native221-mutmut.json",
             "scripts/native221_probe.py",
-            "quality/native221-selected.json",
+            "quality/native221-tools53.json",
         ):
             target = policy / Path(path).name
         else:
@@ -421,8 +428,8 @@ def baseline_digest(response):
         raise ValueError("unsafe XML")
     cases = ET.fromstring(data).findall(".//testcase")
     if (
-        len(cases) != 93
-        or len({(c.attrib["classname"], c.attrib["name"]) for c in cases}) != 93
+        len(cases) != 100
+        or len({(c.attrib["classname"], c.attrib["name"]) for c in cases}) != 100
         or any(
             any(c.find(k) is not None for k in ("error", "failure", "skipped"))
             for c in cases
@@ -462,10 +469,10 @@ def main():
     )
     if (
         sha("\n".join(nodes).encode())
-        != "e9b166970f3f63a7878f2b739efc5e002be2937b6b4b7847870d696e5f379def"
+        != "7623d1f65c7b3d7181dc1bef0744ab9ba42f5ec97c591deff9ae46b04f10fed7"
     ):
         raise RuntimeError("baseline node identity drift")
-    print("Baseline 93 passed. Starting syntax inventory only.", flush=True)
+    print("Baseline 100 passed. Starting syntax inventory only.", flush=True)
     result = isolated(name, "catalogue")
     rows = result["rows"]
     if (
@@ -500,7 +507,7 @@ def main():
         manifest=manifest,
         baseline_xml_sha256=baseline,
         offline_profile=response["offline_profile"],
-        passed=93,
+        passed=100,
         generated_hashes=result["generated_hashes"],
         guard_events=0,
         inventory={r["id"]: sha(r["diff"].encode()) for r in rows},

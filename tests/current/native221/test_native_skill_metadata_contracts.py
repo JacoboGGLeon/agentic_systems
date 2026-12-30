@@ -5,7 +5,7 @@ import json
 import pytest
 
 import agentic_systems as toolkit
-from test_native_adaptation_contracts import Quantity, Total
+from test_native_adaptation_contracts import Quantity, Total, diagnostic
 
 
 @pytest.fixture
@@ -165,7 +165,7 @@ class AnonymousQuote:
 def test_callable_without_function_name_requires_explicit_native_identity():
     callable_ = AnonymousQuote()
     assert not hasattr(callable_, "__name__")
-    with pytest.raises(ValueError):
+    with diagnostic(ValueError, "Tool name is required"):
         toolkit.tool(callable_, input_schema=Quantity, output_schema=Total)
     named = toolkit.tool(
         callable_, name="named-quote", input_schema=Quantity, output_schema=Total
@@ -179,7 +179,9 @@ def test_skill_textual_fields_reject_non_strings_without_running_tools(
     operations, field
 ):
     quote, budget, calls = operations
-    with pytest.raises(TypeError):
+    with diagnostic(
+        TypeError, "Skill description, instructions and version must be strings"
+    ):
         toolkit.skill(name="synthetic-invalid", tools=(quote, budget), **{field: 1})
     assert calls == []
 
@@ -188,9 +190,9 @@ def test_skill_rejects_duplicate_identity_and_non_native_tools_before_execution(
     operations,
 ):
     quote, _, calls = operations
-    with pytest.raises(ValueError):
+    with diagnostic(ValueError, "Duplicate Tool identity in Skill"):
         toolkit.skill(name="synthetic-duplicate", tools=(quote, quote))
-    with pytest.raises(TypeError):
+    with diagnostic(TypeError, "Skills contain @tool operations"):
         toolkit.skill(name="synthetic-nonnative", tools=(lambda: {},))
     assert calls == []
 
@@ -203,8 +205,9 @@ def test_invalid_schema_classes_are_rejected_without_executing_callable(field):
         calls.append(True)
         return {"value": value}
 
-    with pytest.raises(TypeError):
-        toolkit.tool(identity, **{field: dict})
+    for invalid in (dict, Quantity(quantity=1)):
+        with diagnostic(TypeError, "Tool schemas must be Pydantic model classes"):
+            toolkit.tool(identity, **{field: invalid})
     assert calls == []
 
 
@@ -246,4 +249,26 @@ def test_native_tuple_indices_slices_and_order(operations):
         selected[2]
     with pytest.raises(TypeError):
         selected[0] = budget
+    assert calls == []
+
+
+def test_skill_requires_nonblank_identity(operations):
+    quote, budget, calls = operations
+    with diagnostic(ValueError, "Skill name is required"):
+        toolkit.skill(name="  ", tools=(quote, budget))
+    assert calls == []
+
+
+def test_reject_async_callable_at_declaration():
+    async def quote(quantity: int) -> dict:
+        raise AssertionError("declaration must never invoke business logic")
+
+    with diagnostic(TypeError, "A Tool wraps a synchronous deterministic callable"):
+        toolkit.tool(quote)
+
+
+def test_tool_rejects_untyped_context_before_execution(operations):
+    quote, _, calls = operations
+    with diagnostic(TypeError, "Tool context must be a Context or None"):
+        quote.run({"quantity": 6}, context={"price": 1})
     assert calls == []
