@@ -1,14 +1,23 @@
 {
   "ledger": "beb58b9502bc26b8eddaad5ae5df73d0d0125313da01bbb407daac6f4558bd52",
   "nodes": [
-    "test_server_inspection::test_inspection_replaces_engine_endpoint_and_detaches_public_configuration"
+    "test_result_integrity_remaining::test_nested_pydantic_model_nonfinite_values_rejected",
+    "test_result_integrity_remaining::test_pydantic_nested_nonfinite_values_rejected[nested0]",
+    "test_result_integrity_remaining::test_pydantic_nested_nonfinite_values_rejected[nested1]",
+    "test_result_json::test_finite_model_values_use_json_serializer_and_keep_scalar_types",
+    "test_result_json::test_serializer_cannot_hide_nonfinite_numbers_in_later_tuple_rows[-inf]",
+    "test_result_json::test_serializer_cannot_hide_nonfinite_numbers_in_later_tuple_rows[inf]",
+    "test_result_json::test_serializer_cannot_hide_nonfinite_numbers_in_later_tuple_rows[nan]"
   ],
-  "reuse": [],
+  "reuse": [
+    "tests/current/test_result_integrity_remaining.py::test_pydantic_nested_nonfinite_values_rejected",
+    "tests/current/test_result_integrity_remaining.py::test_nested_pydantic_model_nonfinite_values_rejected"
+  ],
   "selected": {
-    "agentic_systems._configuration.x\u01c1_Server\u01c1inspect__mutmut_6": "82bacef3d7b1d7cdc2a5eec82f6cbad0ec954803a9f4ef3b7f2b9d2f0d75a5cd",
-    "agentic_systems._configuration.x\u01c1_Server\u01c1inspect__mutmut_7": "5bab3a15ea8af369acfa5de29814013133f40fb9e615d3f55eb10b17462bef30",
-    "agentic_systems._configuration.x\u01c1_Server\u01c1inspect__mutmut_8": "6907e14f8b5560bb91890b9e00a418576ee9c87fe9d4b4376a74383e88831eb9"
+    "agentic_systems._results.x__json__mutmut_13": "638ae35d081e6176c6ab4dd77a0c45c701c02bda7d7563cc2d46097b23b7d931",
+    "agentic_systems._results.x__json__mutmut_7": "cfc875d5fe17beef445a00467219e75f4cd8cd9e1852e621aebf9fc2b4a47025",
+    "agentic_systems._results.x__json__mutmut_8": "d343c71d08921a672c766a1f49a2f9174279250a8fc65dc1f54eafcfe37c6540"
   },
-  "source": "ea7fe5f6b715ce034e3e3f9385768706a751a3a475f7a12f56d1a45fe47244f1",
-  "tests": "tests/focal221/test_server_inspection.py"
+  "source": "7bcc483d42b9e082e62ec781841b61201e64fce4ad80c9ff32b4b088debed967",
+  "tests": "tests/focal221/test_result_json.py"
 }
