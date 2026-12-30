@@ -61,7 +61,8 @@ EXPORT_PARENT = "99935a46282687c28b5f986ab1249d35915b8c5a"
 INSPECTION_PARENT = "674f8b6b5ba1f9b2402c6578ed634d815b4d28ad"
 ARTIFACT_PARENT = "8e13e6c3eaf5544bb241648aa9f645084c54d82d"
 POLICY_PARENT = "d8f8278a36b2bd1557e197e9cfb3a85d097c1e5e"
-APPROVED = "64000cdfad2c7ac01be23fdabd53b52049a0185a"
+PROMPT_PARENT = "64000cdfad2c7ac01be23fdabd53b52049a0185a"
+APPROVED = "8e7ef413a669acb591596c127ce2dc6a394d106b"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -195,7 +196,9 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == POLICY_PARENT
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == PROMPT_PARENT
+        and git("show", "-s", "--format=%P", PROMPT_PARENT).decode().strip()
+        == POLICY_PARENT
         and git("show", "-s", "--format=%P", POLICY_PARENT).decode().strip()
         == ARTIFACT_PARENT
         and git("show", "-s", "--format=%P", ARTIFACT_PARENT).decode().strip()
@@ -272,7 +275,13 @@ def verify_inputs():
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
         and set(
-            git("diff", "--name-only", POLICY_PARENT, APPROVED).decode().splitlines()
+            git("diff", "--name-only", PROMPT_PARENT, APPROVED).decode().splitlines()
+        )
+        == (updates - {policy["tests"]}) | {"tests/focal221/test_prompt_budget.py"}
+        and set(
+            git("diff", "--name-only", POLICY_PARENT, PROMPT_PARENT)
+            .decode()
+            .splitlines()
         )
         == (updates - {policy["tests"]}) | {"tests/focal221/test_policy_validation.py"}
         and set(
