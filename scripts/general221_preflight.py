@@ -39,7 +39,8 @@ START = "faf4c0b4a02db2907674c6422c8ae715bc2f186d"
 FENCE = "1574ba7506af004fa2f2f7f23613d9b026141328"
 PREFLIGHT = "16d209f1d8ee9209df68a607f6e275b60c5031cb"
 FIVE = "341c57d033181844fd980f532829b5435ae67eb8"
-APPROVED = "51f5b881945162faa0a03ebc7b2daf35d6b6746c"
+LINEAGE = "51f5b881945162faa0a03ebc7b2daf35d6b6746c"
+APPROVED = "fa3ec4bab7ea9a23af7257b46fe7bd6de1d9dbb1"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -163,6 +164,9 @@ def verify_inputs():
         focal.PATH,
         policy["tests"],
     }
+    prior_updates = (updates - {policy["tests"]}) | {
+        "tests/focal221/test_lineage_contract.py"
+    }
     require(
         sys.version_info[:3] == (3, 14, 8) and sys.implementation.name == "cpython",
         "python",
@@ -170,7 +174,8 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == FIVE
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == LINEAGE
+        and git("show", "-s", "--format=%P", LINEAGE).decode().strip() == FIVE
         and git("show", "-s", "--format=%P", FIVE).decode().strip() == GENERAL
         and git("show", "-s", "--format=%P", GENERAL).decode().strip() == FENCE
         and git("show", "-s", "--format=%P", FENCE).decode().strip() == PARENT
@@ -197,10 +202,13 @@ def verify_inputs():
             "scripts/general221_worker.py",
             "scripts/test_general221_focal.py",
         }
-        and set(git("diff", "--name-only", FIVE, APPROVED).decode().splitlines())
-        == updates | {"scripts/general221_worker.py", "scripts/native221_worker.py"}
+        and set(git("diff", "--name-only", FIVE, LINEAGE).decode().splitlines())
+        == prior_updates
+        | {"scripts/general221_worker.py", "scripts/native221_worker.py"}
+        and set(git("diff", "--name-only", LINEAGE, APPROVED).decode().splitlines())
+        == prior_updates
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
-        == updates
+        == updates | {"scripts/general221_worker.py"}
         and not git("diff", "--name-only", "HEAD"),
         "unexpected revision",
     )
@@ -336,7 +344,10 @@ def preflight(name, policy):
     nodes = sorted(info["baseline_nodes"] + policy["nodes"])
     extra = {
         "focal.json": json.dumps(
-            {"tests": policy["tests"], "review_ids": sorted(policy["selected"])}
+            {
+                "targets": [policy["tests"], *policy["reuse"]],
+                "review_ids": sorted(policy["selected"]),
+            }
         ).encode(),
         "general221_worker.py": (ROOT / "scripts/general221_worker.py").read_bytes(),
         "native221-mutmut.json": json.dumps(
@@ -354,7 +365,9 @@ def preflight(name, policy):
             name,
             files,
             requirements=lock,
-            project_tests=PROJECT_TESTS | {policy["tests"]},
+            project_tests=PROJECT_TESTS
+            | {policy["tests"]}
+            | {s.partition("::")[0] for s in policy["reuse"]},
             extra_files=extra,
         )
     baseline = original(

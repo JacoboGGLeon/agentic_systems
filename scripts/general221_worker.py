@@ -44,8 +44,8 @@ def validate_request(request):
     raise ValueError("Unexpected phase or variant outside partition")
 
 
-def focal_test():
-    return json.loads((POLICY / "focal.json").read_bytes())["tests"]
+def focal_tests():
+    return json.loads((POLICY / "focal.json").read_bytes())["targets"]
 
 
 def controls(request, diag):
@@ -91,7 +91,7 @@ def controls(request, diag):
     phase = request["phase"]
     targets = [TESTS[0] + "::" + CONTROL]
     if phase != "forced":
-        targets = [focal_test()]
+        targets = focal_tests()
         if phase == "clean":
             targets = [*TESTS, *targets]
     result = measure(phase, probe, targets, diag)
@@ -132,7 +132,7 @@ def run(request, diag):
         result = catalogue({path: coverage[path]}, review_ids=set(review_ids))
         result["module"] = request["module"]
     elif phase == "baseline":
-        result = baseline(diag, (*TESTS, focal_test()))
+        result = baseline(diag, (*TESTS, *focal_tests()))
     else:
         result = controls(request, diag)
     diag.stage = "postcheck"

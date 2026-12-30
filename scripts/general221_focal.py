@@ -9,8 +9,8 @@ from native221_preflight import unique_object
 from general221_campaign import validate_controls
 
 PATH = "quality/general221-focus.json"
-PIN = "59e8e0100ae6d5405a7e2f6c41e8d289710e2f66f28390250bb9622384374211"
-COUNT = 1
+PIN = "36780f7f2c28fb41d9aec371eda62ec2885d29d5ed6d632eee08c7041ddffdf6"
+COUNT = 119
 
 
 def load(root):
@@ -20,13 +20,29 @@ def load(root):
     policy = json.loads(raw, object_pairs_hook=unique_object)
     nodes = policy["nodes"]
     path = Path(policy["tests"])
+    inherited = policy["reuse"]
+    prefixes = {path.stem}
+    for selector in inherited:
+        target, _, case = selector.partition("::")
+        if (
+            target
+            not in {
+                "tests/current/test_evidence_contracts.py",
+                "tests/current/test_evidence_view_boundaries.py",
+            }
+            or not case.startswith("test_")
+            or not case.isidentifier()
+        ):
+            raise ValueError("invalid inherited selector")
+        prefixes.add(Path(target).stem)
     if (
-        path.parent != Path("tests/focal221")
+        len(inherited) != len(set(inherited))
+        or path.parent != Path("tests/focal221")
         or not path.name.startswith("test_")
         or path.suffix != ".py"
         or not nodes
         or nodes != sorted(set(nodes))
-        or not all(n.startswith(path.stem + "::") for n in nodes)
+        or not all(n.partition("::")[0] in prefixes for n in nodes)
     ):
         raise ValueError("invalid focal controls")
     return policy
