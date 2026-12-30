@@ -84,6 +84,10 @@ def catalogue():
 
 
 def baseline(diag):
+    from native221_offline import prepare_baseline
+
+    diag.stage = "offline_import"
+    profile = prepare_baseline(diag.guard)
     diag.stage = "pytest_import"
     import pytest
 
@@ -105,7 +109,10 @@ def baseline(diag):
     diag.stage = "xml" if code == 0 else "pytest"
     if code != 0 or xml.stat().st_size > 1048576:
         raise RuntimeError("native baseline failed")
-    return {"xml": base64.b64encode(xml.read_bytes()).decode()}
+    return {
+        "offline_profile": profile,
+        "xml": base64.b64encode(xml.read_bytes()).decode(),
+    }
 
 
 def run(request, diag):

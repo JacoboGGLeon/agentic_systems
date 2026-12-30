@@ -209,7 +209,8 @@ def bounded_start(name, request):
         process.stderr.close()
 
 
-PARENT = "1d577ac1192c62b43bef1a702d1d816b079c41e8"
+PARENT = "47c9af2ff174e260c4f3047e5eeb8e786466f763"
+FIRST = "1d577ac1192c62b43bef1a702d1d816b079c41e8"
 BASE = "d78980791afb77f860815b0683c346d24f5a2bbc"
 IMAGE = "python:3.14.8-slim-bookworm@sha256:ddec44f5ab04dd68aaee83d7dc9831c964a4bb9e950c89960e60760373fbf54f"
 LOCK = "quality/native221-linux.lock"
@@ -236,13 +237,14 @@ def verify_inputs():
     if (
         git("rev-parse", "HEAD") != os.environ["GITHUB_SHA"]
         or git("show", "-s", "--format=%P", "HEAD") != PARENT
-        or git("show", "-s", "--format=%P", PARENT) != BASE
+        or git("show", "-s", "--format=%P", PARENT) != FIRST
+        or git("show", "-s", "--format=%P", FIRST) != BASE
         or set(git("diff", "--name-only", PARENT, "HEAD").splitlines())
         != {
             ".github/workflows/native221-catalogue.yml",
             "quality/native221-bindings.json",
             "scripts/native221_diagnostics.py",
-            "scripts/native221_guard.py",
+            "scripts/native221_offline.py",
             "scripts/native221_worker.py",
             "scripts/native221_preflight.py",
             "scripts/test_native221_preflight.py",
@@ -270,7 +272,12 @@ def verify_inputs():
         raise RuntimeError("reference source mismatch")
     validate_lock(
         (ROOT / LOCK).read_text(),
-        {"mutmut": "3.10.0", "pytest": "9.2.0", "jsonschema": "4.26.0"},
+        {
+            "mutmut": "3.10.0",
+            "pytest": "9.2.0",
+            "jsonschema": "4.26.0",
+            "urllib3": "2.8.1",
+        },
     )
     return manifest
 
@@ -314,6 +321,7 @@ def build(root, tag, manifest):
             "scripts/native221_guard.py",
             "scripts/native221_worker.py",
             "scripts/native221_os.py",
+            "scripts/native221_offline.py",
             "quality/native221-mutmut.json",
         ):
             target = policy / Path(path).name
@@ -431,6 +439,8 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         build(Path(folder), name, manifest)
     response = isolated(name, "baseline")
+    if response.get("offline_profile") != "urllib3-2.8.1-offline-no-ipv6-probe":
+        raise RuntimeError("offline profile mismatch")
     baseline = baseline_digest(response)
     nodes = sorted(
         c.attrib["classname"].split(".")[-1] + "::" + c.attrib["name"]
@@ -475,6 +485,7 @@ def main():
         image=IMAGE,
         manifest=manifest,
         baseline_xml_sha256=baseline,
+        offline_profile=response["offline_profile"],
         passed=93,
         generated_hashes=result["generated_hashes"],
         guard_events=0,

@@ -1,6 +1,6 @@
 """Diagnostics with a closed vocabulary, no exception messages, paths or locals."""
 
-STAGES = "bootstrap os tools guard pytest_import pytest xml catalogue postcheck reply".split()
+STAGES = "bootstrap os tools guard offline_import pytest_import pytest xml catalogue postcheck reply".split()
 ERRORS = "Other SystemExit PermissionError RuntimeError TypeError ValueError OSError FileNotFoundError ImportError ModuleNotFoundError AssertionError KeyError AttributeError SyntaxError MemoryError TimeoutError Failed IndexError LookupError UnicodeDecodeError StopIteration RecursionError ExceptionGroup".split()
 DENIALS = (
     "none",
@@ -16,7 +16,7 @@ DENIALS = (
     "SDK write denied",
 )
 CHECKS = "none runtime nonroot capabilities network_namespace environment host_mounts sdk_fallback dependency_versions readonly_root external_connect DNS pids_limit memory_limit cpu_limit".split()
-FILES = "other native221_guard native221_worker native221_os _context _tools _doctor _results _grammar _langgraph test_native_adaptation_contracts test_native_skill_metadata_contracts test_context_memory_contracts test_context_memory_semantic_contracts test_doctor_dependency_contracts conftest connection socket subprocess platform tempfile pathlib ctypes requests urllib3 langsmith numpy pandas pytest _pytest packaging jsonschema pydantic langgraph importlib mutmut libcst agentic_systems httpx httpcore asyncio logging importlib_metadata ssl uuid shutil concurrent anyio warnings inspect linecache ast typing os multiprocessing sysconfig zipfile".split()
+FILES = "other native221_guard native221_offline native221_worker native221_os _context _tools _doctor _results _grammar _langgraph test_native_adaptation_contracts test_native_skill_metadata_contracts test_context_memory_contracts test_context_memory_semantic_contracts test_doctor_dependency_contracts conftest connection socket subprocess platform tempfile pathlib ctypes requests urllib3 langsmith numpy pandas pytest _pytest packaging jsonschema pydantic langgraph importlib mutmut libcst agentic_systems httpx httpcore asyncio logging importlib_metadata ssl uuid shutil concurrent anyio warnings inspect linecache ast typing os multiprocessing sysconfig zipfile".split()
 EVENTS = "none other exec os.remove os.rename os.rmdir os.mkdir os.symlink os.link subprocess.Popen os.system os.fork os.posix_spawn os.exec ctypes.dlopen socket.connect socket.connect_ex socket.getaddrinfo socket.gethostbyname socket.gethostbyaddr socket.sendto socket.bind socket.__new__ open".split()
 KINDS = "none collect setup call teardown internal other".split()
 

@@ -279,5 +279,52 @@ class DiagnosticTests(unittest.TestCase):
         )
 
 
+class OfflineImportTests(unittest.TestCase):
+    def exercise(self, mode):
+        import native221_offline as offline
+
+        guard = SimpleNamespace(generation=mode == "catalogue", violations=[])
+        modules = {"urllib3": object()} if mode == "preloaded" else {}
+        fake_socket = SimpleNamespace(has_ipv6=True)
+        dist = SimpleNamespace(version="2.8.1", locate_file=lambda path: __file__)
+
+        def load(name):
+            self.assertFalse(fake_socket.has_ipv6)
+            if mode == "error":
+                raise ImportError
+            if mode == "denied":
+                guard.violations.append("blocked")
+            modules["urllib3"] = SimpleNamespace(__file__=__file__)
+            modules[name] = SimpleNamespace(
+                __file__=__file__, HAS_IPV6=mode == "unexpected"
+            )
+            return modules[name]
+
+        with (
+            patch.object(offline, "socket", fake_socket),
+            patch.object(offline, "sys", SimpleNamespace(modules=modules)),
+            patch.object(offline, "distribution", return_value=dist),
+            patch.object(offline, "importlib", SimpleNamespace(import_module=load)),
+        ):
+            try:
+                return offline.prepare_baseline(guard)
+            finally:
+                self.assertIs(fake_socket.has_ipv6, True)
+                if mode == "denied":
+                    self.assertEqual(guard.violations, ["blocked"])
+
+    def test_scoped_import(self):
+        self.assertEqual(self.exercise("ok"), "urllib3-2.8.1-offline-no-ipv6-probe")
+
+    def test_restore_on_failed_import(self):
+        with self.assertRaises(ImportError):
+            self.exercise("error")
+
+    def test_reject_wrong_phase_cache_probe_or_denial(self):
+        for mode in ("catalogue", "preloaded", "unexpected", "denied"):
+            with self.subTest(mode=mode), self.assertRaises(RuntimeError):
+                self.exercise(mode)
+
+
 if __name__ == "__main__":
     unittest.main()
