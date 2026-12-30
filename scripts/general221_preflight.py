@@ -55,7 +55,8 @@ CHILD_PARENT = "ed74364552674fda1a28e9f0b5e9f9ac5117cf00"
 REDACT_PARENT = "916f9d96c070765e0b357e5fbda950eecfc35555"
 TRANSLATION_PARENT = "cfaf87cab08238255602e58cbc11e51b9ed5604d"
 LEASE_PARENT = "4933c1c8c869c1bc242b4ae9c63a5a4b53044083"
-APPROVED = "7f28719293d7ea2a0cd038175c558a5889003a87"
+RUNTIME_OPTIONS_PARENT = "7f28719293d7ea2a0cd038175c558a5889003a87"
+APPROVED = "f89b409cdca84a4f6170c21f9029420da4bf4ec0"
 GENERAL = "6884cf6f09737a68f4e53e8affa247171b0de94b"
 FIRST = "48a60592045ba1358aa636a00b14b4ebf27710bb"
 # Frozen ID -> diff map from preflight 52682797456.
@@ -189,7 +190,10 @@ def verify_inputs():
     require(
         git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
         and git("show", "-s", "--format=%P", "HEAD").decode().strip() == APPROVED
-        and git("show", "-s", "--format=%P", APPROVED).decode().strip() == LEASE_PARENT
+        and git("show", "-s", "--format=%P", APPROVED).decode().strip()
+        == RUNTIME_OPTIONS_PARENT
+        and git("show", "-s", "--format=%P", RUNTIME_OPTIONS_PARENT).decode().strip()
+        == LEASE_PARENT
         and git("show", "-s", "--format=%P", LEASE_PARENT).decode().strip()
         == TRANSLATION_PARENT
         and git("show", "-s", "--format=%P", TRANSLATION_PARENT).decode().strip()
@@ -254,7 +258,15 @@ def verify_inputs():
         and set(git("diff", "--name-only", APPROVED, "HEAD").decode().splitlines())
         == updates
         and set(
-            git("diff", "--name-only", LEASE_PARENT, APPROVED).decode().splitlines()
+            git("diff", "--name-only", RUNTIME_OPTIONS_PARENT, APPROVED)
+            .decode()
+            .splitlines()
+        )
+        == (updates - {policy["tests"]}) | {"tests/focal221/test_runtime_options.py"}
+        and set(
+            git("diff", "--name-only", LEASE_PARENT, RUNTIME_OPTIONS_PARENT)
+            .decode()
+            .splitlines()
         )
         == (updates - {policy["tests"]})
         | {"tests/focal221/test_actor_session_budget.py"}
