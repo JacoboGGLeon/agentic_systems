@@ -72,6 +72,7 @@ coverage_class = getattr(sys.modules.get("coverage"), "Coverage", None)
 coverage_active = coverage_class is not None and coverage_class.current() is not None
 with coverage_guard(enabled=coverage_active or any(arg.startswith("--cov=") for arg in sys.argv[1:])):
     status = pytest.main(["-c", str(ROOT / "pyproject.toml"), "-q", "-o", "pythonpath=",
+                         "-o", "junit_family=legacy",
                          "tests/mcp240", "tests/current/test_skill_tools_names.py",
                          "semantic_challenges/mcp_native/test_reference.py", *sys.argv[1:]])
 assert not violations, "Protocol tests attempted unapproved network/process access"

@@ -6,6 +6,7 @@ import json
 import pytest
 
 import agentic_systems as toolkit
+from agentic_systems._tool_sequence import ToolSequence
 from test_native_adaptation_contracts import Quantity, Total, diagnostic
 
 
@@ -245,7 +246,9 @@ def test_two_skills_share_capabilities_but_not_business_inputs_or_execution_resu
 def test_native_tuple_indices_slices_and_order(operations):
     quote, budget, calls = operations
     selected = toolkit.skill(name="synthetic-sequence", tools=(quote, budget)).tools
-    assert type(selected) is tuple
+    assert type(selected) is ToolSequence and isinstance(selected, tuple)
+    assert selected["quote"] is selected[0] and selected["budget"] is selected[-1]
+    assert type(selected[:]) is tuple
     assert selected[0] is quote and selected[-1] is budget
     assert selected[:] == (quote, budget)
     with pytest.raises(IndexError):

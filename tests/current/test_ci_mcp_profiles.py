@@ -77,7 +77,11 @@ def test_quality_keeps_current_mcp_and_historical_installed_profiles_separate():
     assert 'agentic-systems-ada doctor' in legacy
     assert 'examples/agentic_systems_studio/tests tests/current/test_ada.py' in legacy
     assert 'PYTHONPATH:' not in legacy
-    current = jobs['offline']
+    current, marker, lessons = jobs['offline'].partition('      - name: Resolve historical applications')
+    assert marker
+    assert 'python -m venv .tmp/learning' in lessons
+    assert lessons.index('source .tmp/learning/bin/activate') < lessons.index('agentic-systems-ada doctor')
+    assert 'scripts/verify_learning_sdk.py' in lessons and '--no-write-source' in lessons
     assert 'install_candidate.py .tmp/current/dist --sdk-only' in current
     assert 'historical companions remain source fixtures only' in current
     assert 'agentic-systems-ada doctor' not in current

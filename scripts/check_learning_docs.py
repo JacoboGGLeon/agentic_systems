@@ -101,8 +101,9 @@ def learning_profile(root):
         if name == "README.md" and (root / "src/agentic_systems/__init__.py").is_file():
             marker = b"\n## Optional native MCP"
             original, separator, appendix = data.partition(marker)
-            if not separator or b"2.4.0" not in appendix:
-                raise ValueError("Missing MCP appendix")
+            if not separator or hashlib.sha256(appendix).hexdigest() != (
+                    "f63383c22e4231de065f71ade5ec9485fc35a286e671f9c0412fac107298e3a1"):
+                raise ValueError("Missing or changed MCP appendix")
             data = original
         # ADA alone uses Git's automatic line endings on Windows.
         if hashlib.sha256(data).hexdigest() != digest and not (
