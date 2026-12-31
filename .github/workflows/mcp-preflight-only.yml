@@ -1,0 +1,62 @@
+name: MCP isolated preflight only
+on:
+  push:
+    branches: ['tmp/mcp-preflight-cb581ed']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mcp-focal-isolation-repository-global
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.8'
+          architecture: x64
+          check-latest: false
+      - name: Verify host CPython and AST reference against pinned generator
+        run: |
+          python3 -I -B - <<'PY'
+          import ast, hashlib, json, sys
+          from pathlib import Path
+
+          if sys.implementation.name != "cpython" or sys.version_info[:3] != (3, 14, 8):
+              raise SystemExit("Unexpected verifier Python")
+          cfg = json.loads(Path("quality/mcp-isolation-binding.json").read_bytes())
+          if not cfg["base_image"].startswith("python:3.14.8-slim-bookworm@sha256:"):
+              raise SystemExit("Unexpected generator base")
+          refs = json.loads(Path("quality/mcp-focal4-reference.json").read_bytes())
+          mode = [r for r in refs["rows"] if r["semantic_match_scope"] == "model_dump expression"]
+          tree = ast.parse('payload.model_dump(mode="json")')
+          fingerprint = hashlib.sha256(ast.dump(tree, include_attributes=False).encode()).hexdigest()
+          if len(mode) != 3 or any(r["removed_AST_sha256"] != fingerprint for r in mode):
+              raise SystemExit("Verifier AST fingerprint drift")
+          print("CPython", sys.version.split()[0], "AST reference verified", fingerprint)
+          PY
+      - name: Check committed candidate and dependency bindings before wheel download
+        run: python3 scripts/mcp_isolation_prepare.py --check
+      - name: Trusted wheel preparation then isolated OS preflight only
+        run: python3 scripts/mcp_isolation_prepare.py --prepare
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mcp-focal-preflight
+          path: |
+            ${{ runner.temp }}/receipt.json
+            ${{ runner.temp }}/junit-records.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove and verify absence of only this run's owned container
+        if: always()
+        run: |
+          python3 scripts/mcp_isolation_prepare.py --cleanup
