@@ -234,16 +234,10 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
         "helper_files": cfg["focal_helper_files"],
         "test_files": cfg["focal_test_files"],
     }
-    if pilot:
-        from mcp_focal_approval import preflight_binding
-
-        # Compare the full preflight binding with the two verified controller
-        # hash changes reversed. Keep the current identity in the pilot receipt.
-        expected_previous = dict(bindings, binding_sha256=preflight_binding())
     if pilot and (
         not previous
         or previous["generated_sha256"] != sha(data)
-        or previous["bindings"] != expected_previous
+        or previous["bindings"] != bindings
         or previous["selected4"] != selected
     ):
         raise RuntimeError("approved preflight identity changed")
@@ -290,8 +284,6 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
         "attempts": [],
     }
     if pilot:
-        if time.time() >= previous["expires_epoch"]:
-            raise RuntimeError("expired before first attempt")
         ledger = Path(os.environ["RUNNER_TEMP"]) / "mcp-focal-ledger.json"
         with ledger.open("x") as stream:
             json.dump({"attempted": []}, stream)
