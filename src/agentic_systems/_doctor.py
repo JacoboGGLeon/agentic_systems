@@ -11,7 +11,7 @@ from . import __file__ as sdk_file, __version__
 _MODULES = {"openai-agents": "agents", "strands-agents": "strands"}
 _LEGACY = {
     "langgraph": "langgraph", "openai": "openai", "openai-agents": "agents",
-    "strands": "strands", "bedrock": "boto3",
+    "strands": "strands", "bedrock": "boto3", "mcp": "mcp",
 }
 
 
@@ -115,6 +115,7 @@ def report():
         for req in requirements:
             if req.name not in checks:
                 checks[req.name] = {**_probe(req), "required": not extra, "extras": []}
+            checks[req.name].setdefault("requirements_by_extra", {})[extra] = str(req.specifier)
             if extra:
                 checks[req.name]["extras"].append(extra)
     return {

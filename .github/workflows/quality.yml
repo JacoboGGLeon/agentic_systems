@@ -10,6 +10,90 @@ permissions:
   contents: read
 
 jobs:
+  mcp-minimal:
+    name: MCP 2.4 independent of Strands and OpenAI Agents
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AWS_EC2_METADATA_DISABLED: 'true'
+      OPENAI_AGENTS_DISABLE_TRACING: '1'
+      OTEL_SDK_DISABLED: 'true'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      AGENTIC_MCP_REQUIRE_MINIMAL: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: current-candidate-bytes
+          path: .tmp/current
+      - name: Install only the candidate MCP extra and pytest
+        run: |
+          python scripts/install_candidate.py .tmp/current/dist --sdk-only --extras mcp
+          python -m pip install pytest
+          python -c "import importlib.util as u; import mcp; assert u.find_spec('strands') is None and u.find_spec('agents') is None"
+      - name: Exercise real SDK and owned loopback with zero model inference
+        run: python scripts/test_mcp_240.py --junitxml=.tmp/mcp-minimal.xml
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mcp-minimal
+          path: .tmp/mcp-minimal.xml
+          if-no-files-found: error
+
+  historical-apps-220:
+    name: Historical Studio and ADA normal installation with public SDK 2.2
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_EC2_METADATA_DISABLED: 'true'
+      OPENAI_AGENTS_DISABLE_TRACING: '1'
+      OTEL_SDK_DISABLED: 'true'
+      AGENTIC_TEST_VERSION: '2.2.0'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: current-candidate-bytes
+          path: .tmp/current
+      - name: Obtain the public baseline wheel and verify its reviewed SHA256
+        run: |
+          mkdir -p .tmp/legacy/dist
+          python -m pip download --only-binary=:all: --no-deps agentic-systems==2.2.0 --dest .tmp/legacy/dist
+          echo 'e5182f4338e949ab84b311dd628b3ed383d552a333158ec4303036edd91b1c10  .tmp/legacy/dist/agentic_systems-2.2.0-py3-none-any.whl' | sha256sum --check --strict
+          cp .tmp/current/dist/agentic_systems_studio-2.2.0-*.whl .tmp/legacy/dist/
+          cp .tmp/current/dist/agentic_systems_ada-2.2.0-*.whl .tmp/legacy/dist/
+      - name: Resolve baseline SDK and both historical applications normally
+        run: python scripts/install_candidate.py .tmp/legacy/dist
+      - name: Verify installed historical profile and retain ADA CLI gate
+        run: |
+          python -c "from importlib.metadata import version; assert all(version(p) == '2.2.0' for p in ('agentic-systems','agentic-systems-studio','agentic-systems-ada'))"
+          agentic-systems-ada doctor
+      - name: Test installed historical companions offline
+        run: >-
+          python scripts/test_offline_214.py
+          examples/agentic_systems_studio/tests tests/current/test_ada.py
+          --junitxml=.tmp/legacy-apps.xml
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: historical-apps-220
+          path: .tmp/legacy-apps.xml
+          if-no-files-found: error
+
   windows-portability:
     needs: build
     runs-on: windows-latest
@@ -22,6 +106,9 @@ jobs:
       AWS_EC2_METADATA_DISABLED: 'true'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python-version }}
@@ -52,6 +139,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14'
@@ -77,6 +167,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14'
@@ -116,6 +209,9 @@ jobs:
       AGENTIC_VALIDATION_EVIDENCE: .tmp/current-evidence
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python-version }}
@@ -124,9 +220,10 @@ jobs:
         with:
           name: current-candidate-bytes
           path: .tmp/current
-      - name: Install the candidate SDK separately from frozen applications
+      - name: Install SDK 2.4, historical companions remain source fixtures only
         run: |
-          python scripts/install_candidate.py .tmp/current/dist --sdk-only
+          python scripts/install_candidate.py .tmp/current/dist --sdk-only --extras dev,bedrock,openai,openai-agents,strands,mcp
+          python -c "from importlib.metadata import version; assert version('mcp') == '1.30.0'"
           python -m pip install 'streamlit>=1.37' 'matplotlib>=3.8'
           python -m pip check
           python -c 'import matplotlib.pyplot'  # Prepare font cache before the offline subprocess guard.
@@ -138,7 +235,7 @@ jobs:
         run: python scripts/render_notebook_docs.py --check
       - name: Lint current surfaces
         run: |
-          python -m ruff check src/agentic_systems tests/v214_graph tests/grammar214 tests/learning214 tests/current integrations/ada/src scripts/build_candidate.py scripts/install_candidate.py scripts/verify_candidate.py scripts/verify_learning_sdk.py scripts/smoke_release.py scripts/check_catalog.py scripts/test_offline_214.py
+          python -m ruff check src/agentic_systems tests/mcp240 semantic_challenges/mcp_native scripts/test_mcp_240.py tests/v214_graph tests/grammar214 tests/learning214 tests/current integrations/ada/src scripts/build_candidate.py scripts/install_candidate.py scripts/verify_candidate.py scripts/verify_learning_sdk.py scripts/smoke_release.py scripts/check_catalog.py scripts/test_offline_214.py
           python -m ruff check tutorials examples --select F821
           # The project scan excludes _engine. Run the full engine separately.
           python -m ruff check --isolated src/agentic_systems/_engine
@@ -157,11 +254,21 @@ jobs:
         if: matrix.python-version == '3.11'
         run: python scripts/check_thread_trace.py
       - name: Measure SDK and engine separately on the canonical source suite
+        env:
+          COVERAGE_FILE: .tmp/current-evidence/source.coverage
         run: |
-          python scripts/test_offline_214.py --source -p pytest_cov --cov=agentic_systems --cov-config=quality/coverage-layers.ini --cov-report=json:.tmp/current-evidence/layers.json --junitxml=.tmp/current-evidence/source-tests.xml
+          python -m coverage run --rcfile=quality/coverage-layers.ini --source=agentic_systems scripts/test_offline_214.py --source --junitxml=.tmp/current-evidence/source-tests.xml
+          python -m coverage run --rcfile=quality/coverage-layers.ini --append --source=agentic_systems scripts/test_mcp_240.py --source --junitxml=.tmp/current-evidence/source-mcp-tests.xml
+          python -m coverage json --rcfile=quality/coverage-layers.ini -o .tmp/current-evidence/layers.json
           python scripts/check_layer_coverage.py .tmp/current-evidence/layers.json
       - name: Run the installed wheel suite with the original SDK gate excluding _engine
-        run: python scripts/test_offline_214.py --companion-source -p pytest_cov --cov=agentic_systems --cov-report=term-missing --cov-report=json:.tmp/current-evidence/coverage.json --junitxml=.tmp/current-evidence/installed-tests.xml
+        env:
+          COVERAGE_FILE: .tmp/current-evidence/installed.coverage
+        run: |
+          python -m coverage run --source=agentic_systems scripts/test_offline_214.py --companion-source --junitxml=.tmp/current-evidence/installed-tests.xml
+          python -m coverage run --append --source=agentic_systems scripts/test_mcp_240.py --junitxml=.tmp/current-evidence/installed-mcp-tests.xml
+          python -m coverage json -o .tmp/current-evidence/coverage.json
+          python -m coverage report --show-missing --fail-under=100
       - name: Verify source, installed bytes and RECORD
         run: |
           wheel=$(find .tmp/current/dist -maxdepth 1 -name 'agentic_systems-*.whl' -print -quit)

@@ -1,4 +1,4 @@
-# Install Agentic Systems 2.2.1
+# Install Agentic Systems 2.4.0
 
 Choose one SDK installation in a clean Python 3.10–3.14 environment. Activate it before running the commands. In Jupyter use `%pip` in the active kernel, then restart it.
 
@@ -10,9 +10,9 @@ Activate with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/ac
 
 ## Published SDK
 
-This checkout targets the 2.2.1 candidate. Use the checkout instructions below until the patch has been published.
+This checkout targets the 2.4.0 candidate. Use the checkout instructions below until the release has been published. For local Tools, install the optional `[mcp]` extra from the candidate wheel and follow the [MCP guide](docs/MCP_240.md).
 
-For a version listed on [PyPI](https://pypi.org/project/agentic-systems/), install the matching distribution with `python -m pip install "agentic-systems==2.2.1"`. Otherwise [run this checkout](#run-this-checkout) or install the verified wheel from a local directory. Check `agentic-systems version` before following the [first lesson](docs/ONBOARDING_FIRST_RUN.md).
+For a version listed on [PyPI](https://pypi.org/project/agentic-systems/), install the matching distribution with `python -m pip install "agentic-systems==2.4.0"`. Otherwise [run this checkout](#run-this-checkout) or install the verified wheel from a local directory. Check `agentic-systems version` before following the [first lesson](docs/ONBOARDING_FIRST_RUN.md).
 
 ## Optional Wallet candidate
 

@@ -21,7 +21,7 @@ def test_doctor_requirement_parity(monkeypatch, capsys):
     assert report["sdk_path"] == sdk.__file__
     assert report["distribution"] == "agentic-systems"
     flags = report["optional_dependencies"]
-    assert set(flags) == {"langgraph", "openai", "openai-agents", "strands", "bedrock"}
+    assert set(flags) == {"langgraph", "openai", "openai-agents", "strands", "bedrock", "mcp"}
     assert all(type(value) is bool for value in flags.values())
 
     # Compare the wheel's Requires-Dist with the checkout, even in installed tests.
@@ -35,7 +35,7 @@ def test_doctor_requirement_parity(monkeypatch, capsys):
         for req in items:
             row = report["dependencies"][req.name]
             assert row["distribution"] == req.name
-            assert row["required_version"] == str(req.specifier)
+            assert row["requirements_by_extra"][group] == str(req.specifier)
             assert row["required"] == (group == "")
             if group:
                 assert group in row["extras"]

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.4.0 (candidate)
+
+- Expose selected Tools and JSON resources through a loopback MCP server. Bind discovered Tools with explicit input and output schemas using the optional MCP client.
+- Select bounded Streamable HTTP explicitly. Keep stateless JSON as the default. Preserve request receipts, deadlines and local cancellation throughout Graph execution.
+- Select native Skill Tools by name or position while preserving tuple behavior.
+
+## 2.2.1
+
+- Preserve independent Memory snapshots and separate the SDK version from historical applications and lessons. See the [release notes](docs/RELEASE_NOTES_221.md).
+
 ## 2.2.0
 
 - Model-backed Agents receive authored nonblank Skill instructions; explicit Agent instructions, contracts and policies have precedence. Graph and Python-runtime execution are unchanged.

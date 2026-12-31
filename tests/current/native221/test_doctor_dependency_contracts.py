@@ -258,7 +258,7 @@ def test_report_schema_keeps_capability_presence_separate_from_install_import_an
         ],
     )
     state.versions.update({"fixture-shared": "1.5", "fixture-extra": "2.5"})
-    state.present.update({"langgraph", "agents"})
+    state.present.update({"langgraph", "agents", "mcp"})
     report = doctor.report()
     assert set(report) == {
         "version",
@@ -290,6 +290,7 @@ def test_report_schema_keeps_capability_presence_separate_from_install_import_an
         "openai-agents": True,
         "strands": False,
         "bedrock": False,
+        "mcp": True,
     }
     assert "configured" not in report and "providers" not in report
     shared = report["dependencies"]["fixture-shared"]
@@ -298,6 +299,8 @@ def test_report_schema_keeps_capability_presence_separate_from_install_import_an
     assert shared["status"] == extra["status"] == "ok"
     assert shared["required_version"] == ">=1"
     assert extra["required_version"] == ">=2"
+    assert shared["requirements_by_extra"] == {"": ">=1", "feature": "<2"}
+    assert extra["requirements_by_extra"] == {"feature": ">=2"}
     assert shared["extras"] == extra["extras"] == ["feature"]
     assert state.imports == ["fixture_shared", "fixture_extra"]
     assert json.loads(json.dumps(report)) == report

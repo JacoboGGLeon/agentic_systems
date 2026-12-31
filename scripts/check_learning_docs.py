@@ -98,6 +98,12 @@ def learning_profile(root):
                 or not path.is_file()):
             raise ValueError(f"Missing or unsafe learning file: {name}")
         data = path.read_bytes()
+        if name == "README.md" and (root / "src/agentic_systems/__init__.py").is_file():
+            marker = b"\n## Optional native MCP"
+            original, separator, appendix = data.partition(marker)
+            if not separator or b"2.4.0" not in appendix:
+                raise ValueError("Missing MCP appendix")
+            data = original
         # ADA alone uses Git's automatic line endings on Windows.
         if hashlib.sha256(data).hexdigest() != digest and not (
             name.startswith("integrations/ada/") and b"\0" not in data

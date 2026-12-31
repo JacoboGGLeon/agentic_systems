@@ -1,4 +1,4 @@
-# CLI · Agentic Systems 2.2.1
+# CLI · Agentic Systems 2.4.0
 
 The SDK installs `agentic-systems`. Run it in the environment containing the SDK.
 

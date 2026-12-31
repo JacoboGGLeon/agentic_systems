@@ -1,10 +1,10 @@
-# Publishing Agentic Systems 2.2.1
+# Publishing Agentic Systems 2.4.0
 
 ## Review before integration
 
-Review the [release notes](RELEASE_NOTES_221.md) and [validation scope](VALIDATION_221.md). Compare the proposed wheel with the published 2.2.0 distribution and review each executable and bundled-resource change. Keep the [2.2.0 policy](../release/policy-2.2.0.json) and its evidence immutable.
+Review the [release notes](RELEASE_NOTES_240.md) and [validation scope](VALIDATION_240.md). Compare the proposed wheel with the published 2.2.1 distribution and review each executable and bundled-resource change. Keep the [2.2.0 policy](../release/policy-2.2.0.json) and its evidence immutable.
 
-Use a separate `release/policy-2.2.1.json` for the offline maintenance release. Its `reference_commit_sha` identifies the reviewed source before the policy commit. Revisit the review if the payload changes. Record the SHA-256 of the policy file from the exact main revision before sealing. A successful branch check alone grants no publishing authority.
+Use a separate `release/policy-2.4.0.json` for the offline MCP release. Its `reference_commit_sha` identifies the reviewed source before the policy commit. Revisit the review if the payload changes. Record the SHA-256 of the policy file from the exact main revision before sealing. A successful branch check alone grants no publishing authority.
 
 ## Seal without publishing
 
