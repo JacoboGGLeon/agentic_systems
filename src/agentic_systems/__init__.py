@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 del TYPE_CHECKING
 
-__version__ = "2.2.0"
+__version__ = "2.2.1"
 __all__ = ["tool", "skill", "load_skill", "Agent", "System",
            "Environment", "Eval", "RunResult", "Context", "Memory", "pause", "runtime", "framework", "model_artifact", "model_server",
            "Graph", "START", "END", "Command", "Send", "__version__"]
