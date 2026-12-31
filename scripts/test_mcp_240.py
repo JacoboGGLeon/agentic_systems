@@ -7,9 +7,14 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-if "--source" in sys.argv:
+source = "--source" in sys.argv
+if source:
     sys.argv.remove("--source")
     sys.path.insert(0, str(ROOT / "src"))
+    os.environ["PYTHONPATH"] = str(ROOT / "src")
+else:
+    os.environ.pop("PYTHONPATH", None)
+os.environ["AGENTIC_TEST_REQUIRE_INSTALLED"] = "0" if source else "1"
 sys.path.insert(0, str(ROOT))
 # Finish stdlib OS metadata probing before enforcing the test process policy.
 platform.platform()
@@ -53,6 +58,14 @@ os.environ["OTEL_SDK_DISABLED"] = "true"
 os.environ["AWS_EC2_METADATA_DISABLED"] = "true"
 from scripts.thread_trace import coverage_guard  # noqa: E402
 import pytest  # noqa: E402
+from importlib.metadata import distribution  # noqa: E402
+from agentic_systems import _mcp  # noqa: E402
+
+expected = ROOT / "src" if source else Path(distribution("agentic-systems").locate_file(""))
+if not source and "site-packages" not in expected.parts:
+    raise RuntimeError("The MCP installed profile requires a non-editable wheel")
+if Path(_mcp.__file__).resolve() != (expected / "agentic_systems/_mcp.py").resolve():
+    raise RuntimeError("Unexpected MCP module origin")
 
 os.chdir(ROOT)
 coverage_class = getattr(sys.modules.get("coverage"), "Coverage", None)

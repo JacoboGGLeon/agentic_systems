@@ -1,6 +1,8 @@
 """GuardTransport only: inert wire contracts, not a mutant-result claim."""
 import asyncio
 import json
+from importlib.metadata import distribution
+import os
 from pathlib import Path
 import socket
 import sys
@@ -16,7 +18,11 @@ URI = 'mcp://tokyo/menu'
 
 @pytest.fixture(autouse=True)
 def deny_physical(monkeypatch):
-    assert Path(bridge.__file__).resolve() == Path(__file__).resolve().parents[2] / 'src/agentic_systems/_mcp.py'
+    root = Path(__file__).resolve().parents[2] / "src"
+    if os.environ.get("AGENTIC_TEST_REQUIRE_INSTALLED") == "1":
+        root = Path(distribution("agentic-systems").locate_file("")).resolve()
+        assert "site-packages" in root.parts
+    assert Path(bridge.__file__).resolve() == root / "agentic_systems/_mcp.py"
     attempts = []
 
     def deny(*args, **kwargs):
