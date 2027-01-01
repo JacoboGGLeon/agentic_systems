@@ -155,7 +155,7 @@ def claim(path, identity):
     if (
         identity not in PILOT_IDS
         or identity in prior
-        or len(prior) >= 7
+        or len(prior) >= 29
         or prior + [identity] != list(PILOT_IDS[:len(prior) + 1])
     ):
         raise RuntimeError("retry/cap")
@@ -343,5 +343,5 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
             (root/"partial-receipt.json").write_text(json.dumps(receipt))
         if [a["id"] for a in receipt["attempts"]]!=list(PILOT_IDS):
             raise RuntimeError("incomplete cohort")
-        receipt["status"]="FACTORY7_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
+        receipt["status"]="ASYNC29_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
     return receipt

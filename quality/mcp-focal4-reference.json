@@ -2,43 +2,155 @@
   "_mcp": {
     "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a",
     "nodes": [
-      "tests/current/native221/test_session_factory.py::test_session_preserves_timeout_streams_and_restrictive_default"
+      "tests/current/native221/test_session_async.py::test_unlisted_refresh_is_single_and_warning_matches_sdk",
+      "tests/current/native221/test_session_async.py::test_declared_missing_requires_exact_sdk_failure",
+      "tests/current/native221/test_session_async.py::test_https_tuple_keeps_schema_and_result"
     ],
     "forced": "x__profile_session__mutmut_orig",
     "rows": [
       {
-        "id": "agentic_systems._mcp.x__profile_session__mutmut_1",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -1,7 +1,7 @@\n def _profile_session(read: MemoryObjectReceiveStream[SessionMessage | Exception],\n                      write: MemoryObjectSendStream[SessionMessage], *,\n                      read_timeout_seconds: timedelta | None = None,\n-                     allow_draft7: bool = False) -> ClientSession:\n+                     allow_draft7: bool = True) -> ClientSession:\n     \"\"\"Own the pinned SDK output-validation seam without rewriting its schemas.\r\n \r\n     MCP 1.30 delegates dialect selection to jsonschema's automatic URI lookup,\r",
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_2",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -13,7 +13,7 @@\n \n     class ProfileSession(ClientSession):\n         async def _validate_tool_result(self, name: str, result: types.CallToolResult) -> None:\n-            if name not in self._tool_output_schemas:\n+            if name in self._tool_output_schemas:\n                 await self.list_tools()\n             if name not in self._tool_output_schemas:\n                 # Match the pinned SDK's unlisted-Tool behavior without a",
         "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._mcp.x__profile_session__mutmut_31",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(None, write, read_timeout_seconds=read_timeout_seconds)",
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_3",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -15,7 +15,7 @@\n         async def _validate_tool_result(self, name: str, result: types.CallToolResult) -> None:\n             if name not in self._tool_output_schemas:\n                 await self.list_tools()\n-            if name not in self._tool_output_schemas:\n+            if name in self._tool_output_schemas:\n                 # Match the pinned SDK's unlisted-Tool behavior without a\n                 # second refresh through super(). Public binding forbids it.\n                 import logging",
         "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._mcp.x__profile_session__mutmut_32",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(read, None, read_timeout_seconds=read_timeout_seconds)",
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_4",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -20,7 +20,7 @@\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n                 logging.getLogger(\"client\").warning(\n-                    \"Tool %s not listed by server, cannot validate any structured content\", name)\n+                    None, name)\n                 return\n             schema = self._tool_output_schemas[name]\n             if schema is None or result.structuredContent is None:",
         "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._mcp.x__profile_session__mutmut_33",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(read, write, read_timeout_seconds=None)",
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_5",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -20,7 +20,7 @@\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n                 logging.getLogger(\"client\").warning(\n-                    \"Tool %s not listed by server, cannot validate any structured content\", name)\n+                    \"Tool %s not listed by server, cannot validate any structured content\", None)\n                 return\n             schema = self._tool_output_schemas[name]\n             if schema is None or result.structuredContent is None:",
         "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._mcp.x__profile_session__mutmut_34",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(write, read_timeout_seconds=read_timeout_seconds)",
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_6",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -20,7 +20,7 @@\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n                 logging.getLogger(\"client\").warning(\n-                    \"Tool %s not listed by server, cannot validate any structured content\", name)\n+                    name)\n                 return\n             schema = self._tool_output_schemas[name]\n             if schema is None or result.structuredContent is None:",
         "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._mcp.x__profile_session__mutmut_35",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(read, read_timeout_seconds=read_timeout_seconds)",
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_7",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -20,7 +20,7 @@\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n                 logging.getLogger(\"client\").warning(\n-                    \"Tool %s not listed by server, cannot validate any structured content\", name)\n+                    \"Tool %s not listed by server, cannot validate any structured content\", )\n                 return\n             schema = self._tool_output_schemas[name]\n             if schema is None or result.structuredContent is None:",
         "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._mcp.x__profile_session__mutmut_36",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(read, write, )",
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_8",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -19,7 +19,7 @@\n                 # Match the pinned SDK's unlisted-Tool behavior without a\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n-                logging.getLogger(\"client\").warning(\n+                logging.getLogger(None).warning(\n                     \"Tool %s not listed by server, cannot validate any structured content\", name)\n                 return\n             schema = self._tool_output_schemas[name]",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_9",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -19,7 +19,7 @@\n                 # Match the pinned SDK's unlisted-Tool behavior without a\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n-                logging.getLogger(\"client\").warning(\n+                logging.getLogger(\"XXclientXX\").warning(\n                     \"Tool %s not listed by server, cannot validate any structured content\", name)\n                 return\n             schema = self._tool_output_schemas[name]",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_10",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -19,7 +19,7 @@\n                 # Match the pinned SDK's unlisted-Tool behavior without a\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n-                logging.getLogger(\"client\").warning(\n+                logging.getLogger(\"CLIENT\").warning(\n                     \"Tool %s not listed by server, cannot validate any structured content\", name)\n                 return\n             schema = self._tool_output_schemas[name]",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_11",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -20,7 +20,7 @@\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n                 logging.getLogger(\"client\").warning(\n-                    \"Tool %s not listed by server, cannot validate any structured content\", name)\n+                    \"XXTool %s not listed by server, cannot validate any structured contentXX\", name)\n                 return\n             schema = self._tool_output_schemas[name]\n             if schema is None or result.structuredContent is None:",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_12",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -20,7 +20,7 @@\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n                 logging.getLogger(\"client\").warning(\n-                    \"Tool %s not listed by server, cannot validate any structured content\", name)\n+                    \"tool %s not listed by server, cannot validate any structured content\", name)\n                 return\n             schema = self._tool_output_schemas[name]\n             if schema is None or result.structuredContent is None:",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_13",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -20,7 +20,7 @@\n                 # second refresh through super(). Public binding forbids it.\n                 import logging\n                 logging.getLogger(\"client\").warning(\n-                    \"Tool %s not listed by server, cannot validate any structured content\", name)\n+                    \"TOOL %S NOT LISTED BY SERVER, CANNOT VALIDATE ANY STRUCTURED CONTENT\", name)\n                 return\n             schema = self._tool_output_schemas[name]\n             if schema is None or result.structuredContent is None:",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_14",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -22,7 +22,7 @@\n                 logging.getLogger(\"client\").warning(\n                     \"Tool %s not listed by server, cannot validate any structured content\", name)\n                 return\n-            schema = self._tool_output_schemas[name]\n+            schema = None\n             if schema is None or result.structuredContent is None:\n                 # The SDK handles undeclared output and its missing-content\n                 # error before any automatic validator selection occurs.",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_15",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -23,7 +23,7 @@\n                     \"Tool %s not listed by server, cannot validate any structured content\", name)\n                 return\n             schema = self._tool_output_schemas[name]\n-            if schema is None or result.structuredContent is None:\n+            if schema is None and result.structuredContent is None:\n                 # The SDK handles undeclared output and its missing-content\n                 # error before any automatic validator selection occurs.\n                 await super()._validate_tool_result(name, result)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_16",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -23,7 +23,7 @@\n                     \"Tool %s not listed by server, cannot validate any structured content\", name)\n                 return\n             schema = self._tool_output_schemas[name]\n-            if schema is None or result.structuredContent is None:\n+            if schema is not None or result.structuredContent is None:\n                 # The SDK handles undeclared output and its missing-content\n                 # error before any automatic validator selection occurs.\n                 await super()._validate_tool_result(name, result)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_17",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -23,7 +23,7 @@\n                     \"Tool %s not listed by server, cannot validate any structured content\", name)\n                 return\n             schema = self._tool_output_schemas[name]\n-            if schema is None or result.structuredContent is None:\n+            if schema is None or result.structuredContent is not None:\n                 # The SDK handles undeclared output and its missing-content\n                 # error before any automatic validator selection occurs.\n                 await super()._validate_tool_result(name, result)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_18",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -26,7 +26,7 @@\n             if schema is None or result.structuredContent is None:\n                 # The SDK handles undeclared output and its missing-content\n                 # error before any automatic validator selection occurs.\n-                await super()._validate_tool_result(name, result)\n+                await super()._validate_tool_result(None, result)\n                 return\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_19",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -26,7 +26,7 @@\n             if schema is None or result.structuredContent is None:\n                 # The SDK handles undeclared output and its missing-content\n                 # error before any automatic validator selection occurs.\n-                await super()._validate_tool_result(name, result)\n+                await super()._validate_tool_result(name, None)\n                 return\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_20",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -26,7 +26,7 @@\n             if schema is None or result.structuredContent is None:\n                 # The SDK handles undeclared output and its missing-content\n                 # error before any automatic validator selection occurs.\n-                await super()._validate_tool_result(name, result)\n+                await super()._validate_tool_result(result)\n                 return\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_21",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -26,7 +26,7 @@\n             if schema is None or result.structuredContent is None:\n                 # The SDK handles undeclared output and its missing-content\n                 # error before any automatic validator selection occurs.\n-                await super()._validate_tool_result(name, result)\n+                await super()._validate_tool_result(name, )\n                 return\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_22",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -28,7 +28,7 @@\n                 # error before any automatic validator selection occurs.\n                 await super()._validate_tool_result(name, result)\n                 return\n-            checked = _schema(schema, allow_draft7=allow_draft7)\n+            checked = None\n             _validate(checked, result.structuredContent)\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_23",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -28,7 +28,7 @@\n                 # error before any automatic validator selection occurs.\n                 await super()._validate_tool_result(name, result)\n                 return\n-            checked = _schema(schema, allow_draft7=allow_draft7)\n+            checked = _schema(None, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_24",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -28,7 +28,7 @@\n                 # error before any automatic validator selection occurs.\n                 await super()._validate_tool_result(name, result)\n                 return\n-            checked = _schema(schema, allow_draft7=allow_draft7)\n+            checked = _schema(schema, allow_draft7=None)\n             _validate(checked, result.structuredContent)\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_25",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -28,7 +28,7 @@\n                 # error before any automatic validator selection occurs.\n                 await super()._validate_tool_result(name, result)\n                 return\n-            checked = _schema(schema, allow_draft7=allow_draft7)\n+            checked = _schema(allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_26",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -28,7 +28,7 @@\n                 # error before any automatic validator selection occurs.\n                 await super()._validate_tool_result(name, result)\n                 return\n-            checked = _schema(schema, allow_draft7=allow_draft7)\n+            checked = _schema(schema, )\n             _validate(checked, result.structuredContent)\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_27",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -29,6 +29,6 @@\n                 await super()._validate_tool_result(name, result)\n                 return\n             checked = _schema(schema, allow_draft7=allow_draft7)\n-            _validate(checked, result.structuredContent)\n+            _validate(None, result.structuredContent)\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_28",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -29,6 +29,6 @@\n                 await super()._validate_tool_result(name, result)\n                 return\n             checked = _schema(schema, allow_draft7=allow_draft7)\n-            _validate(checked, result.structuredContent)\n+            _validate(checked, None)\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_29",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -29,6 +29,6 @@\n                 await super()._validate_tool_result(name, result)\n                 return\n             checked = _schema(schema, allow_draft7=allow_draft7)\n-            _validate(checked, result.structuredContent)\n+            _validate(result.structuredContent)\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
+      },
+      {
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_30",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -29,6 +29,6 @@\n                 await super()._validate_tool_result(name, result)\n                 return\n             checked = _schema(schema, allow_draft7=allow_draft7)\n-            _validate(checked, result.structuredContent)\n+            _validate(checked, )\n \n     return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)",
         "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       }
     ]

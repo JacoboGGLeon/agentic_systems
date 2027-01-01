@@ -16,14 +16,28 @@ PROJECT = Path("/opt/project")
 TESTS = PROJECT / "mutants/tests/current/native221"
 MODULE_PROFILES = {
     "_mcp": (
-        7, 1, "x__profile_session__mutmut",
-        "test_session_factory.py::"
-        "test_session_preserves_timeout_streams_and_restrictive_default",
+        29, 3, "x__profile_session__mutmut",
+        "test_session_async.py::"
+        "test_unlisted_refresh_is_single_and_warning_matches_sdk",
     ),
 }
 PREFIX = "tests/current/native221/"
-FACTORY = PREFIX + MODULE_PROFILES["_mcp"][3]
-ORDINALS = (1, 31, 32, 33, 34, 35, 36)
+UNLISTED = PREFIX + MODULE_PROFILES["_mcp"][3]
+MISSING = PREFIX + "test_session_async.py::test_declared_missing_requires_exact_sdk_failure"
+VALID = PREFIX + "test_session_async.py::test_https_tuple_keeps_schema_and_result"
+NODES = (UNLISTED, MISSING, VALID)
+ORDINALS = tuple(range(2, 31))
+VALIDATOR = "_validate_tool_result"
+
+
+def expected_node(n):
+    if 2 <= n <= 13:
+        return UNLISTED
+    if n in (15, 18, 19, 20, 21):
+        return MISSING
+    if n in (14, 16, 17) or 22 <= n <= 30:
+        return VALID
+    raise RuntimeError("unknown nested validation ordinal")
 
 
 def configure():
@@ -38,7 +52,7 @@ def configure():
     ORIGIN = PROJECT / "mutants" / SOURCE
     PILOT_IDS = ids_for(PROFILE_KEY)
     METHODS = {FORCED: (None, "_profile_session")}
-    exact = {MODULE + "." + FORCED + "_" + str(n): FACTORY for n in ORDINALS}
+    exact = {MODULE + "." + FORCED + "_" + str(n): expected_node(n) for n in ORDINALS}
     nodes = CONFIG["tests"]
     if (
         PROFILE_KEY != "_mcp"
@@ -46,7 +60,7 @@ def configure():
         or tuple(PILOT_IDS) != tuple(exact)
         or NODE_BY_ID != exact
         or len(nodes) != total_nodes
-        or nodes != [FACTORY]
+        or nodes != list(NODES)
         or nodes[0] != PREFIX + first
         or FORCED != "x__profile_session__mutmut"
     ):
@@ -84,8 +98,7 @@ def generate():
     import libcst as cst
 
     source = ORIGIN
-    # The catalogue was generated from the exact blob. Universal newlines
-    # would alter three docstring context lines in the ordinal 1 diff.
+    # Match the exact source bytes and generation used in the static catalogue.
     original = source.read_bytes().decode('utf8')
     generated = mutate_file_contents(
         SOURCE,
@@ -175,12 +188,12 @@ def public_caller(test, item, sdk):
         if isinstance(code, CodeType) and code.co_name == "check"
     ]
     return (
-        item.nodeid == FACTORY
+        item.nodeid in NODES
         and len(checks) == 1 and test.f_code is checks[0]
         and test.f_code.co_qualname == outer.co_qualname + ".<locals>.check"
         and test.f_globals is item.obj.__globals__
         and Path(test.f_code.co_filename) == Path(outer.co_filename)
-        == Path(item.path) == TESTS / "test_session_factory.py"
+        == Path(item.path) == TESTS / "test_session_async.py"
         and test.f_globals["bridge"] is sdk
         and sys.modules["agentic_systems"]._mcp is sdk
         and sdk.__name__ == MODULE
@@ -193,9 +206,8 @@ def owner_method(sdk, stem):
     return sdk, METHODS[stem][1]
 
 
-def factory_arguments(test, state):
-    """Bind the two channel endpoints and the sole, explicit timeout argument."""
-    from datetime import timedelta
+def factory_arguments(test, state, node):
+    """The unlisted case omits all options. The others opt into Draft 7."""
 
     args, kwargs = state["call_args"], state["kwargs"]
     local = test.f_locals
@@ -203,10 +215,10 @@ def factory_arguments(test, state):
         len(args) == 2
         and args[0] is local["read"] and args[1] is local["write"]
         and args[0] is not args[1] and args[0] is not None and args[1] is not None
-        and set(kwargs) == {"read_timeout_seconds"}
-        and kwargs["read_timeout_seconds"] is local["timeout"]
-        and type(local["timeout"]) is timedelta
-        and local["timeout"] == timedelta(seconds=2.75)
+        and (
+            kwargs == {} if node == UNLISTED else
+            set(kwargs) == {"allow_draft7"} and kwargs["allow_draft7"] is True
+        )
     )
 
 
@@ -222,13 +234,11 @@ def verify_route(frame, test, item, sdk, identity, index):
         and outer is not None
         and outer.f_globals is item.obj.__globals__
         and outer.f_locals["check"].__code__ is test.f_code
-        and factory_arguments(test, frame.f_back.f_locals)
+        and factory_arguments(test, frame.f_back.f_locals, item.nodeid)
         and frame.f_locals["read"] is test.f_locals["read"]
         and frame.f_locals["write"] is test.f_locals["write"]
-        and frame.f_locals["read_timeout_seconds"] is test.f_locals["timeout"]
-        # The caller omits the option. Its value belongs to the dispatched
-        # function, not the signature exposed by functools.wraps.
-        and frame.f_locals["allow_draft7"] is (identity == MODULE + "." + FORCED + "_1")
+        and frame.f_locals["read_timeout_seconds"] is None
+        and frame.f_locals["allow_draft7"] is (item.nodeid != UNLISTED)
     ):
         raise RuntimeError("unverified factory arguments or caller")
 
@@ -242,6 +252,7 @@ class DispatchOrigin:
         self.records = []
         self.invalid = False
         self.hits = 0
+        self.factory = self.caller = self.session = self.method_code = self.coroutine = None
 
     def capture(self, frame, item):
         from mcp_focal_posix_guard import VerifiedSourceLoader
@@ -274,7 +285,7 @@ class DispatchOrigin:
             == self.identity
             and state["module"] == sdk.__name__ == MODULE
             and original.__kwdefaults__["allow_draft7"] is False
-            and target.__kwdefaults__["allow_draft7"] is frame.f_locals["allow_draft7"]
+            and target.__kwdefaults__["allow_draft7"] is False
             and state["mutant_name"] == self.name
             and state["mutants_dict"] is table
             and state["orig_func"] is table["_mutmut_orig"] is original
@@ -298,6 +309,84 @@ class DispatchOrigin:
             "trampoline_sha256": digest(Path(trampoline.__file__).read_bytes()),
         }
 
+    def bind_session(self, frame, value):
+        """The returned class and coroutine must belong to this exact factory."""
+        from inspect import CO_COROUTINE
+        from types import CodeType, FunctionType
+
+        sdk = sys.modules[MODULE]
+        cls = type(value)
+        method = vars(cls)[VALIDATOR]
+        class_code, = (
+            co for co in frame.f_code.co_consts
+            if isinstance(co, CodeType) and co.co_name == "ProfileSession"
+        )
+        code, = (
+            co for co in class_code.co_consts
+            if isinstance(co, CodeType) and co.co_name == VALIDATOR
+        )
+        if not (
+            frame is self.factory and self.session is None
+            and cls is frame.f_locals["ProfileSession"]
+            and cls.__module__ == MODULE
+            and cls.__qualname__ == self.name + ".<locals>.ProfileSession"
+            and type(method) is FunctionType
+            and method.__globals__ is vars(sdk)
+            and method.__code__ is code and code.co_flags & CO_COROUTINE
+            and code.co_filename == str(ORIGIN)
+            and code.co_qualname == cls.__qualname__ + "." + VALIDATOR
+            and value._read_stream is self.caller.f_locals["read"]
+            and value._write_stream is self.caller.f_locals["write"]
+            and value._session_read_timeout_seconds is None
+        ):
+            raise RuntimeError("unverified returned session or validation code")
+        self.session, self.method_code = value, code
+
+    def observe_method(self, frame, item):
+        """A resume of the same coroutine frame is not another invocation."""
+        if self.coroutine is not None:
+            if frame is not self.coroutine:
+                raise RuntimeError("duplicate nested validation")
+            return
+        sdk = sys.modules[MODULE]
+        trampoline = sys.modules["mutmut.mutation.trampoline"]
+        caller = frame.f_back
+        local = frame.f_locals
+        result = local["result"]
+        if not (
+            self.session is not None and self.hits == 0
+            and frame.f_code is self.method_code and frame.f_globals is vars(sdk)
+            and trampoline.get_mutant_under_test() == self.identity
+            and caller is self.caller and public_caller(caller, item, sdk)
+            and item.nodeid == self.node
+            and local["self"] is self.session is caller.f_locals["session"]
+            and type(local["name"]) is str and local["name"] == "quote"
+            and type(result) is caller.f_globals["types"].CallToolResult
+            and result.content == [] and result.isError is False
+            and self.session.list_tools is caller.f_locals["refresh"]
+        ):
+            raise RuntimeError("unverified nested validation")
+        cache = self.session._tool_output_schemas
+        if self.node == UNLISTED:
+            valid = "quote" not in cache and result.structuredContent is None
+        elif self.node == MISSING:
+            valid = (
+                cache["quote"] == {"type": "object"}
+                and result is caller.f_locals["result"] and result.structuredContent is None
+            )
+        else:
+            valid = (
+                self.node == VALID and cache["quote"] is caller.f_locals["schema"]
+                and cache["quote"] == caller.f_locals["before"]
+                and cache["quote"]["$schema"] == "https://json-schema.org/draft-07/schema#"
+                and result is caller.f_locals["result"]
+                and result.structuredContent == {"line": [6, "pieza"]}
+            )
+        if not valid:
+            raise RuntimeError("unexpected nested validation inputs")
+        self.coroutine = frame
+        self.hits = 1
+
     @contextlib.contextmanager
     def observe(self, item):
         if (
@@ -315,18 +404,28 @@ class DispatchOrigin:
                 raise PermissionError("active observer replacement denied")
 
         def on_call(frame, event, arg):
-            if event == "call" and frame.f_code.co_name == self.name:
-                try:
-                    if self.invalid:
-                        return
-                    record = self.capture(frame, item)
-                    if self.records:
+            if self.invalid or event not in ("call", "return"):
+                return
+            try:
+                if event == "return":
+                    if frame is self.factory:
+                        self.bind_session(frame, arg)
+                elif frame.f_code.co_name == self.name:
+                    if self.records or self.factory is not None:
                         raise RuntimeError("duplicate factory dispatch")
-                    self.records.append(record)
-                    self.hits += 1
-                except Exception:
-                    # Never turn an observer exception into a test failure.
-                    self.invalid = True
+                    self.records.append(self.capture(frame, item))
+                    self.factory = frame
+                    self.caller = frame.f_back.f_back.f_back
+                elif (
+                    frame.f_code.co_name == VALIDATOR
+                    and frame.f_code.co_filename == str(ORIGIN)
+                ):
+                    # The original MCP ClientSession super-method shares this
+                    # name, but has its own code and belongs to another file.
+                    self.observe_method(frame, item)
+            except Exception:
+                # Observer errors invalidate evidence and never fail a test.
+                self.invalid = True
 
         sys.addaudithook(protect)
         sys.setprofile(on_call)
@@ -337,8 +436,16 @@ class DispatchOrigin:
             protected = False
             installed = sys.getprofile() is on_call
             sys.setprofile(None)
-            if not installed or self.hits not in (0, 1):
+            if (
+                not installed or self.hits != 1 or len(self.records) != 1
+                or self.factory is None or self.caller is None or self.session is None
+                or self.method_code is None or self.coroutine is None
+            ):
                 self.invalid = True
+            if self.invalid:
+                self.hits = 0
+            # Release strong references once all events have been observed.
+            self.factory = self.caller = self.session = self.method_code = self.coroutine = None
 
 
 class ForcedOrigin:
@@ -371,7 +478,7 @@ class ForcedOrigin:
         loader = sdk.__spec__.loader
         if not (
             not self.records
-            and item.nodeid == self.node
+            and item.nodeid == self.node == UNLISTED
             and public_caller(test, item, sdk)
             and any(
                 f.f_code is item.obj.__code__
@@ -379,7 +486,7 @@ class ForcedOrigin:
                 and f.f_locals["check"].__code__ is test.f_code
                 for f in frames[:-3]
             )
-            and factory_arguments(test, dispatch.f_locals)
+            and factory_arguments(test, dispatch.f_locals, item.nodeid)
             and original.__kwdefaults__["allow_draft7"] is False
             and wrapper.f_code is getattr(owner, method).__code__
             and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
