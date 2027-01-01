@@ -1,7 +1,7 @@
 """Fail-closed boundaries using real SDK parsing and owned in-memory transports."""
 import asyncio
 import builtins
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 import importlib.metadata
 import json
 import queue
@@ -476,6 +476,8 @@ def test_abandoned_waiter_is_skipped_after_owner_dequeue(endpoint):
 def test_fatal_owned_transport_with_full_queue_leaves_no_thread_or_waiter(endpoint, monkeypatch):
     started = threading.Event()
     release = threading.Event()
+    ready = threading.Barrier(65, timeout=10)
+    fatal = threading.Event()
 
     class PhysicalFatal(BaseException):
         pass
@@ -487,23 +489,35 @@ def test_fatal_owned_transport_with_full_queue_leaves_no_thread_or_waiter(endpoi
             started.set()
             while not release.is_set():
                 await asyncio.sleep(0.001)
+            fatal.set()
             raise PhysicalFatal('synthetic owned physical transport failure')
         return await endpoint.handle(request)
 
     monkeypatch.setattr(bridge, '_physical_transport', lambda: httpx.MockTransport(receive))
-    with endpoint.client(timeout_s=0.3) as client:
+    # Start all callers before the first request. Keep its budget longer
+    # than queue setup, so a timeout cannot stand in for the fatal event.
+    with endpoint.client(timeout_s=2) as client:
         operation = endpoint.bind(client)
+
+        def invoke():
+            if ready.wait() != 0:
+                assert started.wait(3)
+            return operation.run({'quantity': 1})
+
         with ThreadPoolExecutor(max_workers=65) as workers:
-            futures = [workers.submit(operation.run, {'quantity': 1}) for _ in range(65)]
+            futures = [workers.submit(invoke) for _ in range(65)]
             try:
-                assert started.wait(1)
-                deadline = time.monotonic() + 2
+                assert started.wait(10)
+                deadline = time.monotonic() + 1.5
                 while client._queue.qsize() < 64 and time.monotonic() < deadline:
                     time.sleep(0.001)
                 assert client._queue.qsize() == 64
+                assert not any(future.done() for future in futures)
             finally:
                 release.set()
-            assert all(not future.result(timeout=3).ok for future in futures)
+            assert not wait(futures, timeout=3).not_done
+            assert fatal.is_set()
+            assert all(not future.result().ok for future in futures)
         client._thread.join(timeout=2)
         assert not client._thread.is_alive()
         assert client.inspect()['state'] == 'CLOSED'
