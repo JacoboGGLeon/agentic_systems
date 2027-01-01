@@ -77,7 +77,10 @@ jobs:
           cp .tmp/current/dist/agentic_systems_studio-2.2.0-*.whl .tmp/legacy/dist/
           cp .tmp/current/dist/agentic_systems_ada-2.2.0-*.whl .tmp/legacy/dist/
       - name: Resolve baseline SDK and both historical applications normally
-        run: python scripts/install_candidate.py .tmp/legacy/dist
+        run: |
+          python scripts/install_candidate.py .tmp/legacy/dist
+          python -m pip install 'agentic-systems-studio[ui]==2.2.0'
+          python -m pip check
       - name: Verify installed historical profile and retain ADA CLI gate
         run: |
           python -c "from importlib.metadata import version; assert all(version(p) == '2.2.0' for p in ('agentic-systems','agentic-systems-studio','agentic-systems-ada'))"

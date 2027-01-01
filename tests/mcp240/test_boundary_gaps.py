@@ -307,11 +307,17 @@ def test_elapsed_native_deadline_rejects_before_remote_dispatch(endpoint):
 
         rejected = []
         finished = threading.Event()
+        observed = []
 
         @toolkit.tool
         def delayed(quantity: int) -> dict:
-            time.sleep(0.2)
             try:
+                if quantity == 2:
+                    # Wait out the actual inherited budget after Tool entry.
+                    remaining = bridge.remaining_execution_seconds()
+                    observed.append(remaining)
+                    if remaining is not None:
+                        time.sleep(max(0, remaining) + 0.02)
                 client.discover()
             except bridge._ProtocolError as error:
                 rejected.append(str(error))
@@ -323,8 +329,11 @@ def test_elapsed_native_deadline_rejects_before_remote_dispatch(endpoint):
                               skills=(toolkit.skill(name='delayed', tools=(delayed,)),)).compile()
         assert actor.run({'quantity': 1}).ok
         finished.clear()
-        actor.run({'quantity': 1}, timeout_s=0.1)
-        assert finished.wait(2)
+        before = len(endpoint.calls)
+        actor.run({'quantity': 2}, timeout_s=1)
+        assert finished.wait(5)
+        assert len(observed) == 1 and 0 < observed[0] <= 1
+        assert len(endpoint.calls) == before
         assert not endpoint.business()
         assert rejected == ['MCP shared deadline exceeded']
 

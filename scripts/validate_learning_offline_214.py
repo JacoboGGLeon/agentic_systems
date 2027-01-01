@@ -73,6 +73,17 @@ for path in paths:
     relative = path.relative_to(ROOT).as_posix()
     if args.only and args.only not in relative:
         continue
+    if relative == "examples/mcp_tokyo/example.py":
+        # The guarded 2.4 suite owns this two-process example. The frozen
+        # 2.2.0 learning wheel predates the MCP API.
+        rows.append({
+            "path": relative,
+            "status": "separate-local-protocol-profile",
+            "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "validation": "tests/mcp240/test_loopback.py::test_tokyo_public_entry_point",
+            "passed": None,
+        })
+        continue
     if "strands_protocol_graph" in relative:
         rows.append(
             {

@@ -86,12 +86,23 @@ def test_validate_checks_actual_json_value_before_permissive_schema(kind):
         bridge._validate({}, value)
 
 
-def test_validate_empty_registry_denies_external_resolution_without_fetching(caplog):
+def test_validate_empty_registry_denies_external_resolution_without_fetching(caplog, monkeypatch):
     uri = 'https://example.invalid/PUBLIC_UNSELECTED_SCHEMA'
+    attempted = []
+
+    def reject_fetch(*args, **kwargs):
+        attempted.append(True)
+        raise AssertionError('Unexpected schema resolution during validation')
+
     # Defense-in-depth helper contract, not admission of this forbidden schema
     # through public discovery/binding (those paths reject it earlier).
-    with pytest.raises(bridge._ProtocolError) as error:
-        bridge._validate({'$ref': uri}, {})
+    # Attribute a swallowed resolver error to this call. The outer guard
+    # still watches the rest of the test lifecycle.
+    with monkeypatch.context() as local:
+        local.setattr(urllib.request, 'urlopen', reject_fetch)
+        with pytest.raises(bridge._ProtocolError) as error:
+            bridge._validate({'$ref': uri}, {})
+    assert not attempted, 'Validation attempted to fetch an external schema'
     assert uri not in str(error.value) + caplog.text
 
 

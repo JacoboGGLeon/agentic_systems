@@ -2,7 +2,7 @@
 import base64
 import json
 import pytest
-from bedrock_key_format_214 import inspect_key
+from scripts.bedrock_key_format_214 import inspect_key
 
 
 def short_key():

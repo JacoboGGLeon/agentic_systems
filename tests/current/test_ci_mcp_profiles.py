@@ -74,6 +74,7 @@ def test_quality_keeps_current_mcp_and_historical_installed_profiles_separate():
     assert 'e5182f4338e949ab84b311dd628b3ed383d552a333158ec4303036edd91b1c10' in legacy
     assert 'sha256sum --check --strict' in legacy
     assert 'python scripts/install_candidate.py .tmp/legacy/dist' in legacy
+    assert legacy.index('agentic-systems-studio[ui]==2.2.0') < legacy.index('agentic-systems-ada doctor')
     assert 'agentic-systems-ada doctor' in legacy
     assert 'examples/agentic_systems_studio/tests tests/current/test_ada.py' in legacy
     assert 'PYTHONPATH:' not in legacy
