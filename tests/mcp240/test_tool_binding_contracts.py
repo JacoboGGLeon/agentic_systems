@@ -4,6 +4,7 @@ from datetime import date
 import hashlib
 import json
 from pathlib import Path
+import sys
 import urllib.request
 
 import pytest
@@ -218,17 +219,53 @@ def test_invalid_remote_output_is_native_failure_without_value_echo_or_replay(en
         assert PRIVATE not in json.dumps(result.to_dict()) + json.dumps(client.inspect()) + caplog.text
 
 
+def _assert_selected_dump(modes, days):
+    assert modes == ['json'], f'Selected MCP model_dump expected exactly one mode="json", observed {modes!r}'
+    assert days == ['2026-12-28'], 'Selected MCP model_dump did not return the ISO date'
+
+
+def test_selected_dump_diagnostics_reject_missing_ambiguous_or_non_json_observations():
+    # Inert observations only. A bad mode must take precedence even if the
+    # serializer raised before returning a value or produced the right date.
+    for modes in ([], ['json', 'json'], [None], ['XXjsonXX'], ['JSON'], ['<omitted>']):
+        with pytest.raises(AssertionError, match='Selected MCP model_dump expected') as error:
+            _assert_selected_dump(modes, [] if modes == [None] else ['2026-12-28'])
+        assert f'observed {modes!r}' in str(error.value)
+    with pytest.raises(AssertionError, match='did not return the ISO date'):
+        _assert_selected_dump(['json'], [date(2026, 12, 28)])
+
+
 def test_business_model_uses_json_serialization_before_selected_call(endpoint):
+    modes, days = [], []
+    selected_code = None
+
     class DatedInput(BaseModel):
         model_config = ConfigDict(extra='forbid')
         quantity: int = Field(gt=0)
         day: date
 
+        def model_dump(self, **kwargs):
+            # Other engine calls also dump the model. Observe only the selected
+            # transport closure, before Pydantic can reject or normalize a mode.
+            caller = sys._getframe(1)
+            selected = (caller.f_code is selected_code and caller.f_globals is vars(bridge)
+                        and caller.f_locals.get('self') is client and caller.f_locals.get('payload') is self
+                        and caller.f_locals.get('name') == 'quote')
+            if selected:
+                modes.append(kwargs.get('mode', '<omitted>'))
+            data = super().model_dump(**kwargs)
+            if selected:
+                days.append(data.get('day'))
+            return data
+
     endpoint.descriptor['inputSchema'] = DatedInput.model_json_schema()
     with endpoint.client() as client:
         client.discover()
         operation = client.tool('quote', input_schema=DatedInput, output_schema=QuoteOutput)
+        assert operation._function.__globals__ is vars(bridge)
+        selected_code = operation._function.__code__
         result = operation.run({'quantity': 6, 'day': '2026-12-28'})
+        _assert_selected_dump(modes, days)
         assert result.ok and result.data == {'total_cents': 26460}
         wire, = endpoint.business()
         assert wire['params']['arguments'] == {'quantity': 6, 'day': '2026-12-28'}

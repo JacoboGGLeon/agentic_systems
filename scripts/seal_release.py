@@ -71,8 +71,12 @@ def seal(quality, mutation, policy_path, output):
             raise ValueError('Quality source changed: ' + name)
     if version == '2.4.0':
         # The legacy aggregate has no binding to this MCP catalogue or its test profile.
-        raise ValueError('Independent 2.4.0 mutation verification is pending')
-    if version == '2.2.1':
+        from verify_mutations_240 import verify_delivery as verify_mcp_delivery
+
+        report = verify_mcp_delivery(mutation, commit, policy)
+        if report.get('release_ready') is not True or report.get('unresolved') != 0:
+            raise ValueError('Independent 2.4.0 mutation verification is pending')
+    elif version == '2.2.1':
         from verify_isolated_221 import verify_delivery as verify_isolated_delivery
 
         report = verify_isolated_delivery(mutation, commit, policy)
