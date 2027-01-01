@@ -13,6 +13,15 @@ import sys
 
 POLICY = Path("/opt/policy")
 PROJECT = Path("/opt/project")
+MODULE = "agentic_systems._tools"
+SOURCE = "src/agentic_systems/_tools.py"
+ORIGIN = PROJECT / "mutants" / SOURCE
+TESTS = PROJECT / "mutants/tests/current/native221"
+FAMILIES = {
+    "x_load_skill__mutmut": "load_skill",
+    "x_tool__mutmut": "tool",
+    "xǁ_Toolǁ_to_engine__mutmut": "_to_engine",
+}
 
 
 def digest(data):
@@ -45,20 +54,21 @@ def generate():
     )
     import libcst as cst
 
-    source = PROJECT / "mutants/src/agentic_systems/_mcp.py"
+    source = ORIGIN
     original = source.read_text()
     generated = mutate_file_contents(
-        "src/agentic_systems/_mcp.py",
+        SOURCE,
         original,
         covered_lines=None,
         coverage_excluded_lines=None,
     )
     module = cst.parse_module(generated.code)
     rows, compared = [], set()
-    from mcp_focal_catalogue import digest as ast_digest, match_four
+    from mcp_focal_catalogue import PILOT_IDS, digest as ast_digest, match_four, json_rows
 
     for name in generated.mutant_names:
-        if not ("x__validate__mutmut_" in name or "xǁ_Clientǁtool__mutmut_" in name):
+        identity = name if name.startswith("agentic_systems.") else MODULE + "." + name
+        if identity not in PILOT_IDS:
             continue
         before = read_original_function(module, name)
         after = read_mutant_function(module, name)
@@ -69,12 +79,12 @@ def generate():
             unified_diff(
                 a.split("\n"),
                 b.split("\n"),
-                fromfile="src/agentic_systems/_mcp.py",
-                tofile="src/agentic_systems/_mcp.py",
+                fromfile=SOURCE,
+                tofile=SOURCE,
                 lineterm="",
             )
         )
-        family = "_validate" if "x__validate__mutmut_" in name else "tool"
+        family = FAMILIES[identity.rpartition(".")[2].rpartition("_")[0]]
         original_ast = ast.parse(a).body[0]
         original_ast.name = (
             family  # ONLY normalize pinned tool mangling, no body/signature edits.
@@ -82,7 +92,7 @@ def generate():
         if family not in compared:
             if (
                 get_diff_for_mutant(
-                    name, source=generated.code, path="src/agentic_systems/_mcp.py"
+                    name, source=generated.code, path=SOURCE
                 )
                 != diff
             ):
@@ -90,19 +100,19 @@ def generate():
             compared.add(family)
         rows.append(
             {
-                "id": "agentic_systems._mcp." + name
-                if not name.startswith("agentic_systems.")
-                else name,
+                "id": identity,
                 "diff": diff,
                 "original_function_AST_sha256": ast_digest(original_ast),
             }
         )
+    if len(rows) != 6 or {row["id"] for row in rows} != set(PILOT_IDS):
+        raise RuntimeError("six native candidates required")
     selected = match_four(
         rows,
         json.loads((POLICY / "reference4.json").read_text()),
         digest(source.read_bytes()),
     )
-    if len(compared) != 2:
+    if len(compared) != 3 or json_rows(selected) != selected:
         raise RuntimeError("official family proof incomplete")
     return {
         "status": "GENERATION_ONLY",
@@ -123,6 +133,55 @@ class BoundedText(io.StringIO):
         return super().write(value)
 
 
+def public_caller(test, item, sdk, method):
+    """Require the exact test function, file and public binding for this call."""
+    toolkit = test.f_globals["toolkit"]
+    filename = TESTS / item.nodeid.split("::", 1)[0].rpartition("/")[2]
+    return (
+        test.f_code is item.obj.__code__
+        and test.f_globals is item.obj.__globals__
+        and Path(test.f_code.co_filename) == Path(item.path) == filename
+        and toolkit is sys.modules["agentic_systems"]
+        and toolkit._tools is sdk
+        and getattr(toolkit, method) is getattr(sdk, method)
+    )
+
+
+def declaration_caller(decorate, frame, sdk, trampoline, identity):
+    """Trace _Tool._to_engine through the unmutated public tool decorator."""
+    original = sdk.x_tool__mutmut_orig
+    body = decorate.f_back
+    dispatch = body.f_back
+    wrapper = dispatch.f_back
+    state = dispatch.f_locals
+    instance = frame.f_locals["self"]
+    if not (
+        decorate.f_code.co_name == "decorate"
+        and decorate.f_code in original.__code__.co_consts
+        and decorate.f_globals is body.f_globals is vars(sdk)
+        and decorate.f_locals["result"] is instance
+        and type(instance) is sdk._Tool
+        and instance._function is decorate.f_locals["fn"] is body.f_locals["function"]
+        and body.f_code is original.__code__
+        and wrapper.f_code is sdk.tool.__code__
+        and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
+        and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
+        and dispatch.f_code.co_name == "trampoline"
+        and state["mutant_under_test"] == identity
+        and state["module"] == MODULE
+        and state["mutant_name"] == identity.rpartition(".")[2]
+        and state["mutants_dict"] is sdk.mutants_x_tool__mutmut
+        and state["orig_func"] is state["mutants_dict"]["_mutmut_orig"] is original
+        and state["mutated_func"] is None
+        and state["mutant_name"] not in state["mutants_dict"]
+    ):
+        raise RuntimeError("unverified native declaration")
+    test = wrapper.f_back
+    if instance._function is not test.f_locals["incompatible"]:
+        raise RuntimeError("wrong native declaration function")
+    return test
+
+
 class DispatchOrigin:
     """Observe the selected Python function entering from the pinned trampoline."""
 
@@ -135,16 +194,13 @@ class DispatchOrigin:
     def capture(self, frame, item):
         from mcp_focal_posix_guard import VerifiedSourceLoader
 
-        sdk = sys.modules["agentic_systems._mcp"]
+        sdk = sys.modules[MODULE]
         trampoline = sys.modules["mutmut.mutation.trampoline"]
-        origin = PROJECT / "mutants/src/agentic_systems/_mcp.py"
+        origin = ORIGIN
         stem = self.name.rpartition("_")[0]
         table = getattr(sdk, "mutants_" + stem)
-        owner, method = (
-            (sdk, "_validate")
-            if stem == "x__validate__mutmut"
-            else (sdk._Client, "tool")
-        )
+        method = FAMILIES[stem]
+        owner = sdk._Tool if method == "_to_engine" else sdk
         target = getattr(owner, self.name)
         original = getattr(owner, stem + "_orig")
         dispatch = frame.f_back
@@ -152,10 +208,19 @@ class DispatchOrigin:
         test = wrapper.f_back
         state = dispatch.f_locals
         loader = sdk.__spec__.loader
+        if method == "_to_engine":
+            test = declaration_caller(test, frame, sdk, trampoline, self.identity)
+        elif method == "load_skill":
+            if frame.f_locals["path"] is not item.funcargs["tmp_path"]:
+                raise RuntimeError("wrong skill fixture")
+        elif (
+            frame.f_locals["function"] is not test.f_locals["callable_"]
+            or frame.f_locals["name"] is not None
+        ):
+            raise RuntimeError("wrong anonymous tool declaration")
         if not (
             item.nodeid == self.node
-            and test.f_code is item.obj.__code__
-            and test.f_globals["bridge"] is sdk
+            and public_caller(test, item, sdk, "tool" if owner is not sdk else method)
             and wrapper.f_code is getattr(owner, method).__code__
             and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
             and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
@@ -163,7 +228,7 @@ class DispatchOrigin:
             and state["mutant_under_test"]
             == trampoline.get_mutant_under_test()
             == self.identity
-            and state["module"] == sdk.__name__ == "agentic_systems._mcp"
+            and state["module"] == sdk.__name__ == MODULE
             and state["mutant_name"] == self.name
             and state["mutants_dict"] is table
             and state["orig_func"] is table["_mutmut_orig"] is original
@@ -229,7 +294,8 @@ class DispatchOrigin:
 class ForcedOrigin:
     """Observe the actual call exception before pytest formats or clears its frames."""
 
-    def __init__(self):
+    def __init__(self, node):
+        self.node = node
         self.records = []
 
     def pytest_runtest_makereport(self, item, call):
@@ -247,22 +313,26 @@ class ForcedOrigin:
             frames.append(tb.tb_frame)
             tb = tb.tb_next
         test, wrapper, dispatch = frames[-3:]
-        sdk = sys.modules["agentic_systems._mcp"]
+        sdk = sys.modules[MODULE]
         trampoline = sys.modules["mutmut.mutation.trampoline"]
-        origin = PROJECT / "mutants/src/agentic_systems/_mcp.py"
+        origin = ORIGIN
         original = dispatch.f_locals["orig_func"]
         loader = sdk.__spec__.loader
         if not (
-            test.f_code is item.obj.__code__
-            and test.f_globals["bridge"] is sdk
-            and wrapper.f_code is sdk._validate.__code__
+            not self.records
+            and item.nodeid == self.node
+            and item.funcargs["with_init"] is False
+            and public_caller(test, item, sdk, "load_skill")
+            and wrapper.f_code is sdk.load_skill.__code__
             and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
             and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
             and dispatch.f_code.co_name == "trampoline"
-            and dispatch.f_locals["mutant_under_test"] == "fail"
+            and dispatch.f_locals["mutant_under_test"] == trampoline.get_mutant_under_test() == "fail"
+            and dispatch.f_locals["call_args"][0] is item.funcargs["tmp_path"]
             and dispatch.f_locals["mutants_dict"]["_mutmut_orig"] is original
-            and dispatch.f_locals["mutants_dict"] is sdk.mutants_x__validate__mutmut
-            and original is sdk.x__validate__mutmut_orig
+            and dispatch.f_locals["mutants_dict"] is sdk.mutants_x_load_skill__mutmut
+            and original is sdk.x_load_skill__mutmut_orig
+            and original.__name__ == "x_load_skill__mutmut_orig"
             and original.__globals__ is vars(sdk)
             and original.__code__.co_filename == sdk.__file__ == str(origin)
             and type(loader) is VerifiedSourceLoader
@@ -281,19 +351,32 @@ class ForcedOrigin:
 
 
 def tests(request):
+    from mcp_focal_catalogue import PILOT_IDS, NODE_BY_ID, json_rows
     from mutmut.mutation.trampoline import get_mutant_under_test, set_mutant_under_test
     from mutmut.runners.harness import PytestRunner
 
     policy = json.loads((POLICY / "selected4.json").read_text())
     action = request["action"]
+    allowed = json_rows(policy["selected4"])
+    expected = list(dict.fromkeys(NODE_BY_ID[key] for key in PILOT_IDS))
+    if (
+        len(allowed) != 6
+        or [row["current_id"] for row in allowed] != list(PILOT_IDS)
+        or set(NODE_BY_ID) != set(PILOT_IDS)
+        or len(expected) != 4
+        or expected != policy["tests"]
+        or PILOT_IDS[0] != MODULE + ".x_load_skill__mutmut_58"
+        or expected[0] != (
+            "tests/current/native221/test_native_adaptation_contracts.py::"
+            "test_loaded_module_is_registered_for_self_import_and_owned_relative_imports[False]"
+        )
+    ):
+        raise RuntimeError("native selection drift")
     if action == "mutant":
-        from mcp_focal_catalogue import json_rows
-
         identity = request["current_id"]
-        allowed = json_rows(policy["selected4"])
         if identity not in {r["current_id"] for r in allowed}:
-            raise RuntimeError("unselected JSON identity")
-        nodes = [policy["tests"][1]]
+            raise RuntimeError("unselected native identity")
+        nodes = [NODE_BY_ID[identity]]
     else:
         identity = "" if action == "clean" else "fail"
         nodes = policy["tests"] if action == "clean" else policy["tests"][:1]
@@ -301,7 +384,7 @@ def tests(request):
     if get_mutant_under_test() != identity:
         raise RuntimeError("initial active marker mismatch")
     os.chdir(PROJECT)
-    observer = ForcedOrigin()
+    observer = ForcedOrigin(expected[0])
     active = None
 
     if action == "mutant":
@@ -353,7 +436,7 @@ def main(reply):
     tool_identity()
     os.chdir(PROJECT)
     sys.path.insert(0, str(POLICY))
-    sys.path.insert(0, str(PROJECT / "mutants/tests/mcp240"))
+    sys.path.insert(0, str(TESTS))
     import mcp_focal_posix_guard
 
     guard = mcp_focal_posix_guard.bootstrap(POLICY / "source-binding.json")

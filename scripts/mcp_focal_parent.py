@@ -18,11 +18,8 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-FILE = "tests/mcp240/test_tool_binding_contracts.py"
-NODES = [
-    FILE + "::test_validate_empty_registry_denies_external_resolution_without_fetching",
-    FILE + "::test_business_model_uses_json_serialization_before_selected_call",
-]
+NODES = ['tests/current/native221/test_native_adaptation_contracts.py::test_loaded_module_is_registered_for_self_import_and_owned_relative_imports[False]', 'tests/current/native221/test_native_adaptation_contracts.py::test_load_requires_both_explicit_files_before_executing_code[SKILL.md]', 'tests/current/native221/test_native_skill_metadata_contracts.py::test_callable_without_function_name_requires_explicit_native_identity', 'tests/current/native221/test_native_adaptation_contracts.py::test_contextual_schema_mismatch_is_rejected_at_public_tool_declaration']
+FILE = NODES[0].split("::")[0]
 
 
 def dispatch_proof(row, marker, origins, generated_sha):
@@ -30,22 +27,17 @@ def dispatch_proof(row, marker, origins, generated_sha):
 
     identity = row["current_id"]
     if identity not in PILOT_IDS:
-        raise RuntimeError("unapproved JSON proof")
+        raise RuntimeError("unapproved native proof")
     name = identity.rpartition(".")[2]
     stem = name.rpartition("_")[0]
-    reference = row["historical_reference_only"]
-    if reference == "agentic_systems._mcp.x__validate__mutmut_21":
-        node, family = NODES[0], "x__validate__mutmut"
-    elif reference in {
-        "agentic_systems._mcp.xǁ_Clientǁtool__mutmut_" + suffix
-        for suffix in ("87", "88", "89")
-    }:
-        node, family = NODES[1], "xǁ_Clientǁtool__mutmut"
-    else:
+    from mcp_focal_catalogue import NODE_BY_ID
+    if row["historical_reference_only"] != identity:
         raise RuntimeError("unexpected reference")
+    node = NODE_BY_ID[identity]
+    family = identity.split(".")[-1].rsplit("_",1)[0]
     if (
         marker != identity
-        or identity != "agentic_systems._mcp." + name
+        or identity != "agentic_systems._tools." + name
         or stem != family
         or not re.fullmatch(re.escape(family) + r"_[1-9][0-9]*", name)
         or not re.fullmatch(r"[0-9a-f]{64}", generated_sha or "")
@@ -57,7 +49,7 @@ def dispatch_proof(row, marker, origins, generated_sha):
         "marker": identity,
         "target": name,
         "original": family + "_orig",
-        "source": "/opt/project/mutants/src/agentic_systems/_mcp.py",
+        "source": "/opt/project/mutants/src/agentic_systems/_tools.py",
         "sha256": generated_sha,
         "trampoline_sha256": hashes["python_files"]["mutation/trampoline.py"],
     }
@@ -83,7 +75,7 @@ def junit(
     names = [c.attrib["name"] for c in cases]
     expected = [n.split("::")[1] for n in NODES]
     failures = [c for c in cases if c.find("failure") is not None]
-    if phase == "clean" and (raw != 0 or names != expected or failures):
+    if phase == "clean" and (raw != 0 or sorted(names) != sorted(expected) or failures or sorted(c.get("classname","")+"::"+c.get("name","") for c in cases) != sorted(n[:-3].replace("/",".")+"::"+t for n,t in (v.split("::") for v in NODES))):
         raise RuntimeError("baseline")
     if phase == "forced":
         trace = "\n".join(c.find("failure").text or "" for c in failures)
@@ -103,8 +95,8 @@ def junit(
         )
         expected_origin = {
             "node": NODES[0],
-            "original": "x__validate__mutmut_orig",
-            "source": "/opt/project/mutants/src/agentic_systems/_mcp.py",
+            "original": "x_load_skill__mutmut_orig",
+            "source": "/opt/project/mutants/src/agentic_systems/_tools.py",
             "sha256": generated_sha,
             "trampoline_sha256": hashes["python_files"]["mutation/trampoline.py"],
         }
@@ -119,7 +111,7 @@ def junit(
             or suites[0].findall("testcase") != cases
             or len(cases) != 1
             or names != [node.split("::")[1]]
-            or cases[0].get("classname") != FILE[:-3].replace("/", ".")
+            or cases[0].get("classname") != node.split("::")[0][:-3].replace("/", ".")
             or len(root.findall(".//failure")) != len(failures)
             or len(failures) != raw
             or root.findall(".//error")
@@ -153,7 +145,7 @@ def claim(path, identity):
     if (
         identity not in PILOT_IDS
         or identity in prior
-        or len(prior) >= 3
+        or len(prior) >= 6
         or prior + [identity] != list(PILOT_IDS[:len(prior) + 1])
     ):
         raise RuntimeError("retry/cap")
@@ -219,21 +211,8 @@ def image(context, base, cfg, generated=None, selection=None):
     for name, digest in {**cfg["source107"], **cfg["focal_test_files"]}.items():
         verify_member(ROOT, name, digest)
         data = (ROOT / name).read_bytes()
-        if generated and name == "src/agentic_systems/_mcp.py":
+        if generated and name == "src/agentic_systems/_tools.py":
             data = generated
-        if generated and name == FILE:
-            old = cfg["source107"]["src/agentic_systems/_mcp.py"].encode()
-            if data.count(old) != 1:
-                raise RuntimeError("fixture origin binding ambiguous")
-            data = data.replace(old, sha(generated).encode())
-            fixture_delta.append(
-                {
-                    "file": name,
-                    "before": digest,
-                    "after": sha(data),
-                    "change": "source SHA literal ONLY",
-                }
-            )
         target = project / "mutants" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
@@ -262,7 +241,7 @@ def image(context, base, cfg, generated=None, selection=None):
         json.dumps({"selected4": selection or [], "tests": NODES})
     )
     (project / "pyproject.toml").write_text(
-        '[tool.mutmut]\npaths_to_mutate=["src/agentic_systems/_mcp.py"]\nmutants_dir="mutants"\nmutate_only_covered_lines=false\npytest_add_cli_args=["--noconftest","-p","no:cacheprovider","-o","pythonpath=","--junitxml=/tmp/result.xml"]\n'
+        '[tool.mutmut]\npaths_to_mutate=["src/agentic_systems/_tools.py"]\nmutants_dir="mutants"\nmutate_only_covered_lines=false\npytest_add_cli_args=["--noconftest","--basetemp=/tmp/pytest-native","-p","no:cacheprovider","-o","pythonpath=","--junitxml=/tmp/result.xml"]\n'
     )
     (own / "Dockerfile").write_text(
         f'FROM {base}\nCOPY project /opt/project\nCOPY policy /opt/policy\nUSER 65532:65532\nENTRYPOINT ["python","-I","-B","/opt/policy/mcp_focal_worker.py"]\n'
@@ -297,7 +276,7 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
     selected = match_four(
         generated["candidate_rows"],
         refs,
-        cfg["source107"]["src/agentic_systems/_mcp.py"],
+        cfg["source107"]["src/agentic_systems/_tools.py"],
     )
     allowed = json_rows(selected)
     if selected != generated["selected4"]:
@@ -374,7 +353,7 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
             json.dump({"attempted": []}, stream)
         for selected_row in allowed:
             if time.time() >= previous["expires_epoch"]:
-                raise RuntimeError("expired before JSON attempt")
+                raise RuntimeError("expired before native attempt")
             identity = selected_row["current_id"]
             claim(
                 ledger, identity
@@ -400,6 +379,6 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
                 json.dumps(receipt)
             )
         if [row["id"] for row in receipt["attempts"]] != list(PILOT_IDS):
-            raise RuntimeError("incomplete JSON attempts")
-        receipt["status"] = "THREE_JSON_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
+            raise RuntimeError("incomplete native attempts")
+        receipt["status"] = "SIX_NATIVE_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
     return receipt

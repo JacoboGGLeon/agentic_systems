@@ -1,7 +1,7 @@
 name: MCP isolated preflight only
 on:
   push:
-    branches: ['tmp/mcp-json-240']
+    branches: ['tmp/mcp-native6-240']
 permissions:
   contents: read
   actions: read
@@ -36,12 +36,17 @@ jobs:
           if not cfg["base_image"].startswith("python:3.14.8-slim-bookworm@sha256:"):
               raise SystemExit("Unexpected generator base")
           refs = json.loads(Path("quality/mcp-focal4-reference.json").read_bytes())
-          mode = [r for r in refs["rows"] if r["semantic_match_scope"] == "model_dump expression"]
-          tree = ast.parse('payload.model_dump(mode="json")')
-          fingerprint = hashlib.sha256(ast.dump(tree, include_attributes=False).encode()).hexdigest()
-          if len(mode) != 3 or any(r["removed_AST_sha256"] != fingerprint for r in mode):
-              raise SystemExit("Verifier AST fingerprint drift")
-          print("CPython", sys.version.split()[0], "AST reference verified", fingerprint)
+          source = Path("src/agentic_systems/_tools.py").read_bytes()
+          if hashlib.sha256(source).hexdigest() != refs["source"] or len(refs["rows"]) != 6:
+              raise SystemExit("Unexpected source or scope")
+          tree = ast.parse(source)
+          functions = {a.name:a for a in tree.body if isinstance(a,ast.FunctionDef)}
+          cls, = (a for a in tree.body if isinstance(a,ast.ClassDef) and a.name=="_Tool")
+          functions["_to_engine"], = (a for a in cls.body if isinstance(a,ast.FunctionDef) and a.name=="_to_engine")
+          for row, name in zip(refs["rows"], ("load_skill","load_skill","tool","tool","_to_engine","_to_engine"), strict=True):
+              if hashlib.sha256(ast.dump(functions[name]).encode()).hexdigest()!=row["original_function_AST_sha256"]:
+                  raise SystemExit("Unexpected native declaration")
+          print("Verified three declarations for six native deltas")
           PY
       - name: Check committed candidate and dependency bindings before wheel download
         run: python3 scripts/mcp_isolation_prepare.py --check

@@ -243,8 +243,8 @@ def main():
         )
         if (
             not cfg["pilot_enabled"]
-            or reservation.get("reserved_ids") != ['agentic_systems._mcp.xǁ_Clientǁtool__mutmut_87', 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_88', 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_89']
-            or reservation.get("reserved_attempts") != 3
+            or reservation.get("reserved_ids") != ['agentic_systems._tools.x_load_skill__mutmut_58', 'agentic_systems._tools.x_load_skill__mutmut_7', 'agentic_systems._tools.x_tool__mutmut_17', 'agentic_systems._tools.x_tool__mutmut_20', 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_15', 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_16']
+            or reservation.get("reserved_attempts") != 6
             or reservation.get("attempt") != "1"
             or previous.get("pilot_ids") != reservation["reserved_ids"]
             or not time.time() < reservation["expires_epoch"]

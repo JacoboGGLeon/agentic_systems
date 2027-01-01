@@ -118,8 +118,8 @@ def main(origin_only=False):
         "commit": os.environ["GITHUB_SHA"],
         "run_id": os.environ["GITHUB_RUN_ID"],
         "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
-        "reserved_attempts": 3,
-        "reserved_ids": ['agentic_systems._mcp.xǁ_Clientǁtool__mutmut_87', 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_88', 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_89'],
+        "reserved_attempts": 6,
+        "reserved_ids": ['agentic_systems._tools.x_load_skill__mutmut_58', 'agentic_systems._tools.x_load_skill__mutmut_7', 'agentic_systems._tools.x_tool__mutmut_17', 'agentic_systems._tools.x_tool__mutmut_20', 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_15', 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_16'],
         "expires_epoch": time.time() + 21600,
     }
     with (Path(os.environ["RUNNER_TEMP"]) / "mcp-focal-claim.json").open("x") as stream:

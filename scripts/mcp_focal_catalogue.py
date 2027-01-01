@@ -1,133 +1,27 @@
-"""Pure semantic selection; no SDK/tool execution or numeric ID transplantation."""
-
+"""Six exact POSIX diffs and original ASTs. API names retain the prior wire format."""
 import ast
-import copy
 import hashlib
 
-
 def digest(node):
-    return hashlib.sha256(ast.dump(node, include_attributes=False).encode()).hexdigest()
+    return hashlib.sha256(ast.dump(node,include_attributes=False).encode()).hexdigest()
 
+PILOT_IDS = ('agentic_systems._tools.x_load_skill__mutmut_58', 'agentic_systems._tools.x_load_skill__mutmut_7', 'agentic_systems._tools.x_tool__mutmut_17', 'agentic_systems._tools.x_tool__mutmut_20', 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_15', 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_16')
+NODE_BY_ID = {'agentic_systems._tools.x_load_skill__mutmut_58': 'tests/current/native221/test_native_adaptation_contracts.py::test_loaded_module_is_registered_for_self_import_and_owned_relative_imports[False]', 'agentic_systems._tools.x_load_skill__mutmut_7': 'tests/current/native221/test_native_adaptation_contracts.py::test_load_requires_both_explicit_files_before_executing_code[SKILL.md]', 'agentic_systems._tools.x_tool__mutmut_17': 'tests/current/native221/test_native_skill_metadata_contracts.py::test_callable_without_function_name_requires_explicit_native_identity', 'agentic_systems._tools.x_tool__mutmut_20': 'tests/current/native221/test_native_skill_metadata_contracts.py::test_callable_without_function_name_requires_explicit_native_identity', 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_15': 'tests/current/native221/test_native_adaptation_contracts.py::test_contextual_schema_mismatch_is_rejected_at_public_tool_declaration', 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_16': 'tests/current/native221/test_native_adaptation_contracts.py::test_contextual_schema_mismatch_is_rejected_at_public_tool_declaration'}
+EXPECTED = [{'current_id': 'agentic_systems._tools.x_load_skill__mutmut_58', 'historical_reference_only': 'agentic_systems._tools.x_load_skill__mutmut_58', 'diff_sha256': 'da24d622d579f116c00a899bab8d916f0e5bf14109fbf511f9a757d6b41ea223'}, {'current_id': 'agentic_systems._tools.x_load_skill__mutmut_7', 'historical_reference_only': 'agentic_systems._tools.x_load_skill__mutmut_7', 'diff_sha256': '14fcb5294585acbcb2afb0aa4998255e576bbdaff621400b7d006f56c1f13fb8'}, {'current_id': 'agentic_systems._tools.x_tool__mutmut_17', 'historical_reference_only': 'agentic_systems._tools.x_tool__mutmut_17', 'diff_sha256': '18451a8ce884e939b6a85f81930a5b8a9d27900ce98178970f9ac99f86e29d5a'}, {'current_id': 'agentic_systems._tools.x_tool__mutmut_20', 'historical_reference_only': 'agentic_systems._tools.x_tool__mutmut_20', 'diff_sha256': '7f3f4177ec4a2b9dc0fe35331852b3dafc329701fb00a5acdb2b78de8a760c65'}, {'current_id': 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_15', 'historical_reference_only': 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_15', 'diff_sha256': 'b292f564267d39670248d4845f4876c5d26f1f8105b65e91e190e83340c4c517'}, {'current_id': 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_16', 'historical_reference_only': 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_16', 'diff_sha256': '29a5459bf3b76c3eb7b8df72fb5caebd56ff8f53f582b46e0022de21f6bd6bc9'}]
+REFERENCE = {'rows': [{'id': 'agentic_systems._tools.x_load_skill__mutmut_58', 'diff': '--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -14,7 +14,7 @@\n             spec.loader.exec_module(module)\n         source = importlib.util.spec_from_file_location(package + ".skill", folder / "skill.py")\n         loaded = importlib.util.module_from_spec(source)\n-        sys.modules[source.name] = loaded\n+        sys.modules[source.name] = None\n         source.loader.exec_module(loaded)\n         build = getattr(loaded, "build_skill", None)\n         if not callable(build):', 'original_function_AST_sha256': '692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea'}, {'id': 'agentic_systems._tools.x_load_skill__mutmut_7', 'diff': '--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -2,7 +2,7 @@\n     if not isinstance(path, (str, Path)):\n         raise TypeError("load_skill accepts a filesystem path")\n     folder = Path(path).expanduser().resolve()\n-    if not (folder / "SKILL.md").is_file() or not (folder / "skill.py").is_file():\n+    if not (folder / "SKILL.md").is_file() and not (folder / "skill.py").is_file():\n         raise ValueError("Skill requires SKILL.md and skill.py")\n     package = "_loaded_skill_" + uuid.uuid4().hex\n     spec = importlib.util.spec_from_file_location(package, folder / "__init__.py", submodule_search_locations=[str(folder)])', 'original_function_AST_sha256': '692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea'}, {'id': 'agentic_systems._tools.x_tool__mutmut_17', 'diff': '--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -2,7 +2,7 @@\n     def decorate(fn):\n         if not callable(fn) or inspect.iscoroutinefunction(fn):\n             raise TypeError("A Tool wraps a synchronous deterministic callable")\n-        selected = getattr(fn, "__name__", "") if name is None else name\n+        selected = getattr(fn, "__name__", ) if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n             raise ValueError("Tool name is required")\n         for schema in (input_schema, output_schema):', 'original_function_AST_sha256': '25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079'}, {'id': 'agentic_systems._tools.x_tool__mutmut_20', 'diff': '--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -2,7 +2,7 @@\n     def decorate(fn):\n         if not callable(fn) or inspect.iscoroutinefunction(fn):\n             raise TypeError("A Tool wraps a synchronous deterministic callable")\n-        selected = getattr(fn, "__name__", "") if name is None else name\n+        selected = getattr(fn, "__name__", "XXXX") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n             raise ValueError("Tool name is required")\n         for schema in (input_schema, output_schema):', 'original_function_AST_sha256': '25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079'}, {'id': 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_15', 'diff': '--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n     signature = inspect.signature(self._function)\n     annotations = inspect.get_annotations(self._function, eval_str=True)\n     contextual = "context" in signature.parameters\n-    business = [p for p in signature.parameters.values() if p.name != "context"]\n+    business = [p for p in signature.parameters.values() if p.name != "XXcontextXX"]\n     if self._input_schema is not None and len(business) == 1:\n         declared = annotations.get(business[0].name, inspect.Signature.empty)\n         from typing import Any', 'original_function_AST_sha256': '745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4'}, {'id': 'agentic_systems._tools.xǁ_Toolǁ_to_engine__mutmut_16', 'diff': '--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n     signature = inspect.signature(self._function)\n     annotations = inspect.get_annotations(self._function, eval_str=True)\n     contextual = "context" in signature.parameters\n-    business = [p for p in signature.parameters.values() if p.name != "context"]\n+    business = [p for p in signature.parameters.values() if p.name != "CONTEXT"]\n     if self._input_schema is not None and len(business) == 1:\n         declared = annotations.get(business[0].name, inspect.Signature.empty)\n         from typing import Any', 'original_function_AST_sha256': '745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4'}], 'source': '568988cd612c28d56cbdbca0a6fc6b82bb4083700f466ef68d5e0d0697fb5ea3'}
 
-def delta_key(diff, expression=False):
-    lines = diff.splitlines()
-    old = [
-        line[1:].strip()
-        for line in lines
-        if line.startswith("-") and not line.startswith("---")
-    ]
-    new = [
-        line[1:].strip()
-        for line in lines
-        if line.startswith("+") and not line.startswith("+++")
-    ]
-    if len(old) != 1 or len(new) != 1:
-        return None
-    if expression:
-        import re
-
-        pattern = r"payload\.model_dump\(mode=[^)]*\)"
-        a, b = re.search(pattern, old[0]), re.search(pattern, new[0])
-        if not a or not b:
-            return None
-        # Reconstruct the complete changed statement; reject any other edit on
-        # the same line rather than accepting a matching embedded expression.
-        tail = []
-        added_index = next(
-            i
-            for i, line in enumerate(lines)
-            if line.startswith("+") and not line.startswith("+++")
-        )
-        old_statement, new_statement = None, None
-        for line in [""] + lines[added_index + 1 :]:
-            if line and not line.startswith(" "):
-                break
-            if line:
-                tail.append(line[1:].strip())
-            try:
-                old_statement = ast.parse("\n".join(old + tail))
-                new_statement = ast.parse("\n".join(new + tail))
-                break
-            except SyntaxError:
-                continue
-        if old_statement is None or new_statement is None:
-            return None
-        clone = copy.deepcopy(new_statement)
-        before_calls = [
-            n
-            for n in ast.walk(old_statement)
-            if isinstance(n, ast.Call)
-            and isinstance(n.func, ast.Attribute)
-            and n.func.attr == "model_dump"
-        ]
-        after_calls = [
-            n
-            for n in ast.walk(clone)
-            if isinstance(n, ast.Call)
-            and isinstance(n.func, ast.Attribute)
-            and n.func.attr == "model_dump"
-        ]
-        if len(before_calls) != 1 or len(after_calls) != 1:
-            return None
-        if len(before_calls[0].keywords) != 1 or len(after_calls[0].keywords) != 1:
-            return None
-        if (
-            before_calls[0].keywords[0].arg != "mode"
-            or after_calls[0].keywords[0].arg != "mode"
-        ):
-            return None
-        after_calls[0].keywords[0].value = copy.deepcopy(
-            before_calls[0].keywords[0].value
-        )
-        if digest(clone) != digest(old_statement):
-            return None
-        old, new = [a.group()], [b.group()]
-    try:
-        return digest(ast.parse(old[0])), digest(ast.parse(new[0]))
-    except SyntaxError:
-        return None
-
-
-def match_four(current_rows, references, current_source_sha):
-    if (
-        len(references["rows"]) != 4
-        or references["source_mcp_sha256"] != current_source_sha
-    ):
-        raise ValueError("reference/current source binding mismatch")
-    matches = []
-    for ref in references["rows"]:
-        expected = ref["removed_AST_sha256"], ref["added_AST_sha256"]
-        found = [
-            row
-            for row in current_rows
-            if row["original_function_AST_sha256"] == ref["current_function_AST_sha256"]
-            and delta_key(
-                row["diff"], ref["semantic_match_scope"] == "model_dump expression"
-            )
-            == expected
-        ]
-        if len(found) != 1:
-            raise ValueError("current semantic delta absent or ambiguous")
-        matches.append(
-            {
-                "current_id": found[0]["id"],
-                "diff_sha256": hashlib.sha256(found[0]["diff"].encode()).hexdigest(),
-                "historical_reference_only": ref["historical_reference_only"],
-            }
-        )
-    if len({row["current_id"] for row in matches}) != 4:
-        raise ValueError("four unique current variants required")
-    return matches
-
-
-PILOT_IDS = ('agentic_systems._mcp.xǁ_Clientǁtool__mutmut_87', 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_88', 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_89')
-EXPECTED_FOUR = [{'current_id': 'agentic_systems._mcp.x__validate__mutmut_21', 'historical_reference_only': 'agentic_systems._mcp.x__validate__mutmut_21', 'diff_sha256': '4b62b5ef982d361e87f0d2168db9c48128151493e6f91cf873b3e87c2ec4b43e'}, {'current_id': 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_87', 'historical_reference_only': 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_87', 'diff_sha256': 'eb5007abe0f5d22d7bc53884933c618b2871fd3697e87fc141e76fceca95bd4f'}, {'current_id': 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_88', 'historical_reference_only': 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_88', 'diff_sha256': '42889e5457ac6ea8dc43e2ddf43bd60d8bfe1d6ec4ec12cd5e82a68e478510c6'}, {'current_id': 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_89', 'historical_reference_only': 'agentic_systems._mcp.xǁ_Clientǁtool__mutmut_89', 'diff_sha256': 'a528bc27bc40a358a0643d40154559cdc2c0999d4522b9a5945923aec8651244'}]
-
+def match_four(rows, refs, source_sha):
+    if refs != REFERENCE or source_sha != REFERENCE["source"]:
+        raise RuntimeError("reference drift")
+    if len(rows)!=6 or sorted(rows,key=lambda x:x["id"])!=sorted(REFERENCE["rows"],key=lambda x:x["id"]):
+        raise RuntimeError("native candidate mismatch")
+    for item in rows:
+        i=PILOT_IDS.index(item["id"])
+        if hashlib.sha256(item["diff"].encode()).hexdigest()!=EXPECTED[i]["diff_sha256"]:
+            raise RuntimeError("delta mismatch")
+    return EXPECTED.copy()
 
 def json_rows(selected):
-    if selected != EXPECTED_FOUR:
-        raise RuntimeError("four-case identity or delta drift")
-    rows = selected[1:]
-    if tuple(row["current_id"] for row in rows) != PILOT_IDS:
-        raise RuntimeError("JSON selection mismatch")
-    return rows
+    if selected!=EXPECTED:
+        raise RuntimeError("selection drift")
+    return selected
