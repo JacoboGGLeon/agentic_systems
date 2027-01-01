@@ -1,0 +1,97 @@
+name: MCP isolated focal4 manual gates
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [preflight, pilot]
+        default: preflight
+      preflight_run_id:
+        type: string
+        default: ''
+      preflight_receipt_sha256:
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mcp-focal-isolation-repository-global
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: inputs.phase == 'preflight'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check committed candidate and dependency bindings before network
+        run: python3 scripts/mcp_isolation_prepare.py --check
+      - name: Trusted wheel preparation then isolated OS preflight only
+        run: python3 scripts/mcp_isolation_prepare.py --prepare
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mcp-focal-preflight
+          path: |
+            ${{ runner.temp }}/receipt.json
+            ${{ runner.temp }}/junit-records.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove and verify absence of only this run's owned container
+        if: always()
+        run: |
+          python3 scripts/mcp_isolation_prepare.py --cleanup
+  pilot:
+    if: inputs.phase == 'pilot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: mcp-focal-pilot
+    env:
+      APPROVED_PREFLIGHT_SHA: ${{ inputs.preflight_receipt_sha256 }}
+      APPROVED_PREFLIGHT_RUN_ID: ${{ inputs.preflight_run_id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify human review and source run BEFORE downloading data
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python3 scripts/mcp_focal_approval.py --verify-origin
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: mcp-focal-preflight
+          run-id: ${{ inputs.preflight_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mcp-approved-preflight
+      - name: Verify actual human review and unused budget
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python3 scripts/mcp_focal_approval.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: mcp-focal-claim-${{ inputs.preflight_receipt_sha256 }}
+          path: ${{ runner.temp }}/mcp-focal-claim.json
+          retention-days: 1
+          if-no-files-found: error
+      - run: python3 scripts/mcp_isolation_prepare.py --pilot
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: mcp-focal-pilot-results
+          path: |
+            ${{ runner.temp }}/receipt.json
+            ${{ runner.temp }}/partial-receipt.json
+            ${{ runner.temp }}/mcp-focal-ledger.json
+            ${{ runner.temp }}/junit-records.json
+          retention-days: 1
+          if-no-files-found: error
+      - if: always()
+        run: python3 scripts/mcp_isolation_prepare.py --cleanup
