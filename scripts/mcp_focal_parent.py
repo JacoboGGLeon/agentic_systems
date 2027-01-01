@@ -275,7 +275,12 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
                     lock_sha256=cfg["requirements_lock_sha256"],OCI=cfg["base_image"],
                     source107=cfg["source107"],helper_files=cfg["focal_helper_files"],
                     test_files=cfg["focal_test_files"])
-    if pilot: raise RuntimeError("preflight only")
+    if pilot:
+        from mcp_focal_approval import preflight_binding
+        expected = dict(bindings,binding_sha256=preflight_binding())
+        if (not previous or previous["bindings"]!=expected or previous["pilot_ids"]!=list(PILOT_IDS)
+                or previous["selected4"]!=EXPECTED or time.time()>=previous["expires_epoch"]):
+            raise RuntimeError("approved preflight identity changed")
     created = time.time()
     receipt = dict(status="PREFLIGHT_COMPLETE_NOT_PILOT_APPROVAL", commit=os.environ["GITHUB_SHA"],
                    created_epoch=created,expires_epoch=created+21600,bindings=bindings,
