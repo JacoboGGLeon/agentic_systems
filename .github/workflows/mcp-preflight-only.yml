@@ -1,4 +1,4 @@
-name: MCP isolated preflight only
+name: MCP protected native tool pilot six cases
 on:
   push:
     branches: ['tmp/mcp-native6-240']
@@ -9,16 +9,20 @@ concurrency:
   group: mcp-focal-isolation-repository-global
   cancel-in-progress: false
 jobs:
-  preflight:
-    if: github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems'
+  pilot:
+    if: github.run_attempt == '1' && github.repository == 'JacoboGGLeon/agentic_systems' && github.event.before == 'e6ca4e57cd650d04a8be123312c775c933e2b816'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
+    environment: mcp-focal-pilot
+    env:
+      APPROVED_PREFLIGHT_SHA: 27a531f4a26a31b8f27fa2a081d3269c62e6b3043fc6328f386ae7c4bf65ea22
+      APPROVED_PREFLIGHT_RUN_ID: '53184422149'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 1
+          fetch-depth: 2
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.8'
@@ -50,18 +54,39 @@ jobs:
           PY
       - name: Check committed candidate and dependency bindings before wheel download
         run: python3 scripts/mcp_isolation_prepare.py --check
-      - name: Trusted wheel preparation then isolated OS preflight only
-        run: python3 scripts/mcp_isolation_prepare.py --prepare
+      - name: Verify human review and source run BEFORE downloading data
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python3 scripts/mcp_focal_approval.py --verify-origin
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: mcp-focal-preflight
+          run-id: '53184422149'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/mcp-approved-preflight
+      - name: Verify actual human review and unused budget
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: python3 scripts/mcp_focal_approval.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: mcp-focal-claim-27a531f4a26a31b8f27fa2a081d3269c62e6b3043fc6328f386ae7c4bf65ea22
+          path: ${{ runner.temp }}/mcp-focal-claim.json
+          retention-days: 1
+          if-no-files-found: error
+      - run: python3 scripts/mcp_isolation_prepare.py --pilot
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: mcp-focal-preflight
+          name: mcp-focal-pilot-results
           path: |
             ${{ runner.temp }}/receipt.json
+            ${{ runner.temp }}/partial-receipt.json
+            ${{ runner.temp }}/mcp-focal-ledger.json
             ${{ runner.temp }}/junit-records.json
           retention-days: 1
           if-no-files-found: error
-      - name: Remove and verify absence of only this run's owned container
-        if: always()
-        run: |
-          python3 scripts/mcp_isolation_prepare.py --cleanup
+      - if: always()
+        run: python3 scripts/mcp_isolation_prepare.py --cleanup
