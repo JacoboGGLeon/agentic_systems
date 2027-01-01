@@ -14,36 +14,16 @@ import sys
 POLICY = Path("/opt/policy")
 PROJECT = Path("/opt/project")
 TESTS = PROJECT / "mutants/tests/current/native221"
-# The stage09 offline profile insertion renames PROFILE to MODULE_PROFILES.
 MODULE_PROFILES = {
-    "_context": (
-        21, 6, "xǁMemoryǁ__init____mutmut",
-        "test_context_memory_contracts.py::"
-        "test_remember_detaches_context_evidence_from_later_public_result_metadata_edits",
+    "_mcp": (
+        7, 1, "x__profile_session__mutmut",
+        "test_session_factory.py::"
+        "test_session_preserves_timeout_streams_and_restrictive_default",
     ),
 }
 PREFIX = "tests/current/native221/"
-CONTRACTS = PREFIX + "test_context_memory_contracts.py::"
-SEMANTIC = PREFIX + "test_context_memory_semantic_contracts.py::"
-DETACH = CONTRACTS + "test_remember_detaches_context_evidence_from_later_public_result_metadata_edits"
-FIRST_WRITE = PREFIX + "test_memory_scope_first.py::test_first_write_in_scope_leaves_root_empty"
-SNAPSHOT = SEMANTIC + "test_scoped_snapshot_revision_and_entries_refer_to_same_isolated_memory"
-DEDUP = CONTRACTS + "test_dedup_is_preserved_before_revalidation_and_capacity_is_not_changed"
-SCHEMA = SEMANTIC + "test_memory_record_schema_revision_context_defaults_and_failure_evidence"
-CAPACITY = SEMANTIC + "test_minimal_capacity_one_accepts_one_entry_and_evicts_only_oldest"
-NODE_ORDINALS = {
-    DETACH: (1, 5, 16, 25, 26, 29, 35, 36, 37, 38),
-    FIRST_WRITE: (2, 3),
-    SNAPSHOT: (4,),
-    DEDUP: (10, 11, 12),
-    SCHEMA: (17, 18, 21, 22),
-    CAPACITY: (39,),
-}
-HIT_LIMITS = {DETACH: 1, FIRST_WRITE: 1, SNAPSHOT: 3, DEDUP: 3, SCHEMA: 3, CAPACITY: 2}
-
-
-def stem_for(owner, name):
-    return ("xǁ" + owner + "ǁ" if owner else "x_") + name + "__mutmut"
+FACTORY = PREFIX + MODULE_PROFILES["_mcp"][3]
+ORDINALS = (1, 31, 32, 33, 34, 35, 36)
 
 
 def configure():
@@ -57,25 +37,20 @@ def configure():
     SOURCE = "src/agentic_systems/" + PROFILE_KEY + ".py"
     ORIGIN = PROJECT / "mutants" / SOURCE
     PILOT_IDS = ids_for(PROFILE_KEY)
-    stem = stem_for("Memory", "remember")
-    METHODS = {stem: ("Memory", "remember")}
-    exact = {
-        MODULE + "." + stem + "_" + str(n): node
-        for node, numbers in NODE_ORDINALS.items() for n in numbers
-    }
+    METHODS = {FORCED: (None, "_profile_session")}
+    exact = {MODULE + "." + FORCED + "_" + str(n): FACTORY for n in ORDINALS}
     nodes = CONFIG["tests"]
     if (
-        PROFILE_KEY != "_context"
+        PROFILE_KEY != "_mcp"
         or len(PILOT_IDS) != count
-        or set(PILOT_IDS) != set(exact)
+        or tuple(PILOT_IDS) != tuple(exact)
         or NODE_BY_ID != exact
         or len(nodes) != total_nodes
-        or set(nodes) != set(NODE_ORDINALS)
+        or nodes != [FACTORY]
         or nodes[0] != PREFIX + first
-        or nodes[0] != DETACH
-        or FORCED != stem_for("Memory", "__init__")
+        or FORCED != "x__profile_session__mutmut"
     ):
-        raise RuntimeError("memory module or node policy mismatch")
+        raise RuntimeError("session factory module or node policy mismatch")
 
 
 def digest(data):
@@ -109,7 +84,9 @@ def generate():
     import libcst as cst
 
     source = ORIGIN
-    original = source.read_text()
+    # The catalogue was generated from the exact blob. Universal newlines
+    # would alter three docstring context lines in the ordinal 1 diff.
+    original = source.read_bytes().decode('utf8')
     generated = mutate_file_contents(
         SOURCE,
         original,
@@ -189,116 +166,71 @@ class BoundedText(io.StringIO):
 
 
 def public_caller(test, item, sdk):
-    """Bind the collected function, path and Memory class, including local imports."""
-    package = sys.modules["agentic_systems"]
-    filename = TESTS / item.nodeid.split("::", 1)[0].rpartition("/")[2]
-    if not (
-        item.nodeid in NODE_ORDINALS
-        and test.f_code is item.obj.__code__
+    """The direct caller is the one coroutine defined by the collected test."""
+    from types import CodeType
+
+    outer = item.obj.__code__
+    checks = [
+        code for code in outer.co_consts
+        if isinstance(code, CodeType) and code.co_name == "check"
+    ]
+    return (
+        item.nodeid == FACTORY
+        and len(checks) == 1 and test.f_code is checks[0]
+        and test.f_code.co_qualname == outer.co_qualname + ".<locals>.check"
         and test.f_globals is item.obj.__globals__
-        and Path(test.f_code.co_filename) == Path(item.path) == filename
-        and package._context is sdk
-        and package.Memory is sdk.Memory
-    ):
-        return False
-    if item.nodeid == FIRST_WRITE:
-        return (
-            test.f_locals["Memory"] is sdk.Memory
-            and test.f_locals["RunResult"] is sdk.RunResult is package.RunResult
-            and test.f_locals["_context"] is sdk
-            and test.f_globals.get("toolkit", package) is package
-            and test.f_globals.get("semantic", sdk) is sdk
-        )
-    return test.f_globals["toolkit"] is package and test.f_globals["semantic"] is sdk
+        and Path(test.f_code.co_filename) == Path(outer.co_filename)
+        == Path(item.path) == TESTS / "test_session_factory.py"
+        and test.f_globals["bridge"] is sdk
+        and sys.modules["agentic_systems"]._mcp is sdk
+        and sdk.__name__ == MODULE
+    )
 
 
 def owner_method(sdk, stem):
-    if stem == FORCED:
-        return sdk.Memory, "__init__"
-    cls, method = METHODS[stem]
-    return getattr(sdk, cls), method
+    if stem != FORCED:
+        raise RuntimeError("unexpected factory stem")
+    return sdk, METHODS[stem][1]
 
 
-def verify_route(frame, caller, item, sdk, trampoline, identity, index):
-    """Check every call against its actual root, argument and scope in this node."""
-    node = item.nodeid
-    receiver = frame.f_locals["self"]
-    result = frame.f_locals["result"]
-    scope = sdk._memory_scope.get()
-    if type(receiver) is not sdk.Memory or not 0 <= index < HIT_LIMITS[node]:
-        raise RuntimeError("unexpected memory receiver or call count")
-    if caller.f_code is not item.obj.__code__:
-        # Only ordinal 4 delegates. Its third call is on the owned view, with
-        # the changed argument None. Prove the outer active branch independently.
-        if not (
-            node == SNAPSHOT and index == 2
-            and identity == MODULE + ".xǁMemoryǁremember__mutmut_4"
-            and scope is not None and result is None
-            and caller.f_code is frame.f_code
-            and caller.f_globals is frame.f_globals is vars(sdk)
-            and caller.f_locals["view"] is receiver
-            and receiver._is_view is True
-        ):
-            raise RuntimeError("unexpected nested memory call")
-        parent = caller.f_locals["self"]
-        submitted = caller.f_locals["result"]
-        dispatch = caller.f_back
-        wrapper = dispatch.f_back
-        test = wrapper.f_back
-        state = dispatch.f_locals
-        name = identity.rpartition(".")[2]
-        table = sdk.mutants_xǁMemoryǁremember__mutmut
-        if not (
-            public_caller(test, item, sdk)
-            and parent is test.f_locals["memory"] and parent is not receiver
-            and type(parent) is sdk.Memory and parent._is_view is False
-            and scope["views"][id(parent)] is receiver
-            and type(submitted) is sdk.RunResult and submitted.execution_id == "synthetic-scoped"
-            and wrapper.f_code is sdk.Memory.remember.__code__
-            and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
-            and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
-            and dispatch.f_code.co_name == "trampoline"
-            and state["mutant_under_test"] == trampoline.get_mutant_under_test() == identity
-            and state["module"] == MODULE and state["mutant_name"] == name
-            and state["mutants_dict"] is table
-            and state["orig_func"] is table["_mutmut_orig"] is sdk.Memory.xǁMemoryǁremember__mutmut_orig
-            and state["mutated_func"] is table[name] is getattr(sdk.Memory, name)
-            and table[name].__code__ is caller.f_code
-            and len(state["call_args"]) == 2 and not state["kwargs"]
-            and state["call_args"][0] is parent and state["call_args"][1] is submitted
-        ):
-            raise RuntimeError("unverified view delegation")
-        return
-    local = caller.f_locals
+def factory_arguments(test, state):
+    """Bind the two channel endpoints and the sole, explicit timeout argument."""
+    from datetime import timedelta
+
+    args, kwargs = state["call_args"], state["kwargs"]
+    local = test.f_locals
+    return (
+        len(args) == 2
+        and args[0] is local["read"] and args[1] is local["write"]
+        and args[0] is not args[1] and args[0] is not None and args[1] is not None
+        and set(kwargs) == {"read_timeout_seconds"}
+        and kwargs["read_timeout_seconds"] is local["timeout"]
+        and type(local["timeout"]) is timedelta
+        and local["timeout"] == timedelta(seconds=2.75)
+    )
+
+
+def verify_route(frame, test, item, sdk, identity, index):
+    """Require the running pytest function, its nested check and actual binding."""
+    outer = test.f_back
+    while outer is not None and outer.f_code is not item.obj.__code__:
+        outer = outer.f_back
     if not (
-        public_caller(caller, item, sdk)
-        and local["memory"] is receiver and receiver._is_view is False
-        and type(result) is sdk.RunResult
+        index == 0
+        and identity in PILOT_IDS
+        and public_caller(test, item, sdk)
+        and outer is not None
+        and outer.f_globals is item.obj.__globals__
+        and outer.f_locals["check"].__code__ is test.f_code
+        and factory_arguments(test, frame.f_back.f_locals)
+        and frame.f_locals["read"] is test.f_locals["read"]
+        and frame.f_locals["write"] is test.f_locals["write"]
+        and frame.f_locals["read_timeout_seconds"] is test.f_locals["timeout"]
+        # The caller omits the option. Its value belongs to the dispatched
+        # function, not the signature exposed by functools.wraps.
+        and frame.f_locals["allow_draft7"] is (identity == MODULE + "." + FORCED + "_1")
     ):
-        raise RuntimeError("wrong memory fixture")
-    if node == FIRST_WRITE:
-        # _snapshot has already created the view. Neither changed branch for
-        # ordinal 2 or 3 delegates to it on this first scoped write.
-        view = scope["views"][id(receiver)]
-        valid = (
-            index == 0 and result.execution_id == "first"
-            and type(view) is sdk.Memory and view is not receiver and view._is_view is True
-        )
-    elif node == SNAPSHOT:
-        valid = (
-            (index == 0 and scope is None and result.execution_id == "synthetic-root")
-            or (index == 1 and scope is not None and result.execution_id == "synthetic-scoped")
-        )
-    else:
-        names = {
-            DETACH: ("result",),
-            DEDUP: ("first", "first", "second"),
-            SCHEMA: ("first", "first", "second"),
-            CAPACITY: ("first", "second"),
-        }
-        valid = scope is None and result is local[names[node][index]]
-    if not valid:
-        raise RuntimeError("unverified memory argument or scope")
+        raise RuntimeError("unverified factory arguments or caller")
 
 
 class DispatchOrigin:
@@ -327,7 +259,7 @@ class DispatchOrigin:
         test = wrapper.f_back
         state = dispatch.f_locals
         loader = sdk.__spec__.loader
-        verify_route(frame, test, item, sdk, trampoline, self.identity, self.hits)
+        verify_route(frame, test, item, sdk, self.identity, self.hits)
         if not (
             item.nodeid == self.node
             and original.__name__ == stem + "_orig"
@@ -341,9 +273,8 @@ class DispatchOrigin:
             == trampoline.get_mutant_under_test()
             == self.identity
             and state["module"] == sdk.__name__ == MODULE
-            and len(state["call_args"]) == 2 and not state["kwargs"]
-            and state["call_args"][0] is frame.f_locals["self"]
-            and state["call_args"][1] is frame.f_locals["result"]
+            and original.__kwdefaults__["allow_draft7"] is False
+            and target.__kwdefaults__["allow_draft7"] is frame.f_locals["allow_draft7"]
             and state["mutant_name"] == self.name
             and state["mutants_dict"] is table
             and state["orig_func"] is table["_mutmut_orig"] is original
@@ -390,10 +321,8 @@ class DispatchOrigin:
                         return
                     record = self.capture(frame, item)
                     if self.records:
-                        if self.records[0] != record or self.hits >= HIT_LIMITS[self.node]:
-                            raise RuntimeError("inconsistent or excessive active dispatch")
-                    else:
-                        self.records.append(record)
+                        raise RuntimeError("duplicate factory dispatch")
+                    self.records.append(record)
                     self.hits += 1
                 except Exception:
                     # Never turn an observer exception into a test failure.
@@ -408,17 +337,8 @@ class DispatchOrigin:
             protected = False
             installed = sys.getprofile() is on_call
             sys.setprofile(None)
-            if not installed or (self.node == SNAPSHOT and self.hits not in (0, 3)):
+            if not installed or self.hits not in (0, 1):
                 self.invalid = True
-
-
-def forced_arguments(item, state, sdk):
-    args, kwargs = state["call_args"], state["kwargs"]
-    return (
-        item.nodeid == DETACH and len(args) == 1
-        and type(args[0]) is sdk.Memory
-        and kwargs == {"capacity": 2} and type(kwargs["capacity"]) is int
-    )
 
 
 class ForcedOrigin:
@@ -453,7 +373,14 @@ class ForcedOrigin:
             not self.records
             and item.nodeid == self.node
             and public_caller(test, item, sdk)
-            and forced_arguments(item, dispatch.f_locals, sdk)
+            and any(
+                f.f_code is item.obj.__code__
+                and f.f_globals is item.obj.__globals__
+                and f.f_locals["check"].__code__ is test.f_code
+                for f in frames[:-3]
+            )
+            and factory_arguments(test, dispatch.f_locals)
+            and original.__kwdefaults__["allow_draft7"] is False
             and wrapper.f_code is getattr(owner, method).__code__
             and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
             and wrapper.f_globals is dispatch.f_globals is vars(trampoline)

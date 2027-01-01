@@ -247,8 +247,8 @@ def main():
         )
         if (
             not cfg["pilot_enabled"]
-            or reservation.get("reserved_ids") != ['agentic_systems._context.xǁMemoryǁremember__mutmut_1', 'agentic_systems._context.xǁMemoryǁremember__mutmut_2', 'agentic_systems._context.xǁMemoryǁremember__mutmut_3', 'agentic_systems._context.xǁMemoryǁremember__mutmut_4', 'agentic_systems._context.xǁMemoryǁremember__mutmut_5', 'agentic_systems._context.xǁMemoryǁremember__mutmut_10', 'agentic_systems._context.xǁMemoryǁremember__mutmut_11', 'agentic_systems._context.xǁMemoryǁremember__mutmut_12', 'agentic_systems._context.xǁMemoryǁremember__mutmut_16', 'agentic_systems._context.xǁMemoryǁremember__mutmut_17', 'agentic_systems._context.xǁMemoryǁremember__mutmut_18', 'agentic_systems._context.xǁMemoryǁremember__mutmut_21', 'agentic_systems._context.xǁMemoryǁremember__mutmut_22', 'agentic_systems._context.xǁMemoryǁremember__mutmut_25', 'agentic_systems._context.xǁMemoryǁremember__mutmut_26', 'agentic_systems._context.xǁMemoryǁremember__mutmut_29', 'agentic_systems._context.xǁMemoryǁremember__mutmut_35', 'agentic_systems._context.xǁMemoryǁremember__mutmut_36', 'agentic_systems._context.xǁMemoryǁremember__mutmut_37', 'agentic_systems._context.xǁMemoryǁremember__mutmut_38', 'agentic_systems._context.xǁMemoryǁremember__mutmut_39']
-            or reservation.get("reserved_attempts") != 21
+            or reservation.get("reserved_ids") != ['agentic_systems._mcp.x__profile_session__mutmut_1', 'agentic_systems._mcp.x__profile_session__mutmut_31', 'agentic_systems._mcp.x__profile_session__mutmut_32', 'agentic_systems._mcp.x__profile_session__mutmut_33', 'agentic_systems._mcp.x__profile_session__mutmut_34', 'agentic_systems._mcp.x__profile_session__mutmut_35', 'agentic_systems._mcp.x__profile_session__mutmut_36']
+            or reservation.get("reserved_attempts") != 7
             or reservation.get("attempt") != "1"
             or previous.get("pilot_ids") != reservation["reserved_ids"]
             or not time.time() < reservation["expires_epoch"]

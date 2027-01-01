@@ -1,120 +1,45 @@
 {
-  "_context": {
-    "source": "c2881b4930d6856dd9fc105816191f2ddc89b90ec0771d92953943d7b891285d",
+  "_mcp": {
+    "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a",
     "nodes": [
-      "tests/current/native221/test_context_memory_contracts.py::test_remember_detaches_context_evidence_from_later_public_result_metadata_edits",
-      "tests/current/native221/test_memory_scope_first.py::test_first_write_in_scope_leaves_root_empty",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_scoped_snapshot_revision_and_entries_refer_to_same_isolated_memory",
-      "tests/current/native221/test_context_memory_contracts.py::test_dedup_is_preserved_before_revalidation_and_capacity_is_not_changed",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_memory_record_schema_revision_context_defaults_and_failure_evidence",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_minimal_capacity_one_accepts_one_entry_and_evicts_only_oldest"
+      "tests/current/native221/test_session_factory.py::test_session_preserves_timeout_streams_and_restrictive_default"
     ],
-    "forced": "x\u01c1Memory\u01c1__init____mutmut_orig",
+    "forced": "x__profile_session__mutmut_orig",
     "rows": [
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_1",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,5 +1,5 @@\n def remember(self, result):\n-    view = self._view_in(_memory_scope.get())\n+    view = None\n     if view is not self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_1",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -1,7 +1,7 @@\n def _profile_session(read: MemoryObjectReceiveStream[SessionMessage | Exception],\n                      write: MemoryObjectSendStream[SessionMessage], *,\n                      read_timeout_seconds: timedelta | None = None,\n-                     allow_draft7: bool = False) -> ClientSession:\n+                     allow_draft7: bool = True) -> ClientSession:\n     \"\"\"Own the pinned SDK output-validation seam without rewriting its schemas.\r\n \r\n     MCP 1.30 delegates dialect selection to jsonschema's automatic URI lookup,\r",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_2",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,5 +1,5 @@\n def remember(self, result):\n-    view = self._view_in(_memory_scope.get())\n+    view = self._view_in(None)\n     if view is not self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_31",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(None, write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_3",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,6 +1,6 @@\n def remember(self, result):\n     view = self._view_in(_memory_scope.get())\n-    if view is not self:\n+    if view is self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):\n         raise TypeError(\"Memory remembers public RunResult values\")",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_32",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(read, None, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_4",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,7 +1,7 @@\n def remember(self, result):\n     view = self._view_in(_memory_scope.get())\n     if view is not self:\n-        return view.remember(result)\n+        return view.remember(None)\n     if not isinstance(result, RunResult):\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_33",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(read, write, read_timeout_seconds=None)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_5",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -2,7 +2,7 @@\n     view = self._view_in(_memory_scope.get())\n     if view is not self:\n         return view.remember(result)\n-    if not isinstance(result, RunResult):\n+    if isinstance(result, RunResult):\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:\n         for entry in self._entries:",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_34",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(write, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_10",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -6,7 +6,7 @@\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:\n         for entry in self._entries:\n-            if entry[\"execution_id\"] == result.execution_id:\n+            if entry[\"XXexecution_idXX\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_35",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(read, read_timeout_seconds=read_timeout_seconds)",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_11",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -6,7 +6,7 @@\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:\n         for entry in self._entries:\n-            if entry[\"execution_id\"] == result.execution_id:\n+            if entry[\"EXECUTION_ID\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_12",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -6,7 +6,7 @@\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:\n         for entry in self._entries:\n-            if entry[\"execution_id\"] == result.execution_id:\n+            if entry[\"execution_id\"] != result.execution_id:\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_16",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,9 +9,7 @@\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n-        entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n-                 \"lineage\": json.loads(result.lineage().to_prompt_context())}\n+        entry = None\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries\n         self._revision = revision",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_17",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,7 +9,7 @@\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n-        entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n+        entry = {\"XXexecution_idXX\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_18",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,7 +9,7 @@\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n-        entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n+        entry = {\"EXECUTION_ID\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_21",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"XXokXX\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_22",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"OK\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_25",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(None),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_26",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(None)),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_29",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get({}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_35",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -11,7 +11,7 @@\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n-                 \"lineage\": json.loads(result.lineage().to_prompt_context())}\n+                 \"lineage\": json.loads(None)}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries\n         self._revision = revision",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_36",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -12,6 +12,6 @@\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n-        entries = [*self._entries, entry][-self.capacity:]\n+        entries = None\n         self._entries = entries\n         self._revision = revision",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_37",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -12,6 +12,6 @@\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n-        entries = [*self._entries, entry][-self.capacity:]\n+        entries = [*self._entries, entry][+self.capacity:]\n         self._entries = entries\n         self._revision = revision",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_38",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -13,5 +13,5 @@\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n-        self._entries = entries\n+        self._entries = None\n         self._revision = revision",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_39",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -14,4 +14,4 @@\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries\n-        self._revision = revision\n+        self._revision = None",
-        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
+        "id": "agentic_systems._mcp.x__profile_session__mutmut_36",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -31,4 +31,4 @@\n             checked = _schema(schema, allow_draft7=allow_draft7)\n             _validate(checked, result.structuredContent)\n \n-    return ProfileSession(read, write, read_timeout_seconds=read_timeout_seconds)\n+    return ProfileSession(read, write, )",
+        "original_function_AST_sha256": "4067933368c173f62abb30f20a275416e7f89078704d2b53742aee00e86d54ee"
       }
     ]
   }

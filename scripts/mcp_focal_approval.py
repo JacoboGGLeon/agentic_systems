@@ -118,8 +118,8 @@ def main(origin_only=False):
         "commit": os.environ["GITHUB_SHA"],
         "run_id": os.environ["GITHUB_RUN_ID"],
         "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
-        "reserved_attempts": 21,
-        "reserved_ids": ['agentic_systems._context.xǁMemoryǁremember__mutmut_1', 'agentic_systems._context.xǁMemoryǁremember__mutmut_2', 'agentic_systems._context.xǁMemoryǁremember__mutmut_3', 'agentic_systems._context.xǁMemoryǁremember__mutmut_4', 'agentic_systems._context.xǁMemoryǁremember__mutmut_5', 'agentic_systems._context.xǁMemoryǁremember__mutmut_10', 'agentic_systems._context.xǁMemoryǁremember__mutmut_11', 'agentic_systems._context.xǁMemoryǁremember__mutmut_12', 'agentic_systems._context.xǁMemoryǁremember__mutmut_16', 'agentic_systems._context.xǁMemoryǁremember__mutmut_17', 'agentic_systems._context.xǁMemoryǁremember__mutmut_18', 'agentic_systems._context.xǁMemoryǁremember__mutmut_21', 'agentic_systems._context.xǁMemoryǁremember__mutmut_22', 'agentic_systems._context.xǁMemoryǁremember__mutmut_25', 'agentic_systems._context.xǁMemoryǁremember__mutmut_26', 'agentic_systems._context.xǁMemoryǁremember__mutmut_29', 'agentic_systems._context.xǁMemoryǁremember__mutmut_35', 'agentic_systems._context.xǁMemoryǁremember__mutmut_36', 'agentic_systems._context.xǁMemoryǁremember__mutmut_37', 'agentic_systems._context.xǁMemoryǁremember__mutmut_38', 'agentic_systems._context.xǁMemoryǁremember__mutmut_39'],
+        "reserved_attempts": 7,
+        "reserved_ids": ['agentic_systems._mcp.x__profile_session__mutmut_1', 'agentic_systems._mcp.x__profile_session__mutmut_31', 'agentic_systems._mcp.x__profile_session__mutmut_32', 'agentic_systems._mcp.x__profile_session__mutmut_33', 'agentic_systems._mcp.x__profile_session__mutmut_34', 'agentic_systems._mcp.x__profile_session__mutmut_35', 'agentic_systems._mcp.x__profile_session__mutmut_36'],
         "expires_epoch": time.time() + 21600,
     }
     with (Path(os.environ["RUNNER_TEMP"]) / "mcp-focal-claim.json").open("x") as stream:
