@@ -62,7 +62,13 @@ def dispatch_proof(row, marker, origins, generated_sha):
         return node  # XML still validated; no attribution without a verified origin.
     if not isinstance(origins,list) or len(origins)!=1 or not isinstance(origins[0],dict):
         raise RuntimeError("invalid origin array")
-    hits = origins[0].get("hits")
+    item = origins[0]
+    hits = item.get("hits")
+    if (hits != 1 or type(item.get("reached")) is not bool
+            or item.get("scenario") != node.split("[")[-1][:-1]
+            or item.get("operation") not in ("","call","discover","discover_resources","read_resource")):
+        raise RuntimeError("unexpected owner route")
+    expected.update({k:item[k] for k in ("operation","scenario","reached")})
     if type(hits) is not int or hits < 1 or origins != [dict(expected,hits=hits)]:
         raise RuntimeError("active dispatch provenance mismatch")
     return node
@@ -155,7 +161,7 @@ def claim(path, identity):
     if (
         identity not in PILOT_IDS
         or identity in prior
-        or len(prior) >= 29
+        or len(prior) >= 294
         or prior + [identity] != list(PILOT_IDS[:len(prior) + 1])
     ):
         raise RuntimeError("retry/cap")
@@ -343,5 +349,5 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
             (root/"partial-receipt.json").write_text(json.dumps(receipt))
         if [a["id"] for a in receipt["attempts"]]!=list(PILOT_IDS):
             raise RuntimeError("incomplete cohort")
-        receipt["status"]="ASYNC29_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
+        receipt["status"]="OWNER294_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
     return receipt

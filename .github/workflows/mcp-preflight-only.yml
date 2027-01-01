@@ -1,7 +1,7 @@
 name: MCP isolated preflight only
 on:
   push:
-    branches: ['tmp/mcp-async29-240']
+    branches: ['tmp/mcp-owner294-240']
 permissions:
   contents: read
   actions: read
@@ -37,24 +37,24 @@ jobs:
               raise SystemExit("Unexpected generator base")
           refs = json.loads(Path("quality/mcp-focal4-reference.json").read_bytes())
           total = set()
-          for module,count in (("_mcp",29),):
+          for module,count in (("_mcp",294),):
               ref = refs[module]
               source = Path("src/agentic_systems/"+module+".py").read_bytes()
               if hashlib.sha256(source).hexdigest()!=ref["source"] or len(ref["rows"])!=count:
                   raise SystemExit("Module binding drift")
               tree = ast.parse(source)
-              funcs = {"_"+a.name:a for a in tree.body if isinstance(a,ast.FunctionDef)}
+              funcs = {"_"+a.name:a for a in tree.body if isinstance(a,(ast.FunctionDef,ast.AsyncFunctionDef))}
               for cls in tree.body:
                   if isinstance(cls,ast.ClassDef):
-                      funcs.update({"ǁ"+cls.name+"ǁ"+a.name:a for a in cls.body if isinstance(a,ast.FunctionDef)})
+                      funcs.update({"ǁ"+cls.name+"ǁ"+a.name:a for a in cls.body if isinstance(a,(ast.FunctionDef,ast.AsyncFunctionDef))})
               for row in ref["rows"]:
                   name = row["id"].split(".")[-1][1:].rsplit("__mutmut_",1)[0]
                   if hashlib.sha256(ast.dump(funcs[name]).encode()).hexdigest()!=row["original_function_AST_sha256"]:
                       raise SystemExit("Declaration drift")
                   total.add(row["id"])
-          if len(total)!=29:
+          if len(total)!=294:
               raise SystemExit("Unexpected cohort")
-          print("29 exact validation declarations checked")
+          print("294 exact owner declarations checked")
           PY
       - name: Check committed candidate and dependency bindings before wheel download
         run: python3 scripts/mcp_isolation_prepare.py --check
