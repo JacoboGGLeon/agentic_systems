@@ -18,8 +18,13 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-NODES = ['tests/current/native221/test_native_adaptation_contracts.py::test_loaded_module_is_registered_for_self_import_and_owned_relative_imports[False]', 'tests/current/native221/test_native_adaptation_contracts.py::test_load_requires_both_explicit_files_before_executing_code[SKILL.md]', 'tests/current/native221/test_native_skill_metadata_contracts.py::test_callable_without_function_name_requires_explicit_native_identity', 'tests/current/native221/test_native_adaptation_contracts.py::test_contextual_schema_mismatch_is_rejected_at_public_tool_declaration']
-FILE = NODES[0].split("::")[0]
+def configure(module, refs):
+    global MODULE, SOURCE, NODES, FILE, FORCED
+    MODULE = module
+    SOURCE = "src/agentic_systems/" + module + ".py"
+    NODES = refs[module]["nodes"]
+    FILE = NODES[0].split("::")[0]
+    FORCED = refs[module]["forced"]
 
 
 def dispatch_proof(row, marker, origins, generated_sha):
@@ -37,7 +42,7 @@ def dispatch_proof(row, marker, origins, generated_sha):
     family = identity.split(".")[-1].rsplit("_",1)[0]
     if (
         marker != identity
-        or identity != "agentic_systems._tools." + name
+        or identity != "agentic_systems." + MODULE + "." + name
         or stem != family
         or not re.fullmatch(re.escape(family) + r"_[1-9][0-9]*", name)
         or not re.fullmatch(r"[0-9a-f]{64}", generated_sha or "")
@@ -49,11 +54,16 @@ def dispatch_proof(row, marker, origins, generated_sha):
         "marker": identity,
         "target": name,
         "original": family + "_orig",
-        "source": "/opt/project/mutants/src/agentic_systems/_tools.py",
+        "source": "/opt/project/mutants/" + SOURCE,
         "sha256": generated_sha,
         "trampoline_sha256": hashes["python_files"]["mutation/trampoline.py"],
     }
-    if origins != [expected]:
+    if origins == []:
+        return node  # XML still validated; no attribution without a verified origin.
+    if not isinstance(origins,list) or len(origins)!=1 or not isinstance(origins[0],dict):
+        raise RuntimeError("invalid origin array")
+    hits = origins[0].get("hits")
+    if type(hits) is not int or hits < 1 or origins != [dict(expected,hits=hits)]:
         raise RuntimeError("active dispatch provenance mismatch")
     return node
 
@@ -95,8 +105,8 @@ def junit(
         )
         expected_origin = {
             "node": NODES[0],
-            "original": "x_load_skill__mutmut_orig",
-            "source": "/opt/project/mutants/src/agentic_systems/_tools.py",
+            "original": FORCED,
+            "source": "/opt/project/mutants/" + SOURCE,
             "sha256": generated_sha,
             "trampoline_sha256": hashes["python_files"]["mutation/trampoline.py"],
         }
@@ -145,7 +155,7 @@ def claim(path, identity):
     if (
         identity not in PILOT_IDS
         or identity in prior
-        or len(prior) >= 6
+        or len(prior) >= 166
         or prior + [identity] != list(PILOT_IDS[:len(prior) + 1])
     ):
         raise RuntimeError("retry/cap")
@@ -211,7 +221,7 @@ def image(context, base, cfg, generated=None, selection=None):
     for name, digest in {**cfg["source107"], **cfg["focal_test_files"]}.items():
         verify_member(ROOT, name, digest)
         data = (ROOT / name).read_bytes()
-        if generated and name == "src/agentic_systems/_tools.py":
+        if generated and name == SOURCE:
             data = generated
         target = project / "mutants" / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -238,15 +248,15 @@ def image(context, base, cfg, generated=None, selection=None):
         )
     )
     (policy / "selected4.json").write_text(
-        json.dumps({"selected4": selection or [], "tests": NODES})
+        json.dumps({"selected4": selection or [], "tests": NODES, "module": MODULE})
     )
     (project / "pyproject.toml").write_text(
-        '[tool.mutmut]\npaths_to_mutate=["src/agentic_systems/_tools.py"]\nmutants_dir="mutants"\nmutate_only_covered_lines=false\npytest_add_cli_args=["--noconftest","--basetemp=/tmp/pytest-native","-p","no:cacheprovider","-o","pythonpath=","--junitxml=/tmp/result.xml"]\n'
+        '[tool.mutmut]\npaths_to_mutate=["src/agentic_systems/_tools.py"]\nmutants_dir="mutants"\nmutate_only_covered_lines=false\npytest_add_cli_args=["--noconftest","--basetemp=/tmp/pytest-native","-p","no:cacheprovider","-o","pythonpath=","--junitxml=/tmp/result.xml"]\n'.replace('src/agentic_systems/_tools.py',SOURCE)
     )
     (own / "Dockerfile").write_text(
         f'FROM {base}\nCOPY project /opt/project\nCOPY policy /opt/policy\nUSER 65532:65532\nENTRYPOINT ["python","-I","-B","/opt/policy/mcp_focal_worker.py"]\n'
     )
-    tag = base + ("-generated" if generated else "-generator")
+    tag = base + "-" + MODULE[1:] + ("-generated" if generated else "-generator")
     subprocess.run(
         ["docker", "build", "--network=none", "-t", tag, str(own)],
         check=True,
@@ -257,128 +267,81 @@ def image(context, base, cfg, generated=None, selection=None):
 
 
 def sequence(context, base, cfg, label, pilot=False, previous=None):
-    from mcp_focal_catalogue import PILOT_IDS, json_rows, match_four
-
-    if pilot:
-        raise RuntimeError("preflight revision cannot execute a pilot")
+    from mcp_focal_catalogue import PILOT_IDS, EXPECTED, match_four, json_rows
     name = "mcp-preflight-" + label
-    gen_image, _, _ = image(context, base, cfg)
-    generated = run(name, gen_image, "generate")
-    if (
-        generated.get("status") != "GENERATION_ONLY"
-        or generated.get("SDK_imports") != 0
-    ):
-        raise RuntimeError("generation proof")
-    data = base64.b64decode(generated["generated_base64"], validate=True)
-    if len(data) > 16 * 1048576 or sha(data) != generated["generated_sha256"]:
-        raise RuntimeError("generation bytes")
-    refs = json.loads((ROOT / "quality/mcp-focal4-reference.json").read_text())
-    selected = match_four(
-        generated["candidate_rows"],
-        refs,
-        cfg["source107"]["src/agentic_systems/_tools.py"],
-    )
-    allowed = json_rows(selected)
-    if selected != generated["selected4"]:
-        raise RuntimeError("selection mismatch")
-    bindings = {
-        "binding_sha256": sha(
-            (ROOT / "quality/mcp-isolation-binding.json").read_bytes()
-        ),
-        "lock_sha256": cfg["requirements_lock_sha256"],
-        "OCI": cfg["base_image"],
-        "source107": cfg["source107"],
-        "helper_files": cfg["focal_helper_files"],
-        "test_files": cfg["focal_test_files"],
-    }
-    if pilot and (
-        not previous
-        or previous["generated_sha256"] != sha(data)
-        or previous["bindings"] != bindings
-        or previous["selected4"] != selected
-        or previous.get("pilot_ids") != list(PILOT_IDS)
-    ):
-        raise RuntimeError("approved preflight identity changed")
-    worker_image, sources, changes = image(context, base, cfg, data, selected)
-    controls = {}
-    xml_records = []
-
-    def retain(phase, result):
-        xml_records.append(
-            {
-                "phase": phase,
-                "raw_exit": result["raw_exit"],
-                "xml_base64": result["xml_base64"],
-                "marker": result.get("marker"),
-                "forced_origin": result.get("forced_origin"),
-                "dispatch_origin": result.get("dispatch_origin"),
-            }
-        )
-        (Path(os.environ["RUNNER_TEMP"]) / "junit-records.json").write_text(
-            json.dumps(xml_records)
-        )
-
-    for phase in ("clean", "forced"):
-        result = run(name, worker_image, phase)
-        retain(phase, result)
-        if phase == "clean" and result.get("marker") != "":
-            raise RuntimeError("clean marker mismatch")
-        if phase == "forced" and result.get("marker") != "fail":
-            raise RuntimeError("forced marker mismatch")
-        controls[phase] = junit(
-            result["xml_base64"],
-            result["raw_exit"],
-            phase,
-            origins=result.get("forced_origin"),
-            generated_sha=sha(data),
-        )
-    created_epoch = time.time()
-    receipt = {
-        "status": "PREFLIGHT_COMPLETE_NOT_PILOT_APPROVAL",
-        "commit": os.environ["GITHUB_SHA"],
-        "created_epoch": created_epoch,
-        "expires_epoch": created_epoch + 21600,
-        "selected4": selected,
-        "pilot_ids": list(PILOT_IDS),
-        "generated_sha256": sha(data),
-        "source107": sources,
-        "bindings": bindings,
-        "fixture_preview_delta": changes,
-        "controls": controls,
-        "attempts": [],
-    }
+    root = Path(os.environ["RUNNER_TEMP"])
+    refs = json.loads((ROOT / "quality/mcp-focal4-reference.json").read_bytes())
+    bindings = dict(binding_sha256=sha((ROOT/"quality/mcp-isolation-binding.json").read_bytes()),
+                    lock_sha256=cfg["requirements_lock_sha256"],OCI=cfg["base_image"],
+                    source107=cfg["source107"],helper_files=cfg["focal_helper_files"],
+                    test_files=cfg["focal_test_files"])
+    if pilot: raise RuntimeError("preflight only")
+    created = time.time()
+    receipt = dict(status="PREFLIGHT_COMPLETE_NOT_PILOT_APPROVAL", commit=os.environ["GITHUB_SHA"],
+                   created_epoch=created,expires_epoch=created+21600,bindings=bindings,
+                   pilot_ids=list(PILOT_IDS),selected4=EXPECTED,modules={},attempts=[],offline_profile="urllib3-2.8.1-offline-no-ipv6-probe")
     if pilot:
-        ledger = Path(os.environ["RUNNER_TEMP"]) / "mcp-focal-ledger.json"
+        receipt["status"]="INCOMPLETE_NOT_RELEASE"
+    records=[]
+    def retain(phase,result):
+        if result.get("offline_profile") != "urllib3-2.8.1-offline-no-ipv6-probe":
+            raise RuntimeError("isolated dependency profile mismatch")
+        records.append(dict(module=MODULE,phase=phase,offline_profile=result["offline_profile"],**{k:result.get(k) for k in
+            ("raw_exit","xml_base64","marker","forced_origin","dispatch_origin","observer_invalid")}))
+        (root/"junit-records.json").write_text(json.dumps(records))
+    images={}
+    for mod in ("_context","_doctor","_tools"):
+        configure(mod,refs)
+        own=context/mod
+        own.mkdir()
+        gen,_,_=image(own,base,cfg)
+        result=run(name,gen,"generate")
+        if result["status"]!="GENERATION_ONLY" or result["SDK_imports"]!=0:
+            raise RuntimeError("generation proof")
+        data=base64.b64decode(result["generated_base64"],validate=True)
+        if len(data)>16*1048576 or sha(data)!=result["generated_sha256"]:
+            raise RuntimeError("generation bytes")
+        selected=match_four(result["candidate_rows"],refs,cfg["source107"][SOURCE],mod)
+        if selected!=result["selected4"] or selected!=json_rows(selected,mod):
+            raise RuntimeError("unexpected selection")
+        worker,sources,changes=image(own,base,cfg,data,selected)
+        if changes or {"src/"+k:v for k,v in sources.items()}!={**cfg["source107"],SOURCE:sha(data)}:
+            raise RuntimeError("mutant binding drift")
+        images[mod]=worker
+        if pilot and previous["modules"][mod]["generated_sha256"]!=sha(data):
+            raise RuntimeError("generation differs from preflight")
+        controls={}
+        for phase in ("clean","forced"):
+            result=run(name,worker,phase)
+            retain(phase,result)
+            if result["marker"]!=("" if phase=="clean" else "fail"):
+                raise RuntimeError("control marker drift")
+            controls[phase]=junit(result["xml_base64"],result["raw_exit"],phase,
+                                  origins=result["forced_origin"],generated_sha=sha(data))
+        receipt["modules"][mod]=dict(generated_sha256=sha(data),controls=controls)
+    if pilot:
+        ledger=root/"mcp-focal-ledger.json"
         with ledger.open("x") as stream:
-            json.dump({"attempted": []}, stream)
-        for selected_row in allowed:
-            if time.time() >= previous["expires_epoch"]:
+            json.dump({"attempted":[]},stream)
+        for row in EXPECTED:
+            if time.time()>=previous["expires_epoch"]:
                 raise RuntimeError("expired before native attempt")
-            identity = selected_row["current_id"]
-            claim(
-                ledger, identity
-            )  # BEFORE Docker create, including failures/timeouts.
-            result = run(name, worker_image, "mutant", identity)
-            retain(identity, result)
-            receipt["attempts"].append(
-                {
-                    "id": identity,
-                    **junit(
-                        result["xml_base64"],
-                        result["raw_exit"],
-                        "mutant",
-                        origins=result.get("dispatch_origin"),
-                        generated_sha=sha(data),
-                        row=selected_row,
-                        marker=result.get("marker"),
-                    ),
-                    "score": "NONE",
-                }
-            )
-            (Path(os.environ["RUNNER_TEMP"]) / "partial-receipt.json").write_text(
-                json.dumps(receipt)
-            )
-        if [row["id"] for row in receipt["attempts"]] != list(PILOT_IDS):
-            raise RuntimeError("incomplete native attempts")
-        receipt["status"] = "SIX_NATIVE_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
+            identity=row["current_id"]
+            mod=identity.split(".")[1]
+            configure(mod,refs)
+            claim(ledger,identity)
+            result=run(name,images[mod],"mutant",identity)
+            retain(identity,result)
+            invalid=result["observer_invalid"]
+            origins=result["dispatch_origin"]
+            if type(invalid) is not bool or (invalid and origins):
+                raise RuntimeError("inconsistent observer")
+            observed=junit(result["xml_base64"],result["raw_exit"],"mutant",origins=origins,row=row,
+                           marker=result["marker"],generated_sha=receipt["modules"][mod]["generated_sha256"])
+            receipt["attempts"].append(dict(id=identity,**observed,score="NONE",
+                observer_invalid=invalid,attribution="REVIEW" if origins else "INCONCLUSIVE"))
+            (root/"partial-receipt.json").write_text(json.dumps(receipt))
+        if [a["id"] for a in receipt["attempts"]]!=list(PILOT_IDS):
+            raise RuntimeError("incomplete cohort")
+        receipt["status"]="NATIVE166_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
     return receipt
