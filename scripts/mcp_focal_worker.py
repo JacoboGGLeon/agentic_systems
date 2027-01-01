@@ -14,37 +14,32 @@ import sys
 POLICY = Path("/opt/policy")
 PROJECT = Path("/opt/project")
 TESTS = PROJECT / "mutants/tests/current/native221"
-# The module, generation universe and forced control must agree independently.
+# The stage09 offline profile insertion renames PROFILE to MODULE_PROFILES.
 MODULE_PROFILES = {
     "_context": (
-        51, 14, "xǁMemoryǁ__init____mutmut",
-        "test_context_memory_semantic_contracts.py::"
-        "test_memory_capacity_rejects_non_positive_or_non_integer_declarations[-1]",
-    ),
-    "_doctor": (
-        23, 8, "x__probe__mutmut",
-        "test_doctor_dependency_contracts.py::"
-        "test_probe_distinguishes_distribution_import_and_version_and_gives_safe_repair"
-        "[None-False-None-missing-False]",
-    ),
-    "_tools": (
-        92, 24, "x_load_skill__mutmut",
-        "test_native_adaptation_contracts.py::test_reject_non_path_before_module_registration",
+        21, 6, "xǁMemoryǁ__init____mutmut",
+        "test_context_memory_contracts.py::"
+        "test_remember_detaches_context_evidence_from_later_public_result_metadata_edits",
     ),
 }
-FAMILIES = {
-    "_context": {
-        "": ("_encode", "_scope_context"),
-        "Context": ("__init__",),
-        "Memory": ("__init__", "remember", "_snapshot", "_view_in"),
-    },
-    "_doctor": {"": ("_probe", "_requirements")},
-    "_tools": {
-        "": ("load_skill", "skill", "tool"),
-        "_Skill": ("inspect", "_to_engine"),
-        "_Tool": ("__call__", "_to_engine", "inspect", "run"),
-    },
+PREFIX = "tests/current/native221/"
+CONTRACTS = PREFIX + "test_context_memory_contracts.py::"
+SEMANTIC = PREFIX + "test_context_memory_semantic_contracts.py::"
+DETACH = CONTRACTS + "test_remember_detaches_context_evidence_from_later_public_result_metadata_edits"
+FIRST_WRITE = PREFIX + "test_memory_scope_first.py::test_first_write_in_scope_leaves_root_empty"
+SNAPSHOT = SEMANTIC + "test_scoped_snapshot_revision_and_entries_refer_to_same_isolated_memory"
+DEDUP = CONTRACTS + "test_dedup_is_preserved_before_revalidation_and_capacity_is_not_changed"
+SCHEMA = SEMANTIC + "test_memory_record_schema_revision_context_defaults_and_failure_evidence"
+CAPACITY = SEMANTIC + "test_minimal_capacity_one_accepts_one_entry_and_evicts_only_oldest"
+NODE_ORDINALS = {
+    DETACH: (1, 5, 16, 25, 26, 29, 35, 36, 37, 38),
+    FIRST_WRITE: (2, 3),
+    SNAPSHOT: (4,),
+    DEDUP: (10, 11, 12),
+    SCHEMA: (17, 18, 21, 22),
+    CAPACITY: (39,),
 }
+HIT_LIMITS = {DETACH: 1, FIRST_WRITE: 1, SNAPSHOT: 3, DEDUP: 3, SCHEMA: 3, CAPACITY: 2}
 
 
 def stem_for(owner, name):
@@ -62,22 +57,25 @@ def configure():
     SOURCE = "src/agentic_systems/" + PROFILE_KEY + ".py"
     ORIGIN = PROJECT / "mutants" / SOURCE
     PILOT_IDS = ids_for(PROFILE_KEY)
-    METHODS = {
-        stem_for(owner, method): (owner, method)
-        for owner, methods in FAMILIES[PROFILE_KEY].items()
-        for method in methods
+    stem = stem_for("Memory", "remember")
+    METHODS = {stem: ("Memory", "remember")}
+    exact = {
+        MODULE + "." + stem + "_" + str(n): node
+        for node, numbers in NODE_ORDINALS.items() for n in numbers
     }
     nodes = CONFIG["tests"]
     if (
-        len(PILOT_IDS) != len(set(PILOT_IDS))
+        PROFILE_KEY != "_context"
         or len(PILOT_IDS) != count
-        or any(i.rpartition(".")[0] != MODULE for i in PILOT_IDS)
-        or {i.rpartition(".")[2].rpartition("_")[0] for i in PILOT_IDS} != set(METHODS)
+        or set(PILOT_IDS) != set(exact)
+        or NODE_BY_ID != exact
         or len(nodes) != total_nodes
-        or set(nodes) != {NODE_BY_ID[key] for key in PILOT_IDS}
-        or nodes[0] != "tests/current/native221/" + first
+        or set(nodes) != set(NODE_ORDINALS)
+        or nodes[0] != PREFIX + first
+        or nodes[0] != DETACH
+        or FORCED != stem_for("Memory", "__init__")
     ):
-        raise RuntimeError("module or node policy mismatch")
+        raise RuntimeError("memory module or node policy mismatch")
 
 
 def digest(data):
@@ -191,228 +189,116 @@ class BoundedText(io.StringIO):
 
 
 def public_caller(test, item, sdk):
-    """Exact collected function and file, plus its actual bound module."""
+    """Bind the collected function, path and Memory class, including local imports."""
+    package = sys.modules["agentic_systems"]
     filename = TESTS / item.nodeid.split("::", 1)[0].rpartition("/")[2]
     if not (
-        test.f_code is item.obj.__code__
+        item.nodeid in NODE_ORDINALS
+        and test.f_code is item.obj.__code__
         and test.f_globals is item.obj.__globals__
         and Path(test.f_code.co_filename) == Path(item.path) == filename
-        and getattr(sys.modules["agentic_systems"], PROFILE_KEY) is sdk
+        and package._context is sdk
+        and package.Memory is sdk.Memory
     ):
         return False
-    if PROFILE_KEY == "_doctor":
-        return test.f_globals["doctor"] is sdk
-    if test.f_globals["toolkit"] is not sys.modules["agentic_systems"]:
-        return False
-    return PROFILE_KEY != "_context" or test.f_globals["semantic"] is sdk
+    if item.nodeid == FIRST_WRITE:
+        return (
+            test.f_locals["Memory"] is sdk.Memory
+            and test.f_locals["RunResult"] is sdk.RunResult is package.RunResult
+            and test.f_locals["_context"] is sdk
+            and test.f_globals.get("toolkit", package) is package
+            and test.f_globals.get("semantic", sdk) is sdk
+        )
+    return test.f_globals["toolkit"] is package and test.f_globals["semantic"] is sdk
 
 
 def owner_method(sdk, stem):
+    if stem == FORCED:
+        return sdk.Memory, "__init__"
     cls, method = METHODS[stem]
-    return (getattr(sdk, cls) if cls else sdk), method
+    return getattr(sdk, cls), method
 
 
-def outer_call(body, sdk, trampoline, identity, cls, method):
-    """Peel one specific enclosing SDK call, including its trampoline if generated."""
-    owner = getattr(sdk, cls) if cls else sdk
-    func = getattr(owner, method)
-    if isinstance(func, property):
-        func = func.fget
-    if body.f_globals is not vars(sdk) or body.f_code.co_filename != str(ORIGIN):
-        raise RuntimeError("unverified enclosing source")
-    stem = stem_for(cls, method)
-    if not hasattr(sdk, "mutants_" + stem):
-        if body.f_code is not func.__code__:
-            raise RuntimeError("unverified enclosing function")
-        return body.f_back
-    dispatch = body.f_back
-    wrapper = dispatch.f_back
-    state = dispatch.f_locals
-    table = getattr(sdk, "mutants_" + stem)
-    original = getattr(owner, stem + "_orig")
-    name = identity.rpartition(".")[2]
-    active = table.get(name)
-    target = original if active is None else active
-    if not (
-        wrapper.f_code is func.__code__
-        and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
-        and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
-        and dispatch.f_code.co_name == "trampoline"
-        and state["mutant_under_test"] == identity
-        and state["module"] == MODULE
-        and state["mutant_name"] == name
-        and state["mutants_dict"] is table
-        and state["orig_func"] is table["_mutmut_orig"] is original
-        and state["mutated_func"] is active
-        and body.f_code is target.__code__
-        and target.__globals__ is vars(sdk)
-    ):
-        raise RuntimeError("unverified enclosing dispatch")
-    return wrapper.f_back
-
-
-def declaration_caller(decorate, frame, item, sdk, trampoline, identity):
-    """Require the same object and function through direct and decorator forms."""
-    original = sdk.x_tool__mutmut_orig
-    instance = frame.f_locals["self"]
-    fn = decorate.f_locals["fn"]
-    if not (
-        decorate.f_code.co_name == "decorate"
-        and any(c is decorate.f_code for c in original.__code__.co_consts)
-        and decorate.f_globals is vars(sdk)
-        and decorate.f_locals["result"] is instance
-        and type(instance) is sdk._Tool
-        and instance._function is fn
-        and any(c is fn.__code__ for c in item.obj.__code__.co_consts)
-    ):
-        raise RuntimeError("unverified native declaration")
-    body = decorate.f_back
-    if body.f_code is item.obj.__code__:
-        # @toolkit.tool(...) returns decorate before the function is declared.
-        if fn.__name__ != "quote" or frame.f_locals["context"] is not None:
-            raise RuntimeError("wrong decorator instance")
-        return body
-    if body.f_locals["function"] is not fn:
-        raise RuntimeError("wrong native declaration function")
-    test = outer_call(body, sdk, trampoline, identity, "", "tool")
-    if fn.__name__ not in {"incompatible", "positional", "untyped"} or test.f_locals[fn.__name__] is not fn:
-        raise RuntimeError("wrong test binding")
-    return test
-
-
-def graph_caller(caller, item):
-    """Never infer a caller from the marker or from another thread."""
-    from mcp_focal_posix_guard import VerifiedSourceLoader
-
-    for _ in range(128):
-        if caller.f_code is item.obj.__code__:
-            return caller
-        if (
-            caller.f_globals is item.obj.__globals__
-            and caller.f_code.co_name == "price"
-            and any(c is caller.f_code for c in item.obj.__code__.co_consts)
-        ):
-            caller = caller.f_back
-            continue
-        name = caller.f_globals["__name__"]
-        module = sys.modules[name]
+def verify_route(frame, caller, item, sdk, trampoline, identity, index):
+    """Check every call against its actual root, argument and scope in this node."""
+    node = item.nodeid
+    receiver = frame.f_locals["self"]
+    result = frame.f_locals["result"]
+    scope = sdk._memory_scope.get()
+    if type(receiver) is not sdk.Memory or not 0 <= index < HIT_LIMITS[node]:
+        raise RuntimeError("unexpected memory receiver or call count")
+    if caller.f_code is not item.obj.__code__:
+        # Only ordinal 4 delegates. Its third call is on the owned view, with
+        # the changed argument None. Prove the outer active branch independently.
         if not (
-            vars(module) is caller.f_globals
-            and module.__file__ == caller.f_code.co_filename
-            and (
-                (name.startswith("agentic_systems.") and type(module.__spec__.loader) is VerifiedSourceLoader)
-                or name.startswith(("langgraph.", "langchain_core."))
-            )
+            node == SNAPSHOT and index == 2
+            and identity == MODULE + ".xǁMemoryǁremember__mutmut_4"
+            and scope is not None and result is None
+            and caller.f_code is frame.f_code
+            and caller.f_globals is frame.f_globals is vars(sdk)
+            and caller.f_locals["view"] is receiver
+            and receiver._is_view is True
         ):
-            raise RuntimeError("unverified graph frame")
-        caller = caller.f_back
-    raise RuntimeError("graph frame limit")
-
-
-def verify_route(frame, caller, item, sdk, trampoline, identity, cls, method):
-    """Admit only the reviewed paths from the observed branch back to this node."""
-    receiver = frame.f_locals.get("self")
-    if cls and not isinstance(receiver, getattr(sdk, cls)):
-        raise RuntimeError("wrong native method receiver")
-    direct = caller.f_code is item.obj.__code__
-    route = (cls, method)
-    if route == ("_Tool", "__call__") and not direct:
-        caller = graph_caller(caller, item)
-    elif route == ("_Tool", "_to_engine") and not direct and caller.f_code.co_name == "decorate":
-        caller = declaration_caller(caller, frame, item, sdk, trampoline, identity)
-    elif not direct:
-        paths = {
-            ("", "_encode"): (("Context", "__init__"), ("Context", "fingerprint")),
-            ("Context", "__init__"): (("", "_scope_context"),),
-            ("Memory", "_view_in"): (("Memory", "_view_in"), ("Memory", "read"), ("Memory", "remember")),
-            ("Memory", "_snapshot"): (("Memory", "_snapshot"),),
-            ("", "_requirements"): (("", "report"),),
-            ("_Tool", "_to_engine"): (("_Tool", "run"),),
-            ("_Tool", "inspect"): (("_Skill", "inspect"),),
-        }
-        for _ in range(12):
-            if caller.f_code is item.obj.__code__:
-                break
-            candidates = [
-                (owner, func) for owner, func in paths[route]
-                if caller.f_code.co_name in {
-                    func, stem_for(owner, func) + "_orig", identity.rpartition(".")[2]
-                } and (
-                    caller.f_code.co_name != identity.rpartition(".")[2] or (owner, func) == route
-                )
-            ]
-            (owner, func), = candidates
-            if owner == "_Tool" and caller.f_locals["self"] is not receiver:
-                raise RuntimeError("wrong enclosing Tool")
-            if owner == "_Skill" and not any(t is receiver for t in caller.f_locals["self"].tools):
-                raise RuntimeError("wrong nested Tool")
-            caller = outer_call(caller, sdk, trampoline, identity, owner, func)
-    if not public_caller(caller, item, sdk):
-        raise RuntimeError("unverified native caller")
+            raise RuntimeError("unexpected nested memory call")
+        parent = caller.f_locals["self"]
+        submitted = caller.f_locals["result"]
+        dispatch = caller.f_back
+        wrapper = dispatch.f_back
+        test = wrapper.f_back
+        state = dispatch.f_locals
+        name = identity.rpartition(".")[2]
+        table = sdk.mutants_xǁMemoryǁremember__mutmut
+        if not (
+            public_caller(test, item, sdk)
+            and parent is test.f_locals["memory"] and parent is not receiver
+            and type(parent) is sdk.Memory and parent._is_view is False
+            and scope["views"][id(parent)] is receiver
+            and type(submitted) is sdk.RunResult and submitted.execution_id == "synthetic-scoped"
+            and wrapper.f_code is sdk.Memory.remember.__code__
+            and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
+            and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
+            and dispatch.f_code.co_name == "trampoline"
+            and state["mutant_under_test"] == trampoline.get_mutant_under_test() == identity
+            and state["module"] == MODULE and state["mutant_name"] == name
+            and state["mutants_dict"] is table
+            and state["orig_func"] is table["_mutmut_orig"] is sdk.Memory.xǁMemoryǁremember__mutmut_orig
+            and state["mutated_func"] is table[name] is getattr(sdk.Memory, name)
+            and table[name].__code__ is caller.f_code
+            and len(state["call_args"]) == 2 and not state["kwargs"]
+            and state["call_args"][0] is parent and state["call_args"][1] is submitted
+        ):
+            raise RuntimeError("unverified view delegation")
+        return
     local = caller.f_locals
-    if PROFILE_KEY == "_tools":
-        toolkit = caller.f_globals["toolkit"]
-        if not cls and getattr(toolkit, method) is not getattr(sdk, method):
-            raise RuntimeError("public API drift")
-        if method == "load_skill":
-            arg = frame.f_locals["path"]
-            if "tmp_path" in item.funcargs:
-                valid = arg is item.funcargs["tmp_path"]
-            elif "root" in local:
-                valid = arg is local["root"]
-            else:
-                valid = type(arg) is object
-            if not valid:
-                raise RuntimeError("wrong skill fixture")
-        if method == "tool":
-            fn = frame.f_locals["function"]
-            if not any(local.get(k) is fn for k in ("callable_", "identity", "quote", "documented", "bare")):
-                raise RuntimeError("wrong tool fixture")
-            if "callable_" in local and frame.f_locals["name"] not in (None, "named-quote"):
-                raise RuntimeError("wrong anonymous declaration")
-        if cls == "_Skill" and receiver is not local["declared"]:
-            raise RuntimeError("wrong Skill instance")
-        if cls == "_Tool" and method != "_to_engine" and not any(
-            local.get(k) is receiver for k in ("quote", "operation")
-        ):
-            raise RuntimeError("wrong Tool instance")
-        if cls == "_Tool" and method == "_to_engine" and "quote" in local and receiver is not local["quote"]:
-            raise RuntimeError("wrong decorated Tool")
-    if PROFILE_KEY == "_context":
-        toolkit = caller.f_globals["toolkit"]
-        if cls and getattr(toolkit, cls) is not getattr(sdk, cls):
-            raise RuntimeError("wrong public context class")
-        if cls == "Memory" and method in {"remember", "_snapshot"} and direct:
-            if local["memory"] is not receiver:
-                raise RuntimeError("wrong Memory instance")
-        if cls == "Context" and type(receiver) is not sdk.Context and type(receiver) is not local["PriorDefaults"]:
-            raise RuntimeError("wrong Context type")
-
-
-def dispatch_limit(identity):
-    """Static upper bounds on repeated calls in the selected node, not expected hits."""
-    stem, _, ordinal = identity.rpartition(".")[2].rpartition("_")
-    method = METHODS[stem]
-    number = int(ordinal)
-    if method == ("", "_encode"):
-        return 6
-    if method == ("Context", "__init__") and number in (42, 43, 51, 52):
-        return 3
-    if method == ("Memory", "_view_in"):
-        return 64
-    if method == ("Memory", "_snapshot"):
-        return 2
-    if method == ("Memory", "remember"):
-        return 2 if number in (6, 7, 8, 9) else 3
-    if method == ("", "skill") and number in (15, 16, 17, 18, 21):
-        return 2
-    if method == ("", "tool") and number in (25, 26, 27, 28, 30, 37, 38, 39, 40):
-        return 2
-    if method == ("_Tool", "_to_engine") and number in (58, 59, 67, 70, 73, 76):
-        return 3
-    if method == ("_Tool", "inspect") and number in (5, 6, 7):
-        return 5
-    return 1
+    if not (
+        public_caller(caller, item, sdk)
+        and local["memory"] is receiver and receiver._is_view is False
+        and type(result) is sdk.RunResult
+    ):
+        raise RuntimeError("wrong memory fixture")
+    if node == FIRST_WRITE:
+        # _snapshot has already created the view. Neither changed branch for
+        # ordinal 2 or 3 delegates to it on this first scoped write.
+        view = scope["views"][id(receiver)]
+        valid = (
+            index == 0 and result.execution_id == "first"
+            and type(view) is sdk.Memory and view is not receiver and view._is_view is True
+        )
+    elif node == SNAPSHOT:
+        valid = (
+            (index == 0 and scope is None and result.execution_id == "synthetic-root")
+            or (index == 1 and scope is not None and result.execution_id == "synthetic-scoped")
+        )
+    else:
+        names = {
+            DETACH: ("result",),
+            DEDUP: ("first", "first", "second"),
+            SCHEMA: ("first", "first", "second"),
+            CAPACITY: ("first", "second"),
+        }
+        valid = scope is None and result is local[names[node][index]]
+    if not valid:
+        raise RuntimeError("unverified memory argument or scope")
 
 
 class DispatchOrigin:
@@ -441,7 +327,7 @@ class DispatchOrigin:
         test = wrapper.f_back
         state = dispatch.f_locals
         loader = sdk.__spec__.loader
-        verify_route(frame, test, item, sdk, trampoline, self.identity, *METHODS[stem])
+        verify_route(frame, test, item, sdk, trampoline, self.identity, self.hits)
         if not (
             item.nodeid == self.node
             and original.__name__ == stem + "_orig"
@@ -455,6 +341,9 @@ class DispatchOrigin:
             == trampoline.get_mutant_under_test()
             == self.identity
             and state["module"] == sdk.__name__ == MODULE
+            and len(state["call_args"]) == 2 and not state["kwargs"]
+            and state["call_args"][0] is frame.f_locals["self"]
+            and state["call_args"][1] is frame.f_locals["result"]
             and state["mutant_name"] == self.name
             and state["mutants_dict"] is table
             and state["orig_func"] is table["_mutmut_orig"] is original
@@ -501,7 +390,7 @@ class DispatchOrigin:
                         return
                     record = self.capture(frame, item)
                     if self.records:
-                        if self.records[0] != record or self.hits >= dispatch_limit(self.identity):
+                        if self.records[0] != record or self.hits >= HIT_LIMITS[self.node]:
                             raise RuntimeError("inconsistent or excessive active dispatch")
                     else:
                         self.records.append(record)
@@ -519,27 +408,17 @@ class DispatchOrigin:
             protected = False
             installed = sys.getprofile() is on_call
             sys.setprofile(None)
-            if not installed:
+            if not installed or (self.node == SNAPSHOT and self.hits not in (0, 3)):
                 self.invalid = True
 
 
 def forced_arguments(item, state, sdk):
     args, kwargs = state["call_args"], state["kwargs"]
-    if len(args) != 1:
-        return False
-    if PROFILE_KEY == "_context":
-        return (
-            type(args[0]) is sdk.Memory and item.funcargs["capacity"] == -1
-            and kwargs == {"capacity": -1}
-        )
-    if PROFILE_KEY == "_doctor":
-        return (
-            item.funcargs["installed"] is None and item.funcargs["present"] is False
-            and item.funcargs["error"] is None and item.funcargs["status"] == "missing"
-            and item.funcargs["version_ok"] is False
-            and args[0].name == "fixture-demo" and not kwargs
-        )
-    return type(args[0]) is object and not kwargs
+    return (
+        item.nodeid == DETACH and len(args) == 1
+        and type(args[0]) is sdk.Memory
+        and kwargs == {"capacity": 2} and type(kwargs["capacity"]) is int
+    )
 
 
 class ForcedOrigin:

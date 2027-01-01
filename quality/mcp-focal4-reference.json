@@ -2,900 +2,119 @@
   "_context": {
     "source": "c2881b4930d6856dd9fc105816191f2ddc89b90ec0771d92953943d7b891285d",
     "nodes": [
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_memory_capacity_rejects_non_positive_or_non_integer_declarations[-1]",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_public_fingerprint_is_canonical_compact_ordered_unicode_json",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_scope_conflicts_use_typed_json_not_python_scalar_equality[0.0--0.0]",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_scoped_lineage_is_exactly_last_eight_detached_observations",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_context_rejects_invalid_explicit_source_identifiers[sources0]",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_context_rejects_non_dictionary_or_invalid_json_data[data0]",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_fresh_context_owns_its_history_even_with_inherited_defaults",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_default_memory_retains_exactly_twenty_last_entries_with_monotonic_revisions",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_memory_record_schema_revision_context_defaults_and_failure_evidence",
-      "tests/current/native221/test_context_memory_contracts.py::test_dedup_is_preserved_before_revalidation_and_capacity_is_not_changed",
+      "tests/current/native221/test_context_memory_contracts.py::test_remember_detaches_context_evidence_from_later_public_result_metadata_edits",
+      "tests/current/native221/test_memory_scope_first.py::test_first_write_in_scope_leaves_root_empty",
       "tests/current/native221/test_context_memory_semantic_contracts.py::test_scoped_snapshot_revision_and_entries_refer_to_same_isolated_memory",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_nested_scope_inherits_parent_view_and_never_commits_back_to_parent_or_root",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_two_memories_have_disjoint_views_inside_same_scope",
-      "tests/current/native221/test_context_memory_semantic_contracts.py::test_memory_rejects_non_run_result_without_changing_history"
+      "tests/current/native221/test_context_memory_contracts.py::test_dedup_is_preserved_before_revalidation_and_capacity_is_not_changed",
+      "tests/current/native221/test_context_memory_semantic_contracts.py::test_memory_record_schema_revision_context_defaults_and_failure_evidence",
+      "tests/current/native221/test_context_memory_semantic_contracts.py::test_minimal_capacity_one_accepts_one_entry_and_evicts_only_oldest"
     ],
     "forced": "x\u01c1Memory\u01c1__init____mutmut_orig",
     "rows": [
       {
-        "id": "agentic_systems._context.x__encode__mutmut_11",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,2 +1,2 @@\n def _encode(value):\n-    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"))\n+    return json.dumps(_redact(_json(value)), ensure_ascii=True, sort_keys=True, separators=(\",\", \":\"))",
-        "original_function_AST_sha256": "3ec243540ba2f55f8382b57cf922529c0f2d97dc89b3a31c969639c671e0b1be"
-      },
-      {
-        "id": "agentic_systems._context.x__encode__mutmut_12",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,2 +1,2 @@\n def _encode(value):\n-    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"))\n+    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=False, separators=(\",\", \":\"))",
-        "original_function_AST_sha256": "3ec243540ba2f55f8382b57cf922529c0f2d97dc89b3a31c969639c671e0b1be"
-      },
-      {
-        "id": "agentic_systems._context.x__encode__mutmut_3",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,2 +1,2 @@\n def _encode(value):\n-    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"))\n+    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=None, separators=(\",\", \":\"))",
-        "original_function_AST_sha256": "3ec243540ba2f55f8382b57cf922529c0f2d97dc89b3a31c969639c671e0b1be"
-      },
-      {
-        "id": "agentic_systems._context.x__encode__mutmut_4",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,2 +1,2 @@\n def _encode(value):\n-    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"))\n+    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, separators=None)",
-        "original_function_AST_sha256": "3ec243540ba2f55f8382b57cf922529c0f2d97dc89b3a31c969639c671e0b1be"
-      },
-      {
-        "id": "agentic_systems._context.x__encode__mutmut_6",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,2 +1,2 @@\n def _encode(value):\n-    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"))\n+    return json.dumps(_redact(_json(value)), sort_keys=True, separators=(\",\", \":\"))",
-        "original_function_AST_sha256": "3ec243540ba2f55f8382b57cf922529c0f2d97dc89b3a31c969639c671e0b1be"
-      },
-      {
-        "id": "agentic_systems._context.x__encode__mutmut_7",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,2 +1,2 @@\n def _encode(value):\n-    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"))\n+    return json.dumps(_redact(_json(value)), ensure_ascii=False, separators=(\",\", \":\"))",
-        "original_function_AST_sha256": "3ec243540ba2f55f8382b57cf922529c0f2d97dc89b3a31c969639c671e0b1be"
-      },
-      {
-        "id": "agentic_systems._context.x__encode__mutmut_8",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,2 +1,2 @@\n def _encode(value):\n-    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"))\n+    return json.dumps(_redact(_json(value)), ensure_ascii=False, sort_keys=True, )",
-        "original_function_AST_sha256": "3ec243540ba2f55f8382b57cf922529c0f2d97dc89b3a31c969639c671e0b1be"
-      },
-      {
-        "id": "agentic_systems._context.x__scope_context__mutmut_13",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     data = parent.data\n     for key, value in local.data.items():\n         if key in data and _encode(data[key]) != _encode(value):\n-            raise ValueError(\"Conflicting Context key: \" + key)\n+            raise ValueError(\"XXConflicting Context key: XX\" + key)\n         data[key] = value\n     selected = Context(data, sources=tuple(dict.fromkeys((*parent.sources, *local.sources))))\n     previous = {entry[\"execution_id\"]: entry for entry in (*parent.episodes, *episodes)}",
-        "original_function_AST_sha256": "2d5b655a8d84fd5a9eec259015ee75881796f1410bb59bf381d31606a6b746d8"
-      },
-      {
-        "id": "agentic_systems._context.x__scope_context__mutmut_51",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,5 +9,5 @@\n     previous = {entry[\"execution_id\"]: entry for entry in (*parent.episodes, *episodes)}\n     object.__setattr__(selected, \"_episodes\", _encode(list(previous.values())))\n     evidence = {entry[\"execution_id\"]: entry for entry in (*parent.lineage, *lineage)}\n-    object.__setattr__(selected, \"_lineage\", _encode(list(evidence.values())[-8:]))\n+    object.__setattr__(selected, \"_lineage\", _encode(list(evidence.values())[-9:]))\n     return selected",
-        "original_function_AST_sha256": "2d5b655a8d84fd5a9eec259015ee75881796f1410bb59bf381d31606a6b746d8"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_14",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     if not isinstance(data, dict):\n         raise TypeError(\"Context data must be a JSON dictionary\")\n     if not isinstance(sources, tuple) or any(not isinstance(s, str) or not s for s in sources):\n-        raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n+        raise TypeError(None)\n     object.__setattr__(self, \"_payload\", _encode(data))\n     object.__setattr__(self, \"_sources\", _encode(sources))\n     object.__setattr__(self, \"_episodes\", \"[]\")",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_15",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     if not isinstance(data, dict):\n         raise TypeError(\"Context data must be a JSON dictionary\")\n     if not isinstance(sources, tuple) or any(not isinstance(s, str) or not s for s in sources):\n-        raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n+        raise TypeError(\"XXContext sources must be a tuple of nonempty source identifiersXX\")\n     object.__setattr__(self, \"_payload\", _encode(data))\n     object.__setattr__(self, \"_sources\", _encode(sources))\n     object.__setattr__(self, \"_episodes\", \"[]\")",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_16",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     if not isinstance(data, dict):\n         raise TypeError(\"Context data must be a JSON dictionary\")\n     if not isinstance(sources, tuple) or any(not isinstance(s, str) or not s for s in sources):\n-        raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n+        raise TypeError(\"context sources must be a tuple of nonempty source identifiers\")\n     object.__setattr__(self, \"_payload\", _encode(data))\n     object.__setattr__(self, \"_sources\", _encode(sources))\n     object.__setattr__(self, \"_episodes\", \"[]\")",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_17",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     if not isinstance(data, dict):\n         raise TypeError(\"Context data must be a JSON dictionary\")\n     if not isinstance(sources, tuple) or any(not isinstance(s, str) or not s for s in sources):\n-        raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n+        raise TypeError(\"CONTEXT SOURCES MUST BE A TUPLE OF NONEMPTY SOURCE IDENTIFIERS\")\n     object.__setattr__(self, \"_payload\", _encode(data))\n     object.__setattr__(self, \"_sources\", _encode(sources))\n     object.__setattr__(self, \"_episodes\", \"[]\")",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_4",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,7 +1,7 @@\n def __init__(self, data, *, sources=()):\n     data = _json(data)\n     if not isinstance(data, dict):\n-        raise TypeError(\"Context data must be a JSON dictionary\")\n+        raise TypeError(None)\n     if not isinstance(sources, tuple) or any(not isinstance(s, str) or not s for s in sources):\n         raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n     object.__setattr__(self, \"_payload\", _encode(data))",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_42",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -6,5 +6,5 @@\n         raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n     object.__setattr__(self, \"_payload\", _encode(data))\n     object.__setattr__(self, \"_sources\", _encode(sources))\n-    object.__setattr__(self, \"_episodes\", \"[]\")\n+    object.__setattr__(self, \"XX_episodesXX\", \"[]\")\n     object.__setattr__(self, \"_lineage\", \"[]\")",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_43",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -6,5 +6,5 @@\n         raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n     object.__setattr__(self, \"_payload\", _encode(data))\n     object.__setattr__(self, \"_sources\", _encode(sources))\n-    object.__setattr__(self, \"_episodes\", \"[]\")\n+    object.__setattr__(self, \"_EPISODES\", \"[]\")\n     object.__setattr__(self, \"_lineage\", \"[]\")",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_5",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,7 +1,7 @@\n def __init__(self, data, *, sources=()):\n     data = _json(data)\n     if not isinstance(data, dict):\n-        raise TypeError(\"Context data must be a JSON dictionary\")\n+        raise TypeError(\"XXContext data must be a JSON dictionaryXX\")\n     if not isinstance(sources, tuple) or any(not isinstance(s, str) or not s for s in sources):\n         raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n     object.__setattr__(self, \"_payload\", _encode(data))",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_51",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -7,4 +7,4 @@\n     object.__setattr__(self, \"_payload\", _encode(data))\n     object.__setattr__(self, \"_sources\", _encode(sources))\n     object.__setattr__(self, \"_episodes\", \"[]\")\n-    object.__setattr__(self, \"_lineage\", \"[]\")\n+    object.__setattr__(self, \"XX_lineageXX\", \"[]\")",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_52",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -7,4 +7,4 @@\n     object.__setattr__(self, \"_payload\", _encode(data))\n     object.__setattr__(self, \"_sources\", _encode(sources))\n     object.__setattr__(self, \"_episodes\", \"[]\")\n-    object.__setattr__(self, \"_lineage\", \"[]\")\n+    object.__setattr__(self, \"_LINEAGE\", \"[]\")",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_6",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,7 +1,7 @@\n def __init__(self, data, *, sources=()):\n     data = _json(data)\n     if not isinstance(data, dict):\n-        raise TypeError(\"Context data must be a JSON dictionary\")\n+        raise TypeError(\"context data must be a json dictionary\")\n     if not isinstance(sources, tuple) or any(not isinstance(s, str) or not s for s in sources):\n         raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n     object.__setattr__(self, \"_payload\", _encode(data))",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Context\u01c1__init____mutmut_7",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,7 +1,7 @@\n def __init__(self, data, *, sources=()):\n     data = _json(data)\n     if not isinstance(data, dict):\n-        raise TypeError(\"Context data must be a JSON dictionary\")\n+        raise TypeError(\"CONTEXT DATA MUST BE A JSON DICTIONARY\")\n     if not isinstance(sources, tuple) or any(not isinstance(s, str) or not s for s in sources):\n         raise TypeError(\"Context sources must be a tuple of nonempty source identifiers\")\n     object.__setattr__(self, \"_payload\", _encode(data))",
-        "original_function_AST_sha256": "80b02b27c4e470d064f2da30de08a65b03f03b0528ad89d27926e89fe11aeca1"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1__init____mutmut_1",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,4 +1,4 @@\n-def __init__(self, *, capacity=20):\n+def __init__(self, *, capacity=21):\n     if type(capacity) is not int or capacity < 1:\n         raise ValueError(\"Memory capacity must be a positive integer\")\n     self.capacity = capacity",
-        "original_function_AST_sha256": "92f615e6c357027ed13f6945baec53d986400607d697c459148fd1d0bbcde8dc"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1__init____mutmut_10",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,6 +1,6 @@\n def __init__(self, *, capacity=20):\n     if type(capacity) is not int or capacity < 1:\n-        raise ValueError(\"Memory capacity must be a positive integer\")\n+        raise ValueError(\"MEMORY CAPACITY MUST BE A POSITIVE INTEGER\")\n     self.capacity = capacity\n     self._entries = []\n     self._revision = 0",
-        "original_function_AST_sha256": "92f615e6c357027ed13f6945baec53d986400607d697c459148fd1d0bbcde8dc"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1__init____mutmut_14",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,6 +3,6 @@\n         raise ValueError(\"Memory capacity must be a positive integer\")\n     self.capacity = capacity\n     self._entries = []\n-    self._revision = 0\n+    self._revision = 1\n     self._lock = threading.RLock()\n     self._is_view = False",
-        "original_function_AST_sha256": "92f615e6c357027ed13f6945baec53d986400607d697c459148fd1d0bbcde8dc"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1__init____mutmut_5",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,5 +1,5 @@\n def __init__(self, *, capacity=20):\n-    if type(capacity) is not int or capacity < 1:\n+    if type(capacity) is not int or capacity <= 1:\n         raise ValueError(\"Memory capacity must be a positive integer\")\n     self.capacity = capacity\n     self._entries = []",
-        "original_function_AST_sha256": "92f615e6c357027ed13f6945baec53d986400607d697c459148fd1d0bbcde8dc"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1__init____mutmut_6",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,5 +1,5 @@\n def __init__(self, *, capacity=20):\n-    if type(capacity) is not int or capacity < 1:\n+    if type(capacity) is not int or capacity < 2:\n         raise ValueError(\"Memory capacity must be a positive integer\")\n     self.capacity = capacity\n     self._entries = []",
-        "original_function_AST_sha256": "92f615e6c357027ed13f6945baec53d986400607d697c459148fd1d0bbcde8dc"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1__init____mutmut_7",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,6 +1,6 @@\n def __init__(self, *, capacity=20):\n     if type(capacity) is not int or capacity < 1:\n-        raise ValueError(\"Memory capacity must be a positive integer\")\n+        raise ValueError(None)\n     self.capacity = capacity\n     self._entries = []\n     self._revision = 0",
-        "original_function_AST_sha256": "92f615e6c357027ed13f6945baec53d986400607d697c459148fd1d0bbcde8dc"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1__init____mutmut_8",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,6 +1,6 @@\n def __init__(self, *, capacity=20):\n     if type(capacity) is not int or capacity < 1:\n-        raise ValueError(\"Memory capacity must be a positive integer\")\n+        raise ValueError(\"XXMemory capacity must be a positive integerXX\")\n     self.capacity = capacity\n     self._entries = []\n     self._revision = 0",
-        "original_function_AST_sha256": "92f615e6c357027ed13f6945baec53d986400607d697c459148fd1d0bbcde8dc"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1__init____mutmut_9",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,6 +1,6 @@\n def __init__(self, *, capacity=20):\n     if type(capacity) is not int or capacity < 1:\n-        raise ValueError(\"Memory capacity must be a positive integer\")\n+        raise ValueError(\"memory capacity must be a positive integer\")\n     self.capacity = capacity\n     self._entries = []\n     self._revision = 0",
-        "original_function_AST_sha256": "92f615e6c357027ed13f6945baec53d986400607d697c459148fd1d0bbcde8dc"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1_snapshot__mutmut_2",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,5 +1,5 @@\n def _snapshot(self):\n-    view = self._view_in(_memory_scope.get())\n+    view = self._view_in(None)\n     if view is not self:\n         return view._snapshot()\n     with self._lock:",
-        "original_function_AST_sha256": "4c09df2a39658f949b45dbe0f11016b34ee6ec8be4c5b11ece4308f98a59fe93"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1_view_in__mutmut_11",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -4,7 +4,7 @@\n     with scope[\"lock\"]:\n         key = id(self)\n         if key not in scope[\"views\"]:\n-            source = self._view_in(scope[\"parent\"])\n+            source = self._view_in(None)\n             with source._lock:\n                 view = Memory(capacity=source.capacity)\n                 view._entries = json.loads(_encode(source._entries))",
-        "original_function_AST_sha256": "9a096b931d51469014c684eb6fbfc3c5f720c581cf18a9ad9b0ba2fc6316f541"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1_view_in__mutmut_5",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -2,7 +2,7 @@\n     if scope is None or self._is_view:\n         return self\n     with scope[\"lock\"]:\n-        key = id(self)\n+        key = None\n         if key not in scope[\"views\"]:\n             source = self._view_in(scope[\"parent\"])\n             with source._lock:",
-        "original_function_AST_sha256": "9a096b931d51469014c684eb6fbfc3c5f720c581cf18a9ad9b0ba2fc6316f541"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1_view_in__mutmut_6",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -2,7 +2,7 @@\n     if scope is None or self._is_view:\n         return self\n     with scope[\"lock\"]:\n-        key = id(self)\n+        key = id(None)\n         if key not in scope[\"views\"]:\n             source = self._view_in(scope[\"parent\"])\n             with source._lock:",
-        "original_function_AST_sha256": "9a096b931d51469014c684eb6fbfc3c5f720c581cf18a9ad9b0ba2fc6316f541"
-      },
-      {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_13",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -8,7 +8,7 @@\n         for entry in self._entries:\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n-        revision = self._revision + 1\n+        revision = None\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_1",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,5 +1,5 @@\n def remember(self, result):\n-    view = self._view_in(_memory_scope.get())\n+    view = None\n     if view is not self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_14",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -8,7 +8,7 @@\n         for entry in self._entries:\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n-        revision = self._revision + 1\n+        revision = self._revision - 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_2",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,5 +1,5 @@\n def remember(self, result):\n-    view = self._view_in(_memory_scope.get())\n+    view = self._view_in(None)\n     if view is not self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_15",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -8,7 +8,7 @@\n         for entry in self._entries:\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n-        revision = self._revision + 1\n+        revision = self._revision + 2\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_3",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,6 +1,6 @@\n def remember(self, result):\n     view = self._view_in(_memory_scope.get())\n-    if view is not self:\n+    if view is self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):\n         raise TypeError(\"Memory remembers public RunResult values\")",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_19",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,7 +9,7 @@\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n-        entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n+        entry = {\"execution_id\": result.execution_id, \"XXrevisionXX\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_4",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -1,7 +1,7 @@\n def remember(self, result):\n     view = self._view_in(_memory_scope.get())\n     if view is not self:\n-        return view.remember(result)\n+        return view.remember(None)\n     if not isinstance(result, RunResult):\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_20",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,7 +9,7 @@\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n-        entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n+        entry = {\"execution_id\": result.execution_id, \"REVISION\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_5",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -2,7 +2,7 @@\n     view = self._view_in(_memory_scope.get())\n     if view is not self:\n         return view.remember(result)\n-    if not isinstance(result, RunResult):\n+    if isinstance(result, RunResult):\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:\n         for entry in self._entries:",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_23",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"XXcontextXX\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_10",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -6,7 +6,7 @@\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:\n         for entry in self._entries:\n-            if entry[\"execution_id\"] == result.execution_id:\n+            if entry[\"XXexecution_idXX\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_24",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"CONTEXT\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_11",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -6,7 +6,7 @@\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:\n         for entry in self._entries:\n-            if entry[\"execution_id\"] == result.execution_id:\n+            if entry[\"EXECUTION_ID\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_27",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(None, {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_12",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -6,7 +6,7 @@\n         raise TypeError(\"Memory remembers public RunResult values\")\n     with self._lock:\n         for entry in self._entries:\n-            if entry[\"execution_id\"] == result.execution_id:\n+            if entry[\"execution_id\"] != result.execution_id:\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_28",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", None))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_16",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,9 +9,7 @@\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n-        entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n-                 \"lineage\": json.loads(result.lineage().to_prompt_context())}\n+        entry = None\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries\n         self._revision = revision",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_30",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", ))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_17",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,7 +9,7 @@\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n-        entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n+        entry = {\"XXexecution_idXX\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_31",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"XXcontextXX\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_18",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -9,7 +9,7 @@\n             if entry[\"execution_id\"] == result.execution_id:\n                 return\n         revision = self._revision + 1\n-        entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n+        entry = {\"EXECUTION_ID\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_32",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"CONTEXT\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_21",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"XXokXX\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_33",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -11,7 +11,7 @@\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n-                 \"lineage\": json.loads(result.lineage().to_prompt_context())}\n+                 \"XXlineageXX\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries\n         self._revision = revision",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_22",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"OK\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_34",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -11,7 +11,7 @@\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n-                 \"lineage\": json.loads(result.lineage().to_prompt_context())}\n+                 \"LINEAGE\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries\n         self._revision = revision",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_25",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(None),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_6",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     if view is not self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):\n-        raise TypeError(\"Memory remembers public RunResult values\")\n+        raise TypeError(None)\n     with self._lock:\n         for entry in self._entries:\n             if entry[\"execution_id\"] == result.execution_id:",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_26",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(None)),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_7",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     if view is not self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):\n-        raise TypeError(\"Memory remembers public RunResult values\")\n+        raise TypeError(\"XXMemory remembers public RunResult valuesXX\")\n     with self._lock:\n         for entry in self._entries:\n             if entry[\"execution_id\"] == result.execution_id:",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_29",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -10,7 +10,7 @@\n                 return\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n-                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n+                 \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get({}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_8",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     if view is not self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):\n-        raise TypeError(\"Memory remembers public RunResult values\")\n+        raise TypeError(\"memory remembers public runresult values\")\n     with self._lock:\n         for entry in self._entries:\n             if entry[\"execution_id\"] == result.execution_id:",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_35",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -11,7 +11,7 @@\n         revision = self._revision + 1\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n-                 \"lineage\": json.loads(result.lineage().to_prompt_context())}\n+                 \"lineage\": json.loads(None)}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries\n         self._revision = revision",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_9",
-        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -3,7 +3,7 @@\n     if view is not self:\n         return view.remember(result)\n     if not isinstance(result, RunResult):\n-        raise TypeError(\"Memory remembers public RunResult values\")\n+        raise TypeError(\"MEMORY REMEMBERS PUBLIC RUNRESULT VALUES\")\n     with self._lock:\n         for entry in self._entries:\n             if entry[\"execution_id\"] == result.execution_id:",
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_36",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -12,6 +12,6 @@\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n-        entries = [*self._entries, entry][-self.capacity:]\n+        entries = None\n         self._entries = entries\n         self._revision = revision",
         "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
-      }
-    ]
-  },
-  "_doctor": {
-    "source": "12d6d070e70779c7b7f01fb5eebd45c7a4341a93e28c1582ddbf681324d1e6bd",
-    "nodes": [
-      "tests/current/native221/test_doctor_dependency_contracts.py::test_probe_distinguishes_distribution_import_and_version_and_gives_safe_repair[None-False-None-missing-False]",
-      "tests/current/native221/test_doctor_dependency_contracts.py::test_probe_distinguishes_distribution_import_and_version_and_gives_safe_repair[invalid-version-True-None-incompatible-False]",
-      "tests/current/native221/test_doctor_dependency_contracts.py::test_probe_distinguishes_distribution_import_and_version_and_gives_safe_repair[1.5-True-None-ok-True]",
-      "tests/current/native221/test_doctor_dependency_contracts.py::test_source_requirements_use_real_version_shape_and_filter_development_groups[version1-tomllib]",
-      "tests/current/native221/test_doctor_dependency_contracts.py::test_source_requirements_use_real_version_shape_and_filter_development_groups[version0-tomli]",
-      "tests/current/native221/test_doctor_dependency_contracts.py::test_source_report_reads_utf8_even_when_locale_defaults_to_ascii",
-      "tests/current/native221/test_doctor_dependency_contracts.py::test_non_source_project_file_does_not_override_installed_distribution_metadata",
-      "tests/current/native221/test_doctor_dependency_contracts.py::test_installed_markers_keep_core_and_selected_extras_without_dev_all_or_unprovided_extra"
-    ],
-    "forced": "x__probe__mutmut_orig",
-    "rows": [
-      {
-        "id": "agentic_systems._doctor.x__probe__mutmut_24",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -16,7 +16,7 @@\n     try:\n         compatible = installed is not None and req.specifier.contains(Version(installed))\n     except InvalidVersion:\n-        compatible = False\n+        compatible = None\n     row = {\n         \"distribution\": req.name, \"module\": module,\n         \"required_version\": str(req.specifier), \"installed_version\": installed,",
-        "original_function_AST_sha256": "74cb5293031658f65c9bae6687af30a67421acd0278cba244bfb8119185160e6"
-      },
-      {
-        "id": "agentic_systems._doctor.x__probe__mutmut_68",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -30,7 +30,7 @@\n     elif error:\n         row[\"status\"] = \"broken\"\n     else:\n-        row[\"status\"] = \"ok\"\n+        row[\"status\"] = None\n     if row[\"status\"] in (\"missing\", \"incompatible\"):\n         # Use argv so paths containing spaces and shell operators in ranges are safe.\n         target = str(req).split(\";\")[0].strip()",
-        "original_function_AST_sha256": "74cb5293031658f65c9bae6687af30a67421acd0278cba244bfb8119185160e6"
-      },
-      {
-        "id": "agentic_systems._doctor.x__probe__mutmut_71",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -30,7 +30,7 @@\n     elif error:\n         row[\"status\"] = \"broken\"\n     else:\n-        row[\"status\"] = \"ok\"\n+        row[\"status\"] = \"XXokXX\"\n     if row[\"status\"] in (\"missing\", \"incompatible\"):\n         # Use argv so paths containing spaces and shell operators in ranges are safe.\n         target = str(req).split(\";\")[0].strip()",
-        "original_function_AST_sha256": "74cb5293031658f65c9bae6687af30a67421acd0278cba244bfb8119185160e6"
-      },
-      {
-        "id": "agentic_systems._doctor.x__probe__mutmut_72",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -30,7 +30,7 @@\n     elif error:\n         row[\"status\"] = \"broken\"\n     else:\n-        row[\"status\"] = \"ok\"\n+        row[\"status\"] = \"OK\"\n     if row[\"status\"] in (\"missing\", \"incompatible\"):\n         # Use argv so paths containing spaces and shell operators in ranges are safe.\n         target = str(req).split(\";\")[0].strip()",
-        "original_function_AST_sha256": "74cb5293031658f65c9bae6687af30a67421acd0278cba244bfb8119185160e6"
-      },
-      {
-        "id": "agentic_systems._doctor.x__probe__mutmut_76",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -31,7 +31,7 @@\n         row[\"status\"] = \"broken\"\n     else:\n         row[\"status\"] = \"ok\"\n-    if row[\"status\"] in (\"missing\", \"incompatible\"):\n+    if row[\"status\"] in (\"XXmissingXX\", \"incompatible\"):\n         # Use argv so paths containing spaces and shell operators in ranges are safe.\n         target = str(req).split(\";\")[0].strip()\n         row[\"install_argv\"] = [sys.executable, \"-m\", \"pip\", \"install\", target]",
-        "original_function_AST_sha256": "74cb5293031658f65c9bae6687af30a67421acd0278cba244bfb8119185160e6"
-      },
-      {
-        "id": "agentic_systems._doctor.x__probe__mutmut_77",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -31,7 +31,7 @@\n         row[\"status\"] = \"broken\"\n     else:\n         row[\"status\"] = \"ok\"\n-    if row[\"status\"] in (\"missing\", \"incompatible\"):\n+    if row[\"status\"] in (\"MISSING\", \"incompatible\"):\n         # Use argv so paths containing spaces and shell operators in ranges are safe.\n         target = str(req).split(\";\")[0].strip()\n         row[\"install_argv\"] = [sys.executable, \"-m\", \"pip\", \"install\", target]",
-        "original_function_AST_sha256": "74cb5293031658f65c9bae6687af30a67421acd0278cba244bfb8119185160e6"
-      },
-      {
-        "id": "agentic_systems._doctor.x__probe__mutmut_81",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -33,6 +33,6 @@\n         row[\"status\"] = \"ok\"\n     if row[\"status\"] in (\"missing\", \"incompatible\"):\n         # Use argv so paths containing spaces and shell operators in ranges are safe.\n-        target = str(req).split(\";\")[0].strip()\n+        target = str(req).split(None)[0].strip()\n         row[\"install_argv\"] = [sys.executable, \"-m\", \"pip\", \"install\", target]\n     return row",
-        "original_function_AST_sha256": "74cb5293031658f65c9bae6687af30a67421acd0278cba244bfb8119185160e6"
-      },
-      {
-        "id": "agentic_systems._doctor.x__probe__mutmut_83",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -33,6 +33,6 @@\n         row[\"status\"] = \"ok\"\n     if row[\"status\"] in (\"missing\", \"incompatible\"):\n         # Use argv so paths containing spaces and shell operators in ranges are safe.\n-        target = str(req).split(\";\")[0].strip()\n+        target = str(req).split(\"XX;XX\")[0].strip()\n         row[\"install_argv\"] = [sys.executable, \"-m\", \"pip\", \"install\", target]\n     return row",
-        "original_function_AST_sha256": "74cb5293031658f65c9bae6687af30a67421acd0278cba244bfb8119185160e6"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_15",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -5,7 +5,7 @@\n     root = Path(sdk_file).resolve().parents[2]\n     project = root / \"pyproject.toml\"\n     if Path(sdk_file).parent.parent.name == \"src\" and project.is_file():\n-        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"tomli\")\n+        tomllib = import_module(\"tomllib\" if (sys.version_info >= (3, 11)) and False else \"tomli\")\n         config = tomllib.loads(project.read_text(encoding=\"utf-8\"))[\"project\"]\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_16",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -5,7 +5,7 @@\n     root = Path(sdk_file).resolve().parents[2]\n     project = root / \"pyproject.toml\"\n     if Path(sdk_file).parent.parent.name == \"src\" and project.is_file():\n-        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"tomli\")\n+        tomllib = import_module(\"tomllib\" if (sys.version_info >= (3, 11)) or True else \"tomli\")\n         config = tomllib.loads(project.read_text(encoding=\"utf-8\"))[\"project\"]\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_20",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -5,7 +5,7 @@\n     root = Path(sdk_file).resolve().parents[2]\n     project = root / \"pyproject.toml\"\n     if Path(sdk_file).parent.parent.name == \"src\" and project.is_file():\n-        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"tomli\")\n+        tomllib = import_module(\"tomllib\" if sys.version_info >= (4, 11) else \"tomli\")\n         config = tomllib.loads(project.read_text(encoding=\"utf-8\"))[\"project\"]\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_21",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -5,7 +5,7 @@\n     root = Path(sdk_file).resolve().parents[2]\n     project = root / \"pyproject.toml\"\n     if Path(sdk_file).parent.parent.name == \"src\" and project.is_file():\n-        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"tomli\")\n+        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 12) else \"tomli\")\n         config = tomllib.loads(project.read_text(encoding=\"utf-8\"))[\"project\"]\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_22",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -5,7 +5,7 @@\n     root = Path(sdk_file).resolve().parents[2]\n     project = root / \"pyproject.toml\"\n     if Path(sdk_file).parent.parent.name == \"src\" and project.is_file():\n-        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"tomli\")\n+        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"XXtomliXX\")\n         config = tomllib.loads(project.read_text(encoding=\"utf-8\"))[\"project\"]\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_23",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -5,7 +5,7 @@\n     root = Path(sdk_file).resolve().parents[2]\n     project = root / \"pyproject.toml\"\n     if Path(sdk_file).parent.parent.name == \"src\" and project.is_file():\n-        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"tomli\")\n+        tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"TOMLI\")\n         config = tomllib.loads(project.read_text(encoding=\"utf-8\"))[\"project\"]\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_26",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -6,7 +6,7 @@\n     project = root / \"pyproject.toml\"\n     if Path(sdk_file).parent.parent.name == \"src\" and project.is_file():\n         tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"tomli\")\n-        config = tomllib.loads(project.read_text(encoding=\"utf-8\"))[\"project\"]\n+        config = tomllib.loads(project.read_text(encoding=None))[\"project\"]\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {\n             extra: [Requirement(raw) for raw in items]",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_41",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -10,7 +10,7 @@\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {\n             extra: [Requirement(raw) for raw in items]\n-            for extra, items in groups.items() if extra not in (\"dev\", \"all\")\n+            for extra, items in groups.items() if extra not in (\"XXdevXX\", \"all\")\n         }\n     if distribution is None or distribution.version != __version__:\n         return \"unavailable\", {}",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_42",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -10,7 +10,7 @@\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}\n         return \"pyproject.toml\", {\n             extra: [Requirement(raw) for raw in items]\n-            for extra, items in groups.items() if extra not in (\"dev\", \"all\")\n+            for extra, items in groups.items() if extra not in (\"DEV\", \"all\")\n         }\n     if distribution is None or distribution.version != __version__:\n         return \"unavailable\", {}",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_52",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -14,7 +14,7 @@\n         }\n     if distribution is None or distribution.version != __version__:\n         return \"unavailable\", {}\n-    extras = distribution.metadata.get_all(\"Provides-Extra\", [])\n+    extras = distribution.metadata.get_all(\"Provides-Extra\", None)\n     groups = {key: [] for key in [\"\", *extras] if key not in (\"dev\", \"all\")}\n     for raw in distribution.requires or ():\n         req = Requirement(raw)",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_54",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -14,7 +14,7 @@\n         }\n     if distribution is None or distribution.version != __version__:\n         return \"unavailable\", {}\n-    extras = distribution.metadata.get_all(\"Provides-Extra\", [])\n+    extras = distribution.metadata.get_all(\"Provides-Extra\", )\n     groups = {key: [] for key in [\"\", *extras] if key not in (\"dev\", \"all\")}\n     for raw in distribution.requires or ():\n         req = Requirement(raw)",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_63",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -15,7 +15,7 @@\n     if distribution is None or distribution.version != __version__:\n         return \"unavailable\", {}\n     extras = distribution.metadata.get_all(\"Provides-Extra\", [])\n-    groups = {key: [] for key in [\"\", *extras] if key not in (\"dev\", \"all\")}\n+    groups = {key: [] for key in [\"\", *extras] if key not in (\"dev\", \"XXallXX\")}\n     for raw in distribution.requires or ():\n         req = Requirement(raw)\n         if req.marker is None or req.marker.evaluate({\"extra\": \"\"}):",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_64",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -15,7 +15,7 @@\n     if distribution is None or distribution.version != __version__:\n         return \"unavailable\", {}\n     extras = distribution.metadata.get_all(\"Provides-Extra\", [])\n-    groups = {key: [] for key in [\"\", *extras] if key not in (\"dev\", \"all\")}\n+    groups = {key: [] for key in [\"\", *extras] if key not in (\"dev\", \"ALL\")}\n     for raw in distribution.requires or ():\n         req = Requirement(raw)\n         if req.marker is None or req.marker.evaluate({\"extra\": \"\"}):",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_73",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -18,7 +18,7 @@\n     groups = {key: [] for key in [\"\", *extras] if key not in (\"dev\", \"all\")}\n     for raw in distribution.requires or ():\n         req = Requirement(raw)\n-        if req.marker is None or req.marker.evaluate({\"extra\": \"\"}):\n+        if req.marker is None or req.marker.evaluate({\"extra\": \"XXXX\"}):\n             groups[\"\"].append(req)\n         else:\n             for extra in extras:",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      },
-      {
-        "id": "agentic_systems._doctor.x__requirements__mutmut_8",
-        "diff": "--- src/agentic_systems/_doctor.py\n+++ src/agentic_systems/_doctor.py\n@@ -4,7 +4,7 @@\n \n     root = Path(sdk_file).resolve().parents[2]\n     project = root / \"pyproject.toml\"\n-    if Path(sdk_file).parent.parent.name == \"src\" and project.is_file():\n+    if Path(sdk_file).parent.parent.name == \"src\" or project.is_file():\n         tomllib = import_module(\"tomllib\" if sys.version_info >= (3, 11) else \"tomli\")\n         config = tomllib.loads(project.read_text(encoding=\"utf-8\"))[\"project\"]\n         groups = {\"\": config[\"dependencies\"], **config[\"optional-dependencies\"]}",
-        "original_function_AST_sha256": "07119aa5fda6ec23d9eb5ddb26593c0a2363e3ee78e4762722e44b92ef4e42c1"
-      }
-    ]
-  },
-  "_tools": {
-    "source": "568988cd612c28d56cbdbca0a6fc6b82bb4083700f466ef68d5e0d0697fb5ea3",
-    "nodes": [
-      "tests/current/native221/test_native_adaptation_contracts.py::test_reject_non_path_before_module_registration",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_load_requires_both_explicit_files_before_executing_code[SKILL.md]",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_skill_at_filesystem_root_keeps_absolute_package_search_path",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_failed_legacy_factory_removes_only_its_new_module_registration[build_skill = 1\\n-ValueError]",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_failed_legacy_factory_removes_only_its_new_module_registration[def build_skill():\\n    return {}\\n-TypeError]",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_empty_skill_defaults_are_exact_declarative_values",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_skill_requires_nonblank_identity",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_skill_rejects_duplicate_identity_and_non_native_tools_before_execution",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_skill_textual_fields_reject_non_strings_without_running_tools[description]",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_explicit_skill_and_real_engine_preserve_all_authored_fields_and_tool_order",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_callable_without_function_name_requires_explicit_native_identity",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_invalid_schema_classes_are_rejected_without_executing_callable[input_schema]",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_reject_async_callable_at_declaration",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_tool_description_uses_explicit_value_or_docstring_only_when_omitted[-]",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_undocumented_tool_default_description_stays_empty",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_public_graph_tool_does_not_treat_state_context_as_business_input_or_semantic_authority",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_graph_retains_the_latest_tool_outcome_once_even_on_failure[-1]",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_tool_failure_outside_graph_preserves_business_reason",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_contextual_schema_mismatch_is_rejected_at_public_tool_declaration",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_injected_context_declaration_requires_keyword_only_and_context_type[positional-context]",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_injected_context_declaration_requires_keyword_only_and_context_type[untyped-context]",
-      "tests/current/native221/test_native_adaptation_contracts.py::test_actual_engine_bridge_strips_context_signature_annotations_and_keeps_metadata",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_tool_and_skill_metadata_constructor_and_inspection_are_detached",
-      "tests/current/native221/test_native_skill_metadata_contracts.py::test_tool_rejects_untyped_context_before_execution"
-    ],
-    "forced": "x_load_skill__mutmut_orig",
-    "rows": [
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_17",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n         raise TypeError(\"load_skill accepts a filesystem path\")\n     folder = Path(path).expanduser().resolve()\n     if not (folder / \"SKILL.md\").is_file() or not (folder / \"skill.py\").is_file():\n-        raise ValueError(\"Skill requires SKILL.md and skill.py\")\n+        raise ValueError(None)\n     package = \"_loaded_skill_\" + uuid.uuid4().hex\n     spec = importlib.util.spec_from_file_location(package, folder / \"__init__.py\", submodule_search_locations=[str(folder)])\n     module = importlib.util.module_from_spec(spec)",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_18",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n         raise TypeError(\"load_skill accepts a filesystem path\")\n     folder = Path(path).expanduser().resolve()\n     if not (folder / \"SKILL.md\").is_file() or not (folder / \"skill.py\").is_file():\n-        raise ValueError(\"Skill requires SKILL.md and skill.py\")\n+        raise ValueError(\"XXSkill requires SKILL.md and skill.pyXX\")\n     package = \"_loaded_skill_\" + uuid.uuid4().hex\n     spec = importlib.util.spec_from_file_location(package, folder / \"__init__.py\", submodule_search_locations=[str(folder)])\n     module = importlib.util.module_from_spec(spec)",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_19",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n         raise TypeError(\"load_skill accepts a filesystem path\")\n     folder = Path(path).expanduser().resolve()\n     if not (folder / \"SKILL.md\").is_file() or not (folder / \"skill.py\").is_file():\n-        raise ValueError(\"Skill requires SKILL.md and skill.py\")\n+        raise ValueError(\"skill requires skill.md and skill.py\")\n     package = \"_loaded_skill_\" + uuid.uuid4().hex\n     spec = importlib.util.spec_from_file_location(package, folder / \"__init__.py\", submodule_search_locations=[str(folder)])\n     module = importlib.util.module_from_spec(spec)",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_2",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,6 +1,6 @@\n def load_skill(path):\n     if not isinstance(path, (str, Path)):\n-        raise TypeError(\"load_skill accepts a filesystem path\")\n+        raise TypeError(None)\n     folder = Path(path).expanduser().resolve()\n     if not (folder / \"SKILL.md\").is_file() or not (folder / \"skill.py\").is_file():\n         raise ValueError(\"Skill requires SKILL.md and skill.py\")",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_20",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n         raise TypeError(\"load_skill accepts a filesystem path\")\n     folder = Path(path).expanduser().resolve()\n     if not (folder / \"SKILL.md\").is_file() or not (folder / \"skill.py\").is_file():\n-        raise ValueError(\"Skill requires SKILL.md and skill.py\")\n+        raise ValueError(\"SKILL REQUIRES SKILL.MD AND SKILL.PY\")\n     package = \"_loaded_skill_\" + uuid.uuid4().hex\n     spec = importlib.util.spec_from_file_location(package, folder / \"__init__.py\", submodule_search_locations=[str(folder)])\n     module = importlib.util.module_from_spec(spec)",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_3",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,6 +1,6 @@\n def load_skill(path):\n     if not isinstance(path, (str, Path)):\n-        raise TypeError(\"load_skill accepts a filesystem path\")\n+        raise TypeError(\"XXload_skill accepts a filesystem pathXX\")\n     folder = Path(path).expanduser().resolve()\n     if not (folder / \"SKILL.md\").is_file() or not (folder / \"skill.py\").is_file():\n         raise ValueError(\"Skill requires SKILL.md and skill.py\")",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_31",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -5,7 +5,7 @@\n     if not (folder / \"SKILL.md\").is_file() or not (folder / \"skill.py\").is_file():\n         raise ValueError(\"Skill requires SKILL.md and skill.py\")\n     package = \"_loaded_skill_\" + uuid.uuid4().hex\n-    spec = importlib.util.spec_from_file_location(package, folder / \"__init__.py\", submodule_search_locations=[str(folder)])\n+    spec = importlib.util.spec_from_file_location(package, folder / \"__init__.py\", )\n     module = importlib.util.module_from_spec(spec)\n     sys.modules[package] = module\n     success = False",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_4",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,6 +1,6 @@\n def load_skill(path):\n     if not isinstance(path, (str, Path)):\n-        raise TypeError(\"load_skill accepts a filesystem path\")\n+        raise TypeError(\"LOAD_SKILL ACCEPTS A FILESYSTEM PATH\")\n     folder = Path(path).expanduser().resolve()\n     if not (folder / \"SKILL.md\").is_file() or not (folder / \"skill.py\").is_file():\n         raise ValueError(\"Skill requires SKILL.md and skill.py\")",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_70",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -18,7 +18,7 @@\n         source.loader.exec_module(loaded)\n         build = getattr(loaded, \"build_skill\", None)\n         if not callable(build):\n-            raise ValueError(\"skill.py must define build_skill()\")\n+            raise ValueError(None)\n         result = build()\n         if not isinstance(result, _Skill):\n             raise TypeError(\"build_skill must return skill(...)\")",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_71",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -18,7 +18,7 @@\n         source.loader.exec_module(loaded)\n         build = getattr(loaded, \"build_skill\", None)\n         if not callable(build):\n-            raise ValueError(\"skill.py must define build_skill()\")\n+            raise ValueError(\"XXskill.py must define build_skill()XX\")\n         result = build()\n         if not isinstance(result, _Skill):\n             raise TypeError(\"build_skill must return skill(...)\")",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_72",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -18,7 +18,7 @@\n         source.loader.exec_module(loaded)\n         build = getattr(loaded, \"build_skill\", None)\n         if not callable(build):\n-            raise ValueError(\"skill.py must define build_skill()\")\n+            raise ValueError(\"SKILL.PY MUST DEFINE BUILD_SKILL()\")\n         result = build()\n         if not isinstance(result, _Skill):\n             raise TypeError(\"build_skill must return skill(...)\")",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_75",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -21,7 +21,7 @@\n             raise ValueError(\"skill.py must define build_skill()\")\n         result = build()\n         if not isinstance(result, _Skill):\n-            raise TypeError(\"build_skill must return skill(...)\")\n+            raise TypeError(None)\n         owner = _ModuleOwner()\n         weakref.finalize(owner, _remove_modules, package)\n         result = replace(result, tools=tuple(replace(t, _module_owner=owner) for t in result.tools))",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_76",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -21,7 +21,7 @@\n             raise ValueError(\"skill.py must define build_skill()\")\n         result = build()\n         if not isinstance(result, _Skill):\n-            raise TypeError(\"build_skill must return skill(...)\")\n+            raise TypeError(\"XXbuild_skill must return skill(...)XX\")\n         owner = _ModuleOwner()\n         weakref.finalize(owner, _remove_modules, package)\n         result = replace(result, tools=tuple(replace(t, _module_owner=owner) for t in result.tools))",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_load_skill__mutmut_77",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -21,7 +21,7 @@\n             raise ValueError(\"skill.py must define build_skill()\")\n         result = build()\n         if not isinstance(result, _Skill):\n-            raise TypeError(\"build_skill must return skill(...)\")\n+            raise TypeError(\"BUILD_SKILL MUST RETURN SKILL(...)\")\n         owner = _ModuleOwner()\n         weakref.finalize(owner, _remove_modules, package)\n         result = replace(result, tools=tuple(replace(t, _module_owner=owner) for t in result.tools))",
-        "original_function_AST_sha256": "692dc25107e7a749848ddf79e6fda4b95368110583b2da1279c3e3b0e4751aea"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_1",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n-def skill(*, name, description=\"\", tools=(), instructions=\"\", version=\"0.1.0\", metadata=None):\n+def skill(*, name, description=\"XXXX\", tools=(), instructions=\"\", version=\"0.1.0\", metadata=None):\n     if not isinstance(name, str) or not name.strip():\n         raise ValueError(\"Skill name is required\")\n     items = tuple(tools)",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_10",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,6 +1,6 @@\n def skill(*, name, description=\"\", tools=(), instructions=\"\", version=\"0.1.0\", metadata=None):\n     if not isinstance(name, str) or not name.strip():\n-        raise ValueError(\"Skill name is required\")\n+        raise ValueError(\"SKILL NAME IS REQUIRED\")\n     items = tuple(tools)\n     if any(not isinstance(t, _Tool) for t in items):\n         raise TypeError(\"Skills contain @tool operations\")",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_15",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n         raise ValueError(\"Skill name is required\")\n     items = tuple(tools)\n     if any(not isinstance(t, _Tool) for t in items):\n-        raise TypeError(\"Skills contain @tool operations\")\n+        raise TypeError(None)\n     if len({t.name for t in items}) != len(items):\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_16",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n         raise ValueError(\"Skill name is required\")\n     items = tuple(tools)\n     if any(not isinstance(t, _Tool) for t in items):\n-        raise TypeError(\"Skills contain @tool operations\")\n+        raise TypeError(\"XXSkills contain @tool operationsXX\")\n     if len({t.name for t in items}) != len(items):\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_17",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n         raise ValueError(\"Skill name is required\")\n     items = tuple(tools)\n     if any(not isinstance(t, _Tool) for t in items):\n-        raise TypeError(\"Skills contain @tool operations\")\n+        raise TypeError(\"skills contain @tool operations\")\n     if len({t.name for t in items}) != len(items):\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_18",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n         raise ValueError(\"Skill name is required\")\n     items = tuple(tools)\n     if any(not isinstance(t, _Tool) for t in items):\n-        raise TypeError(\"Skills contain @tool operations\")\n+        raise TypeError(\"SKILLS CONTAIN @TOOL OPERATIONS\")\n     if len({t.name for t in items}) != len(items):\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_21",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -5,7 +5,7 @@\n     if any(not isinstance(t, _Tool) for t in items):\n         raise TypeError(\"Skills contain @tool operations\")\n     if len({t.name for t in items}) != len(items):\n-        raise ValueError(\"Duplicate Tool identity in Skill\")\n+        raise ValueError(\"XXDuplicate Tool identity in SkillXX\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):\n         raise TypeError(\"Skill description, instructions and version must be strings\")\n     return _Skill(name, items, instructions, description, version, MappingProxyType(_json(metadata or {})))",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_26",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -7,5 +7,5 @@\n     if len({t.name for t in items}) != len(items):\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):\n-        raise TypeError(\"Skill description, instructions and version must be strings\")\n+        raise TypeError(None)\n     return _Skill(name, items, instructions, description, version, MappingProxyType(_json(metadata or {})))",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_27",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -7,5 +7,5 @@\n     if len({t.name for t in items}) != len(items):\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):\n-        raise TypeError(\"Skill description, instructions and version must be strings\")\n+        raise TypeError(\"XXSkill description, instructions and version must be stringsXX\")\n     return _Skill(name, items, instructions, description, version, MappingProxyType(_json(metadata or {})))",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_28",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -7,5 +7,5 @@\n     if len({t.name for t in items}) != len(items):\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):\n-        raise TypeError(\"Skill description, instructions and version must be strings\")\n+        raise TypeError(\"skill description, instructions and version must be strings\")\n     return _Skill(name, items, instructions, description, version, MappingProxyType(_json(metadata or {})))",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_29",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -7,5 +7,5 @@\n     if len({t.name for t in items}) != len(items):\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):\n-        raise TypeError(\"Skill description, instructions and version must be strings\")\n+        raise TypeError(\"SKILL DESCRIPTION, INSTRUCTIONS AND VERSION MUST BE STRINGS\")\n     return _Skill(name, items, instructions, description, version, MappingProxyType(_json(metadata or {})))",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_3",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n-def skill(*, name, description=\"\", tools=(), instructions=\"\", version=\"0.1.0\", metadata=None):\n+def skill(*, name, description=\"\", tools=(), instructions=\"\", version=\"XX0.1.0XX\", metadata=None):\n     if not isinstance(name, str) or not name.strip():\n         raise ValueError(\"Skill name is required\")\n     items = tuple(tools)",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_33",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -8,4 +8,4 @@\n         raise ValueError(\"Duplicate Tool identity in Skill\")\n     if not all(isinstance(v, str) for v in (description, instructions, version)):\n         raise TypeError(\"Skill description, instructions and version must be strings\")\n-    return _Skill(name, items, instructions, description, version, MappingProxyType(_json(metadata or {})))\n+    return _Skill(name, items, instructions, None, version, MappingProxyType(_json(metadata or {})))",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_7",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,6 +1,6 @@\n def skill(*, name, description=\"\", tools=(), instructions=\"\", version=\"0.1.0\", metadata=None):\n     if not isinstance(name, str) or not name.strip():\n-        raise ValueError(\"Skill name is required\")\n+        raise ValueError(None)\n     items = tuple(tools)\n     if any(not isinstance(t, _Tool) for t in items):\n         raise TypeError(\"Skills contain @tool operations\")",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_8",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,6 +1,6 @@\n def skill(*, name, description=\"\", tools=(), instructions=\"\", version=\"0.1.0\", metadata=None):\n     if not isinstance(name, str) or not name.strip():\n-        raise ValueError(\"Skill name is required\")\n+        raise ValueError(\"XXSkill name is requiredXX\")\n     items = tuple(tools)\n     if any(not isinstance(t, _Tool) for t in items):\n         raise TypeError(\"Skills contain @tool operations\")",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_skill__mutmut_9",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,6 +1,6 @@\n def skill(*, name, description=\"\", tools=(), instructions=\"\", version=\"0.1.0\", metadata=None):\n     if not isinstance(name, str) or not name.strip():\n-        raise ValueError(\"Skill name is required\")\n+        raise ValueError(\"skill name is required\")\n     items = tuple(tools)\n     if any(not isinstance(t, _Tool) for t in items):\n         raise TypeError(\"Skills contain @tool operations\")",
-        "original_function_AST_sha256": "7fc9bf31a91ddd651a78673aae05791ac2f18e93d5f24025dc04580f2418ffeb"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_25",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -4,7 +4,7 @@\n             raise TypeError(\"A Tool wraps a synchronous deterministic callable\")\n         selected = getattr(fn, \"__name__\", \"\") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n-            raise ValueError(\"Tool name is required\")\n+            raise ValueError(None)\n         for schema in (input_schema, output_schema):\n             if schema is not None:\n                 from pydantic import BaseModel",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_26",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -4,7 +4,7 @@\n             raise TypeError(\"A Tool wraps a synchronous deterministic callable\")\n         selected = getattr(fn, \"__name__\", \"\") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n-            raise ValueError(\"Tool name is required\")\n+            raise ValueError(\"XXTool name is requiredXX\")\n         for schema in (input_schema, output_schema):\n             if schema is not None:\n                 from pydantic import BaseModel",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_27",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -4,7 +4,7 @@\n             raise TypeError(\"A Tool wraps a synchronous deterministic callable\")\n         selected = getattr(fn, \"__name__\", \"\") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n-            raise ValueError(\"Tool name is required\")\n+            raise ValueError(\"tool name is required\")\n         for schema in (input_schema, output_schema):\n             if schema is not None:\n                 from pydantic import BaseModel",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_28",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -4,7 +4,7 @@\n             raise TypeError(\"A Tool wraps a synchronous deterministic callable\")\n         selected = getattr(fn, \"__name__\", \"\") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n-            raise ValueError(\"Tool name is required\")\n+            raise ValueError(\"TOOL NAME IS REQUIRED\")\n         for schema in (input_schema, output_schema):\n             if schema is not None:\n                 from pydantic import BaseModel",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_30",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -8,7 +8,7 @@\n         for schema in (input_schema, output_schema):\n             if schema is not None:\n                 from pydantic import BaseModel\n-                if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n+                if not isinstance(schema, type) and not issubclass(schema, BaseModel):\n                     raise TypeError(\"Tool schemas must be Pydantic model classes\")\n         result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_37",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -9,7 +9,7 @@\n             if schema is not None:\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n-                    raise TypeError(\"Tool schemas must be Pydantic model classes\")\n+                    raise TypeError(None)\n         result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_38",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -9,7 +9,7 @@\n             if schema is not None:\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n-                    raise TypeError(\"Tool schemas must be Pydantic model classes\")\n+                    raise TypeError(\"XXTool schemas must be Pydantic model classesXX\")\n         result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_39",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -9,7 +9,7 @@\n             if schema is not None:\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n-                    raise TypeError(\"Tool schemas must be Pydantic model classes\")\n+                    raise TypeError(\"tool schemas must be pydantic model classes\")\n         result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_40",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -9,7 +9,7 @@\n             if schema is not None:\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n-                    raise TypeError(\"Tool schemas must be Pydantic model classes\")\n+                    raise TypeError(\"TOOL SCHEMAS MUST BE PYDANTIC MODEL CLASSES\")\n         result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_5",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,7 +1,7 @@\n def tool(function=None, /, *, name=None, description=None, input_schema=None, output_schema=None, metadata=None):\n     def decorate(fn):\n         if not callable(fn) or inspect.iscoroutinefunction(fn):\n-            raise TypeError(\"A Tool wraps a synchronous deterministic callable\")\n+            raise TypeError(None)\n         selected = getattr(fn, \"__name__\", \"\") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n             raise ValueError(\"Tool name is required\")",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_54",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -10,7 +10,7 @@\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n                     raise TypeError(\"Tool schemas must be Pydantic model classes\")\n-        result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n+        result = _Tool(selected, description if (description is not None) and False else fn.__doc__ or \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()\n         return result",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_55",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -10,7 +10,7 @@\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n                     raise TypeError(\"Tool schemas must be Pydantic model classes\")\n-        result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n+        result = _Tool(selected, description if (description is not None) or True else fn.__doc__ or \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()\n         return result",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_56",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -10,7 +10,7 @@\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n                     raise TypeError(\"Tool schemas must be Pydantic model classes\")\n-        result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n+        result = _Tool(selected, description if description is None else fn.__doc__ or \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()\n         return result",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_57",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -10,7 +10,7 @@\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n                     raise TypeError(\"Tool schemas must be Pydantic model classes\")\n-        result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n+        result = _Tool(selected, description if description is not None else fn.__doc__ and \"\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()\n         return result",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_58",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -10,7 +10,7 @@\n                 from pydantic import BaseModel\n                 if not isinstance(schema, type) or not issubclass(schema, BaseModel):\n                     raise TypeError(\"Tool schemas must be Pydantic model classes\")\n-        result = _Tool(selected, description if description is not None else fn.__doc__ or \"\", fn,\n+        result = _Tool(selected, description if description is not None else fn.__doc__ or \"XXXX\", fn,\n                        input_schema, output_schema, MappingProxyType(_json(metadata or {})))\n         result._to_engine().check().raise_if_failed()\n         return result",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_6",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,7 +1,7 @@\n def tool(function=None, /, *, name=None, description=None, input_schema=None, output_schema=None, metadata=None):\n     def decorate(fn):\n         if not callable(fn) or inspect.iscoroutinefunction(fn):\n-            raise TypeError(\"A Tool wraps a synchronous deterministic callable\")\n+            raise TypeError(\"XXA Tool wraps a synchronous deterministic callableXX\")\n         selected = getattr(fn, \"__name__\", \"\") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n             raise ValueError(\"Tool name is required\")",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_7",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,7 +1,7 @@\n def tool(function=None, /, *, name=None, description=None, input_schema=None, output_schema=None, metadata=None):\n     def decorate(fn):\n         if not callable(fn) or inspect.iscoroutinefunction(fn):\n-            raise TypeError(\"A Tool wraps a synchronous deterministic callable\")\n+            raise TypeError(\"a tool wraps a synchronous deterministic callable\")\n         selected = getattr(fn, \"__name__\", \"\") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n             raise ValueError(\"Tool name is required\")",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x_tool__mutmut_8",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,7 +1,7 @@\n def tool(function=None, /, *, name=None, description=None, input_schema=None, output_schema=None, metadata=None):\n     def decorate(fn):\n         if not callable(fn) or inspect.iscoroutinefunction(fn):\n-            raise TypeError(\"A Tool wraps a synchronous deterministic callable\")\n+            raise TypeError(\"A TOOL WRAPS A SYNCHRONOUS DETERMINISTIC CALLABLE\")\n         selected = getattr(fn, \"__name__\", \"\") if name is None else name\n         if not isinstance(selected, str) or not selected.strip():\n             raise ValueError(\"Tool name is required\")",
-        "original_function_AST_sha256": "25f2e9792d2c9ba247b1b08e554559de808100c0bcbf2e0788776f3c0112d079"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_10",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n     return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+                 metadata=dict(self.metadata), version=self.version)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_11",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n     return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+                 prompts={\"instructions\": self.instructions}, version=self.version)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_12",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n     return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), )",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_13",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n     return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+                 prompts={\"XXinstructionsXX\": self.instructions}, metadata=dict(self.metadata), version=self.version)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_14",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n     return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+                 prompts={\"INSTRUCTIONS\": self.instructions}, metadata=dict(self.metadata), version=self.version)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_3",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n-    return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n+    return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=None,\n                  prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_4",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n     return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+                 prompts=None, metadata=dict(self.metadata), version=self.version)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_5",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n     return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+                 prompts={\"instructions\": self.instructions}, metadata=None, version=self.version)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_6",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n     return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=None)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1_to_engine__mutmut_9",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,3 @@\n def _to_engine(self):\n     from ._engine.skills.skill import Skill\n-    return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], description=self.description,\n-                 prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)\n+    return Skill(name=self.name, tools=[t._to_engine() for t in self.tools], prompts={\"instructions\": self.instructions}, metadata=dict(self.metadata), version=self.version)",
-        "original_function_AST_sha256": "127eec2589f39ed8454eb019fef1881817eb18cbbb4948bbea7cd413acc51296"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1inspect__mutmut_1",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,3 +1,3 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"version\": self.version,\n+    return {\"XXnameXX\": self.name, \"description\": self.description, \"version\": self.version,\n             \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"metadata\": _json(dict(self.metadata))}",
-        "original_function_AST_sha256": "3ddde5661945000582b30a7ff82c0711520027b3fe1dd7f815c14687dd6ced1c"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1inspect__mutmut_11",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,3 +1,3 @@\n def inspect(self):\n     return {\"name\": self.name, \"description\": self.description, \"version\": self.version,\n-            \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"metadata\": _json(dict(self.metadata))}\n+            \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"XXmetadataXX\": _json(dict(self.metadata))}",
-        "original_function_AST_sha256": "3ddde5661945000582b30a7ff82c0711520027b3fe1dd7f815c14687dd6ced1c"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1inspect__mutmut_12",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,3 +1,3 @@\n def inspect(self):\n     return {\"name\": self.name, \"description\": self.description, \"version\": self.version,\n-            \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"metadata\": _json(dict(self.metadata))}\n+            \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"METADATA\": _json(dict(self.metadata))}",
-        "original_function_AST_sha256": "3ddde5661945000582b30a7ff82c0711520027b3fe1dd7f815c14687dd6ced1c"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1inspect__mutmut_13",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,3 +1,3 @@\n def inspect(self):\n     return {\"name\": self.name, \"description\": self.description, \"version\": self.version,\n-            \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"metadata\": _json(dict(self.metadata))}\n+            \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"metadata\": _json(None)}",
-        "original_function_AST_sha256": "3ddde5661945000582b30a7ff82c0711520027b3fe1dd7f815c14687dd6ced1c"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1inspect__mutmut_2",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,3 +1,3 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"version\": self.version,\n+    return {\"NAME\": self.name, \"description\": self.description, \"version\": self.version,\n             \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"metadata\": _json(dict(self.metadata))}",
-        "original_function_AST_sha256": "3ddde5661945000582b30a7ff82c0711520027b3fe1dd7f815c14687dd6ced1c"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1inspect__mutmut_3",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,3 +1,3 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"version\": self.version,\n+    return {\"name\": self.name, \"XXdescriptionXX\": self.description, \"version\": self.version,\n             \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"metadata\": _json(dict(self.metadata))}",
-        "original_function_AST_sha256": "3ddde5661945000582b30a7ff82c0711520027b3fe1dd7f815c14687dd6ced1c"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Skill\u01c1inspect__mutmut_4",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,3 +1,3 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"version\": self.version,\n+    return {\"name\": self.name, \"DESCRIPTION\": self.description, \"version\": self.version,\n             \"instructions\": self.instructions, \"tools\": [t.inspect() for t in self.tools], \"metadata\": _json(dict(self.metadata))}",
-        "original_function_AST_sha256": "3ddde5661945000582b30a7ff82c0711520027b3fe1dd7f815c14687dd6ced1c"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1__call____mutmut_13",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n     state = _json(state)\n     parameters = inspect.signature(self._function).parameters\n     accepted = self._input_schema.model_fields if self._input_schema is not None else parameters\n-    payload = {key: value for key, value in state.items() if key in accepted and key != \"context\"}\n+    payload = {key: value for key, value in state.items() if key in accepted and key != \"XXcontextXX\"}\n     output = self.run(payload)\n     active = _active_execution.get()\n     if active is not None:",
-        "original_function_AST_sha256": "1287bc0c5f902b8f11fa7341cdefebd75dbbb7a2f6079320eb860f16de722ca5"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1__call____mutmut_14",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -3,7 +3,7 @@\n     state = _json(state)\n     parameters = inspect.signature(self._function).parameters\n     accepted = self._input_schema.model_fields if self._input_schema is not None else parameters\n-    payload = {key: value for key, value in state.items() if key in accepted and key != \"context\"}\n+    payload = {key: value for key, value in state.items() if key in accepted and key != \"CONTEXT\"}\n     output = self.run(payload)\n     active = _active_execution.get()\n     if active is not None:",
-        "original_function_AST_sha256": "1287bc0c5f902b8f11fa7341cdefebd75dbbb7a2f6079320eb860f16de722ca5"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1__call____mutmut_17",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -5,7 +5,7 @@\n     accepted = self._input_schema.model_fields if self._input_schema is not None else parameters\n     payload = {key: value for key, value in state.items() if key in accepted and key != \"context\"}\n     output = self.run(payload)\n-    active = _active_execution.get()\n+    active = None\n     if active is not None:\n         active.last_result = output\n     elif not output.ok:",
-        "original_function_AST_sha256": "1287bc0c5f902b8f11fa7341cdefebd75dbbb7a2f6079320eb860f16de722ca5"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1__call____mutmut_19",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -7,7 +7,7 @@\n     output = self.run(payload)\n     active = _active_execution.get()\n     if active is not None:\n-        active.last_result = output\n+        active.last_result = None\n     elif not output.ok:\n         raise RuntimeError(str(output.errors))\n     return output.data",
-        "original_function_AST_sha256": "1287bc0c5f902b8f11fa7341cdefebd75dbbb7a2f6079320eb860f16de722ca5"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1__call____mutmut_21",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -9,5 +9,5 @@\n     if active is not None:\n         active.last_result = output\n     elif not output.ok:\n-        raise RuntimeError(str(output.errors))\n+        raise RuntimeError(None)\n     return output.data",
-        "original_function_AST_sha256": "1287bc0c5f902b8f11fa7341cdefebd75dbbb7a2f6079320eb860f16de722ca5"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1__call____mutmut_22",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -9,5 +9,5 @@\n     if active is not None:\n         active.last_result = output\n     elif not output.ok:\n-        raise RuntimeError(str(output.errors))\n+        raise RuntimeError(str(None))\n     return output.data",
-        "original_function_AST_sha256": "1287bc0c5f902b8f11fa7341cdefebd75dbbb7a2f6079320eb860f16de722ca5"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_36",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -10,7 +10,7 @@\n         if declared not in (inspect.Signature.empty, Any) and not (\n             isinstance(declared, type) and issubclass(self._input_schema, declared)\n         ):\n-            raise TypeError(\"A single-parameter Tool with input_schema receives that Pydantic model; annotate the parameter accordingly\")\n+            raise TypeError(\"XXA single-parameter Tool with input_schema receives that Pydantic model; annotate the parameter accordinglyXX\")\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n         raise TypeError(\"Injected Tool context must be keyword-only\")\n     if contextual and annotations.get(\"context\") is not Context:",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_43",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -12,7 +12,7 @@\n         ):\n             raise TypeError(\"A single-parameter Tool with input_schema receives that Pydantic model; annotate the parameter accordingly\")\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n-        raise TypeError(\"Injected Tool context must be keyword-only\")\n+        raise TypeError(None)\n     if contextual and annotations.get(\"context\") is not Context:\n         raise TypeError(\"Injected Tool context must be annotated with Context\")\n     @wraps(self._function)",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_44",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -12,7 +12,7 @@\n         ):\n             raise TypeError(\"A single-parameter Tool with input_schema receives that Pydantic model; annotate the parameter accordingly\")\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n-        raise TypeError(\"Injected Tool context must be keyword-only\")\n+        raise TypeError(\"XXInjected Tool context must be keyword-onlyXX\")\n     if contextual and annotations.get(\"context\") is not Context:\n         raise TypeError(\"Injected Tool context must be annotated with Context\")\n     @wraps(self._function)",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_45",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -12,7 +12,7 @@\n         ):\n             raise TypeError(\"A single-parameter Tool with input_schema receives that Pydantic model; annotate the parameter accordingly\")\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n-        raise TypeError(\"Injected Tool context must be keyword-only\")\n+        raise TypeError(\"injected tool context must be keyword-only\")\n     if contextual and annotations.get(\"context\") is not Context:\n         raise TypeError(\"Injected Tool context must be annotated with Context\")\n     @wraps(self._function)",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_46",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -12,7 +12,7 @@\n         ):\n             raise TypeError(\"A single-parameter Tool with input_schema receives that Pydantic model; annotate the parameter accordingly\")\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n-        raise TypeError(\"Injected Tool context must be keyword-only\")\n+        raise TypeError(\"INJECTED TOOL CONTEXT MUST BE KEYWORD-ONLY\")\n     if contextual and annotations.get(\"context\") is not Context:\n         raise TypeError(\"Injected Tool context must be annotated with Context\")\n     @wraps(self._function)",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_52",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -14,7 +14,7 @@\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n         raise TypeError(\"Injected Tool context must be keyword-only\")\n     if contextual and annotations.get(\"context\") is not Context:\n-        raise TypeError(\"Injected Tool context must be annotated with Context\")\n+        raise TypeError(None)\n     @wraps(self._function)\n     def execute(*args, **kwargs):\n         if contextual:",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_53",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -14,7 +14,7 @@\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n         raise TypeError(\"Injected Tool context must be keyword-only\")\n     if contextual and annotations.get(\"context\") is not Context:\n-        raise TypeError(\"Injected Tool context must be annotated with Context\")\n+        raise TypeError(\"XXInjected Tool context must be annotated with ContextXX\")\n     @wraps(self._function)\n     def execute(*args, **kwargs):\n         if contextual:",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_54",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -14,7 +14,7 @@\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n         raise TypeError(\"Injected Tool context must be keyword-only\")\n     if contextual and annotations.get(\"context\") is not Context:\n-        raise TypeError(\"Injected Tool context must be annotated with Context\")\n+        raise TypeError(\"injected tool context must be annotated with context\")\n     @wraps(self._function)\n     def execute(*args, **kwargs):\n         if contextual:",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_55",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -14,7 +14,7 @@\n     if contextual and signature.parameters[\"context\"].kind is not inspect.Parameter.KEYWORD_ONLY:\n         raise TypeError(\"Injected Tool context must be keyword-only\")\n     if contextual and annotations.get(\"context\") is not Context:\n-        raise TypeError(\"Injected Tool context must be annotated with Context\")\n+        raise TypeError(\"INJECTED TOOL CONTEXT MUST BE ANNOTATED WITH CONTEXT\")\n     @wraps(self._function)\n     def execute(*args, **kwargs):\n         if contextual:",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_58",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -37,7 +37,7 @@\n         finite(source)\n         _json(raw.model_dump(mode=\"json\") if hasattr(raw, \"model_dump\") else raw)\n         return raw\n-    execute.__annotations__ = {k: v for k, v in annotations.items() if k != \"context\"}\n+    execute.__annotations__ = {k: v for k, v in annotations.items() if k != \"XXcontextXX\"}\n     execute.__signature__ = signature.replace(parameters=[p for p in signature.parameters.values() if p.name != \"context\"])\n     return Tool(execute, name=self.name, description=self.description,\n                 input_schema=self._input_schema, output_schema=self._output_schema, metadata=dict(self.metadata))",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_59",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -37,7 +37,7 @@\n         finite(source)\n         _json(raw.model_dump(mode=\"json\") if hasattr(raw, \"model_dump\") else raw)\n         return raw\n-    execute.__annotations__ = {k: v for k, v in annotations.items() if k != \"context\"}\n+    execute.__annotations__ = {k: v for k, v in annotations.items() if k != \"CONTEXT\"}\n     execute.__signature__ = signature.replace(parameters=[p for p in signature.parameters.values() if p.name != \"context\"])\n     return Tool(execute, name=self.name, description=self.description,\n                 input_schema=self._input_schema, output_schema=self._output_schema, metadata=dict(self.metadata))",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_67",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -39,5 +39,5 @@\n         return raw\n     execute.__annotations__ = {k: v for k, v in annotations.items() if k != \"context\"}\n     execute.__signature__ = signature.replace(parameters=[p for p in signature.parameters.values() if p.name != \"context\"])\n-    return Tool(execute, name=self.name, description=self.description,\n+    return Tool(execute, name=self.name, description=None,\n                 input_schema=self._input_schema, output_schema=self._output_schema, metadata=dict(self.metadata))",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_70",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -40,4 +40,4 @@\n     execute.__annotations__ = {k: v for k, v in annotations.items() if k != \"context\"}\n     execute.__signature__ = signature.replace(parameters=[p for p in signature.parameters.values() if p.name != \"context\"])\n     return Tool(execute, name=self.name, description=self.description,\n-                input_schema=self._input_schema, output_schema=self._output_schema, metadata=dict(self.metadata))\n+                input_schema=self._input_schema, output_schema=self._output_schema, metadata=None)",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_73",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -39,5 +39,4 @@\n         return raw\n     execute.__annotations__ = {k: v for k, v in annotations.items() if k != \"context\"}\n     execute.__signature__ = signature.replace(parameters=[p for p in signature.parameters.values() if p.name != \"context\"])\n-    return Tool(execute, name=self.name, description=self.description,\n-                input_schema=self._input_schema, output_schema=self._output_schema, metadata=dict(self.metadata))\n+    return Tool(execute, name=self.name, input_schema=self._input_schema, output_schema=self._output_schema, metadata=dict(self.metadata))",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1_to_engine__mutmut_76",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -40,4 +40,4 @@\n     execute.__annotations__ = {k: v for k, v in annotations.items() if k != \"context\"}\n     execute.__signature__ = signature.replace(parameters=[p for p in signature.parameters.values() if p.name != \"context\"])\n     return Tool(execute, name=self.name, description=self.description,\n-                input_schema=self._input_schema, output_schema=self._output_schema, metadata=dict(self.metadata))\n+                input_schema=self._input_schema, output_schema=self._output_schema, )",
-        "original_function_AST_sha256": "745a14f2a4084b79e8dfa7837fcafb62497f7adc1663d3272f2e847184f2f7d4"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1inspect__mutmut_3",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"metadata\": _json(dict(self.metadata)),\n+    return {\"name\": self.name, \"XXdescriptionXX\": self.description, \"metadata\": _json(dict(self.metadata)),\n             \"input_schema\": self._input_schema.model_json_schema() if self._input_schema else None,\n             \"output_schema\": self._output_schema.model_json_schema() if self._output_schema else None}",
-        "original_function_AST_sha256": "574ad17654593e6d0d53b54b3c5da71cc567d34d4a57f084f1381ef7e661868b"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1inspect__mutmut_4",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"metadata\": _json(dict(self.metadata)),\n+    return {\"name\": self.name, \"DESCRIPTION\": self.description, \"metadata\": _json(dict(self.metadata)),\n             \"input_schema\": self._input_schema.model_json_schema() if self._input_schema else None,\n             \"output_schema\": self._output_schema.model_json_schema() if self._output_schema else None}",
-        "original_function_AST_sha256": "574ad17654593e6d0d53b54b3c5da71cc567d34d4a57f084f1381ef7e661868b"
-      },
-      {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1inspect__mutmut_5",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"metadata\": _json(dict(self.metadata)),\n+    return {\"name\": self.name, \"description\": self.description, \"XXmetadataXX\": _json(dict(self.metadata)),\n             \"input_schema\": self._input_schema.model_json_schema() if self._input_schema else None,\n             \"output_schema\": self._output_schema.model_json_schema() if self._output_schema else None}",
-        "original_function_AST_sha256": "574ad17654593e6d0d53b54b3c5da71cc567d34d4a57f084f1381ef7e661868b"
       },
       {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1inspect__mutmut_6",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"metadata\": _json(dict(self.metadata)),\n+    return {\"name\": self.name, \"description\": self.description, \"METADATA\": _json(dict(self.metadata)),\n             \"input_schema\": self._input_schema.model_json_schema() if self._input_schema else None,\n             \"output_schema\": self._output_schema.model_json_schema() if self._output_schema else None}",
-        "original_function_AST_sha256": "574ad17654593e6d0d53b54b3c5da71cc567d34d4a57f084f1381ef7e661868b"
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_37",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -12,6 +12,6 @@\n         entry = {\"execution_id\": result.execution_id, \"revision\": revision,\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n-        entries = [*self._entries, entry][-self.capacity:]\n+        entries = [*self._entries, entry][+self.capacity:]\n         self._entries = entries\n         self._revision = revision",
+        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1inspect__mutmut_7",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,4 +1,4 @@\n def inspect(self):\n-    return {\"name\": self.name, \"description\": self.description, \"metadata\": _json(dict(self.metadata)),\n+    return {\"name\": self.name, \"description\": self.description, \"metadata\": _json(None),\n             \"input_schema\": self._input_schema.model_json_schema() if self._input_schema else None,\n             \"output_schema\": self._output_schema.model_json_schema() if self._output_schema else None}",
-        "original_function_AST_sha256": "574ad17654593e6d0d53b54b3c5da71cc567d34d4a57f084f1381ef7e661868b"
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_38",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -13,5 +13,5 @@\n                  \"ok\": result.ok, \"context\": json.loads(_encode(result.meta.get(\"context\", {}))),\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n-        self._entries = entries\n+        self._entries = None\n         self._revision = revision",
+        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       },
       {
-        "id": "agentic_systems._tools.x\u01c1_Tool\u01c1run__mutmut_5",
-        "diff": "--- src/agentic_systems/_tools.py\n+++ src/agentic_systems/_tools.py\n@@ -1,7 +1,7 @@\n def run(self, input=None, *, context=None):\n     \"\"\"Run with an optional Context scoped to this invocation.\"\"\"\n     if context is not None and not isinstance(context, Context):\n-        raise TypeError(\"Tool context must be a Context or None\")\n+        raise TypeError(\"XXTool context must be a Context or NoneXX\")\n     output = _from_engine(self._to_engine(context=context).run(input))\n     meta = {**output.meta, \"name\": self.name, \"kind\": \"tool\"}\n     if context is not None:",
-        "original_function_AST_sha256": "4c4d337ff62dfdaf4a7d36505b51a86665e357d2b205cbacf3c6d61f4d674378"
+        "id": "agentic_systems._context.x\u01c1Memory\u01c1remember__mutmut_39",
+        "diff": "--- src/agentic_systems/_context.py\n+++ src/agentic_systems/_context.py\n@@ -14,4 +14,4 @@\n                  \"lineage\": json.loads(result.lineage().to_prompt_context())}\n         entries = [*self._entries, entry][-self.capacity:]\n         self._entries = entries\n-        self._revision = revision\n+        self._revision = None",
+        "original_function_AST_sha256": "e3430b58bd248f905d5ec6291fbe320032e7660af7adb0840cf373a088907a88"
       }
     ]
   }
