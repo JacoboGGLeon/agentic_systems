@@ -1,7 +1,7 @@
 name: MCP isolated preflight only
 on:
   push:
-    branches: ['tmp/mcp-native6-240']
+    branches: ['tmp/mcp-native166-profile-240']
 permissions:
   contents: read
   actions: read
@@ -36,17 +36,25 @@ jobs:
           if not cfg["base_image"].startswith("python:3.14.8-slim-bookworm@sha256:"):
               raise SystemExit("Unexpected generator base")
           refs = json.loads(Path("quality/mcp-focal4-reference.json").read_bytes())
-          source = Path("src/agentic_systems/_tools.py").read_bytes()
-          if hashlib.sha256(source).hexdigest() != refs["source"] or len(refs["rows"]) != 6:
-              raise SystemExit("Unexpected source or scope")
-          tree = ast.parse(source)
-          functions = {a.name:a for a in tree.body if isinstance(a,ast.FunctionDef)}
-          cls, = (a for a in tree.body if isinstance(a,ast.ClassDef) and a.name=="_Tool")
-          functions["_to_engine"], = (a for a in cls.body if isinstance(a,ast.FunctionDef) and a.name=="_to_engine")
-          for row, name in zip(refs["rows"], ("load_skill","load_skill","tool","tool","_to_engine","_to_engine"), strict=True):
-              if hashlib.sha256(ast.dump(functions[name]).encode()).hexdigest()!=row["original_function_AST_sha256"]:
-                  raise SystemExit("Unexpected native declaration")
-          print("Verified three declarations for six native deltas")
+          total = set()
+          for module,count in (("_context",51),("_doctor",23),("_tools",92)):
+              ref = refs[module]
+              source = Path("src/agentic_systems/"+module+".py").read_bytes()
+              if hashlib.sha256(source).hexdigest()!=ref["source"] or len(ref["rows"])!=count:
+                  raise SystemExit("Module binding drift")
+              tree = ast.parse(source)
+              funcs = {"_"+a.name:a for a in tree.body if isinstance(a,ast.FunctionDef)}
+              for cls in tree.body:
+                  if isinstance(cls,ast.ClassDef):
+                      funcs.update({"ǁ"+cls.name+"ǁ"+a.name:a for a in cls.body if isinstance(a,ast.FunctionDef)})
+              for row in ref["rows"]:
+                  name = row["id"].split(".")[-1][1:].rsplit("__mutmut_",1)[0]
+                  if hashlib.sha256(ast.dump(funcs[name]).encode()).hexdigest()!=row["original_function_AST_sha256"]:
+                      raise SystemExit("Declaration drift")
+                  total.add(row["id"])
+          if len(total)!=166:
+              raise SystemExit("Unexpected cohort")
+          print("166 exact native declarations checked")
           PY
       - name: Check committed candidate and dependency bindings before wheel download
         run: python3 scripts/mcp_isolation_prepare.py --check
