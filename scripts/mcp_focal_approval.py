@@ -6,10 +6,52 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import time
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+BASE = "a6d222589270535a9daf5c8b1caac4433830c8f6"
+PREFLIGHT = "53103726782"
+RECEIPT = "6b7a7ecf8dbcbb69a38589c7043cb7ef54fcb6e9e32afe58c533c149a97d9f73"
+BRANCH = "tmp/mcp-preflight-9c903e7"
+WORKFLOW = ".github/workflows/mcp-preflight-only.yml"
+BINDING = "quality/mcp-isolation-binding.json"
+PARENTS = ("scripts/mcp_focal_approval.py", "scripts/mcp_focal_parent.py")
+
+
+def preflight_binding():
+    """Only this reviewed direct child may consume the parent preflight."""
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, timeout=10)
+
+    parent = git("rev-parse", "HEAD^").decode().strip()
+    if (
+        parent != BASE
+        or git("rev-parse", "HEAD").decode().strip() != os.environ["GITHUB_SHA"]
+        or git("show", "-s", "--format=%P", "HEAD").decode().strip() != BASE
+        or set(
+            git("diff", "--no-renames", "--name-only", BASE, "HEAD")
+            .decode()
+            .splitlines()
+        )
+        != {WORKFLOW, BINDING, *PARENTS}
+    ):
+        raise RuntimeError("unexpected pilot ancestry or changes")
+    original = git("show", BASE + ":" + BINDING)
+    expected = original
+    for path in PARENTS:
+        old = hashlib.sha256(git("show", BASE + ":" + path)).hexdigest().encode()
+        new = hashlib.sha256((ROOT / path).read_bytes()).hexdigest().encode()
+        if expected.count(old) != 1 or new == old:
+            raise RuntimeError("unexpected helper change")
+        expected = expected.replace(old, new)
+    if expected != (ROOT / BINDING).read_bytes():
+        raise RuntimeError("pilot binding delta denied")
+    return hashlib.sha256(original).hexdigest()
 
 
 def api(path):
@@ -47,7 +89,10 @@ def previous_receipt():
     receipt = json.loads(data)
     if (
         receipt["status"] != "PREFLIGHT_COMPLETE_NOT_PILOT_APPROVAL"
-        or receipt["commit"] != os.environ["GITHUB_SHA"]
+        or expected != RECEIPT
+        or receipt["commit"] != BASE
+        or receipt["attempts"] != []
+        or receipt["bindings"]["binding_sha256"] != preflight_binding()
     ):
         raise RuntimeError("preflight status/commit mismatch")
     now = time.time()
@@ -81,23 +126,39 @@ def main(origin_only=False):
     ]
     if not approved:
         raise RuntimeError("actual required human approval history absent")
+    if (
+        repo != "JacoboGGLeon/agentic_systems"
+        or os.environ["GITHUB_EVENT_NAME"] != "push"
+        or os.environ["GITHUB_REF"] != "refs/heads/" + BRANCH
+        or os.environ["APPROVED_PREFLIGHT_SHA"] != RECEIPT
+        or os.environ["APPROVED_PREFLIGHT_RUN_ID"] != PREFLIGHT
+    ):
+        raise RuntimeError("unexpected pilot origin")
+    preflight_binding()
     previous_run = os.environ["APPROVED_PREFLIGHT_RUN_ID"]
     if not re.fullmatch(r"\d+", previous_run):
         raise RuntimeError("preflight run identity")
     run = api(f"/repos/{repo}/actions/runs/{previous_run}")
     if (
-        run["head_sha"] != os.environ["GITHUB_SHA"]
+        run["head_sha"] != BASE
+        or run["head_branch"] != BRANCH
+        or run["run_attempt"] != 1
         or run["status"] != "completed"
         or run["conclusion"] != "success"
-        or run["event"] != "workflow_dispatch"
-        or run["path"] != ".github/workflows/mcp-isolation-preflight.yml"
+        or run["event"] != "push"
+        or run["path"] != WORKFLOW
     ):
         raise RuntimeError("preflight run provenance rejected")
     artifacts = api(f"/repos/{repo}/actions/runs/{previous_run}/artifacts")["artifacts"]
     bound = [
         a for a in artifacts if a["name"] == "mcp-focal-preflight" and not a["expired"]
     ]
-    if len(bound) != 1:
+    if (
+        len(bound) != 1
+        or bound[0]["id"] != 18386713422
+        or bound[0]["digest"]
+        != "sha256:0fdeeb166ea2d3a0c715a0321eb8ad75ebbef8474de0f11c30c86f4fdaf757b4"
+    ):
         raise RuntimeError("preflight artifact missing/ambiguous")
     if origin_only:
         return
