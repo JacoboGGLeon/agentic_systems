@@ -1,7 +1,7 @@
 name: 2.4 isolated clean trace
 on:
   push:
-    branches: ['tmp/mcp-240-clean-538']
+    branches: ['tmp/mcp-240-clean-19']
 permissions:
   contents: read
 concurrency:
@@ -11,7 +11,7 @@ jobs:
   preflight:
     if: github.repository == 'JacoboGGLeon/agentic_systems' && github.run_attempt == '1' && github.event.created && github.event.before == '0000000000000000000000000000000000000000'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -23,7 +23,7 @@ jobs:
           check-latest: false
       - name: Verify frozen selection and run clean tests in isolation
         run: |
-          echo 'a56a90272f9882b65da8ca81b8dac52f4425caa9b9ab807697882b03c06c1f5b  selection.json' | sha256sum -c -
+          echo '0219b609647bf3da4147fdda7b92a8241942e73f16ff2790eee5fb649a9b54b7  selection.json' | sha256sum -c -
           python -I -B prepare.py "$RUNNER_TEMP/clean.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always() && !cancelled()
