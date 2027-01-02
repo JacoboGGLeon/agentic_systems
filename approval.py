@@ -6,11 +6,13 @@ from pathlib import Path
 import subprocess
 import time
 
+PARENT = "a35cd101aa94567d9f9f2fc5fc0409db2de7ae40"
 BASE = "515ce4a5d81526952e0d28e5116695bb0b13f337"
-BRANCH = "tmp/mcp-240-campaign-2409"
+BRANCH = "tmp/mcp-240-resume-1362"
 REPO = "JacoboGGLeon/agentic_systems"
 PRE = 53242184513
-MANIFEST = "bebee4a10fa9af309d145b9f538f26a0d48827727c372f5964289c6d373a98d1"
+MANIFEST = "615f6e442019de460ccf480e023f809a9111a22583877325e956464b5bc3e987"
+ORIGINAL = "bebee4a10fa9af309d145b9f538f26a0d48827727c372f5964289c6d373a98d1"
 EVIDENCE = "b85af6406ac963a4ced6531626b463e6ff7cc2ff3aaf5a28b419d62324c00779"
 CLAIM = "claim-240-" + MANIFEST
 ROOT = Path(__file__).resolve().parent
@@ -32,10 +34,15 @@ def api(path):
 
 def manifest():
     data = (ROOT / 'cases.json').read_bytes()
-    require(hashlib.sha256(data).hexdigest() == MANIFEST, 'unreviewed selection')
+    require(hashlib.sha256(data).hexdigest() == ORIGINAL, 'unreviewed selection')
     cases = json.loads(data)
     require(len({r['id'] for r in cases}) == len(cases) == 2409, 'duplicate identity')
-    return cases
+    data = (ROOT / 'remaining.json').read_bytes()
+    require(hashlib.sha256(data).hexdigest() == MANIFEST, 'continuation digest')
+    indexes = json.loads(data)['indexes']
+    require(indexes == [i for i in range(2409) if i % 5 in (3,4) or (i % 5 == 2 and i > 412)]
+            and len(indexes) == 1362 and 412 not in indexes, 'invalid continuation')
+    return [cases[i] for i in indexes]
 
 
 def check():
@@ -43,10 +50,9 @@ def check():
     require(env['GITHUB_REPOSITORY'] == REPO and env['GITHUB_EVENT_NAME'] == 'push'
             and env['GITHUB_REF'] == 'refs/heads/' + BRANCH and env['GITHUB_RUN_ATTEMPT'] == '1',
             'wrong repository, branch or attempt')
-    require(git('rev-parse', 'HEAD') == env['GITHUB_SHA'] and git('show', '-s', '--format=%P', 'HEAD') == BASE
-            and set(git('diff', '--name-only', BASE, 'HEAD').splitlines()) == {
-                '.github/workflows/protected-240.yml', 'cases.json', 'approval.py', 'campaign.py',
-                'patch240.py', 'trial.py', 'prepare.py'}
+    require(git('rev-parse', 'HEAD') == env['GITHUB_SHA'] and git('show', '-s', '--format=%P', 'HEAD') == PARENT
+            and set(git('diff', '--name-only', PARENT, 'HEAD').splitlines()) == {
+                '.github/workflows/protected-240.yml', 'remaining.json', 'approval.py', 'campaign.py', 'prepare.py'}
             and not git('status', '--porcelain', '--untracked-files=no'), 'changed flight inputs')
     run = env['GITHUB_RUN_ID']
     reviews = api('runs/' + run + '/approvals')
@@ -59,6 +65,13 @@ def check():
     artifact = api('artifacts/18442882388')
     require(artifact['workflow_run']['id'] == PRE and artifact['name'] == 'clean-240'
             and not artifact['expired'] and artifact['digest'] == 'sha256:' + EVIDENCE, 'clean artifact drift')
+    previous = api('runs/53243449606')
+    require(previous['run_attempt'] == 1 and previous['head_sha'] == PARENT
+            and previous['status'] == 'completed' and previous['conclusion'] == 'failure', 'previous run drift')
+    source = json.loads((ROOT / 'remaining.json').read_bytes())
+    artifacts = api('runs/53243449606/artifacts')['artifacts']
+    require(len(artifacts) == 4 and {str(a['id']): a['digest'] for a in artifacts} == source['artifacts'],
+            'previous claim or partial receipts changed')
     return run
 
 
@@ -69,7 +82,7 @@ def main():
         require(api('artifacts?name=' + CLAIM)['total_count'] == 0, 'already reserved')
         claim = dict(run=run, commit=os.environ['GITHUB_SHA'], attempt=1, manifest=MANIFEST,
                      preflight=PRE, evidence=EVIDENCE, created=int(time.time()),
-                     ids=[r['id'] for r in cases], partitions=5, workers=1)
+                     ids=[r['id'] for r in cases], original=ORIGINAL, previous=53243449606, partitions=3, workers=1)
         with (Path(os.environ['RUNNER_TEMP']) / 'reservation.json').open('x') as stream:
             json.dump(claim, stream, sort_keys=True)
     else:

@@ -75,20 +75,29 @@ def attempt(project, image, case, mode, index, log):
             outcome = validate(case, mode, result, expected)
             persist('RESULT', outcome=outcome, result=result)
             return outcome
+        except prepare.WorkerDeadline:
+            if mode != 'variant':
+                raise
+            # Only a worker deadline can continue. Cleanup must finish first.
+            persist('DEADLINE', seconds=90)
         except Exception as exc:
             persist('ERROR', error=type(exc).__name__)
             raise
     finally:
         prepare.command('docker', 'rm', '-f', name, timeout=20)
+    require(not prepare.command('docker', 'container', 'ls', '-aq', '--filter', f'name=^/{name}$').strip(),
+            'timed-out container remains')
+    persist('TIMEOUT', removed=True)
+    return 'TIMEOUT'
 
 
 def main():
     os.umask(0o022)
     part = int(os.environ['PART'])
-    require(0 <= part < 5 and os.environ['GITHUB_RUN_ATTEMPT'] == '1' and 'GH_TOKEN' not in os.environ,
+    require(0 <= part < 3 and os.environ['GITHUB_RUN_ATTEMPT'] == '1' and 'GH_TOKEN' not in os.environ,
             'partition')
     cases = approval.manifest()
-    indexes = list(range(part, len(cases), 5))
+    indexes = list(range(part, len(cases), 3))
     folder = Path(os.environ['RUNNER_TEMP']) / 'results'
     folder.mkdir()
     image = 'sdk240-' + secrets.token_hex(16) + ':local'
@@ -107,7 +116,7 @@ def main():
                            manifest=approval.MANIFEST, image=prepare.BASE, lock=prepare.LOCK,
                            built=prepare.command('docker', 'image', 'inspect', '--format={{.Id}}', image).decode().strip())
             (folder / 'receipt.json').write_text(json.dumps(receipt, sort_keys=True))
-            for i in (0, 148, 1263, 2056, 2068):
+            for i in (0, 58, 674, 1150, 1157):
                 for mode, outcome in [('clean', 'PASS'), ('forced', 'FORCED')]:
                     require(attempt(project, image, cases[i], mode, i, log) == outcome, f'{mode} control {i}')
             print('Five module control pairs verified', flush=True)

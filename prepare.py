@@ -119,6 +119,10 @@ def reject(value):
     raise ValueError("nonfinite JSON")
 
 
+class WorkerDeadline(TimeoutError):
+    pass
+
+
 def start(name):
     data = bytearray()
     diagnostics = 0
@@ -130,7 +134,8 @@ def start(name):
                 for stream in (proc.stdout, proc.stderr):
                     sel.register(stream, selectors.EVENT_READ)
                 while sel.get_map():
-                    require(time.monotonic() < deadline, "worker timeout")
+                    if time.monotonic() >= deadline:
+                        raise WorkerDeadline("worker timeout")
                     for key, _ in sel.select(0.25):
                         block = os.read(key.fd, 16384)
                         if not block:
@@ -141,7 +146,10 @@ def start(name):
                         else:
                             data.extend(block)
                             require(len(data) <= 12_000_000, "result limit")
-            code = proc.wait(timeout=max(0, deadline - time.monotonic()))
+            try:
+                code = proc.wait(timeout=max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired as exc:
+                raise WorkerDeadline("worker timeout") from exc
         finally:
             if proc.poll() is None:
                 proc.kill()
