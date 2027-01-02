@@ -21,8 +21,11 @@ def module():
 def test_candidate_review_is_not_a_release_authorization(tmp_path):
     seal = module()
     policy = json.loads((seal.ROOT / 'release/policy-2.4.0.json').read_bytes())
-    assert policy['artifact_scope'] == 'sdk-only' and policy['publication_authorized'] is False
-    policy['mode'] = 'offline-verified-feature-release'
+    assert policy['artifact_scope'] == 'sdk-only' and policy['publication_authorized'] is True
+    assert policy['mode'] == 'offline-verified-feature-release'
+    assert policy['mutation_profile'] == '2.4-profile-reviewed-v1'
+    assert policy['new_live_inference'] is False
+    policy['publication_authorized'] = False
     with pytest.raises(ValueError, match='does not authorize release sealing'):
         seal.verify_delivery(tmp_path, {}, policy, '2.4.0', 'a' * 40)
 

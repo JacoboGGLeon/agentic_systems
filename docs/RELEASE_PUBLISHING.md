@@ -8,7 +8,7 @@ Use a separate `release/policy-2.4.0.json` for the offline MCP release. Its `ref
 
 ## Mutation evidence for 2.4
 
-The current 2.4 policy blocks sealing. The 37 historical receipts belong to 2.2.1. Its version-specific workflow path is separate.
+The 2.4.0 policy permits SDK-only sealing against the reviewed payload at `9d9fafc`. Use successful quality and mutation runs for the exact policy commit on main. Review the candidate manifest and obtain separate approval before dispatching `release.yml`. The 37 historical receipts belong to 2.2.1. Its version-specific workflow path is separate.
 
 For a local diagnostic, run `python -I -B scripts/review_bundle_240.py --review-commit "$(git rev-parse HEAD)" --output review-240.json` from a trusted checkout with Python 3.14.8 and a new output path. The command compares the checkout revision, the SHA-256 in `release/mutation-review-240.sha256`, and the individual inputs and source profiles checked by the local verifier. It reads the ZIP in memory without extracting or importing its members. Exit 2 with a validated summary means the diagnostic is complete and certification is pending. The checkout ID identifies HEAD only. Uncommitted local changes are outside that identity.
 
