@@ -1,4 +1,4 @@
-"""Exercise the 3.11 audit window in an isolated process, then measure workers."""
+"""Exercise the 3.10/3.11 audit window in an isolated process, then measure workers."""
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor

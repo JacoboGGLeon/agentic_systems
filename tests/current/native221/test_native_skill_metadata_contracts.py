@@ -1,10 +1,12 @@
 """Declared native capabilities and tuple-compatible ordered selection."""
 
+import copy
 import json
 
 import pytest
 
 import agentic_systems as toolkit
+from agentic_systems._tool_sequence import ToolSequence
 from test_native_adaptation_contracts import Quantity, Total, diagnostic
 
 
@@ -223,6 +225,8 @@ def test_two_skills_share_capabilities_but_not_business_inputs_or_execution_resu
     )
     assert first.tools is not second.tools and first.tools == second.tools
     assert calls == []
+    assert first.tools[0] is first.tools["quote"] and first.tools[1] is first.tools["budget"]
+    assert second.tools[0] is second.tools["quote"] and second.tools[1] is second.tools["budget"]
     a = first.tools[0].run({"quantity": 6})
     b = second.tools[0].run({"quantity": 2})
     assert (
@@ -242,7 +246,9 @@ def test_two_skills_share_capabilities_but_not_business_inputs_or_execution_resu
 def test_native_tuple_indices_slices_and_order(operations):
     quote, budget, calls = operations
     selected = toolkit.skill(name="synthetic-sequence", tools=(quote, budget)).tools
-    assert type(selected) is tuple
+    assert type(selected) is ToolSequence and isinstance(selected, tuple)
+    assert selected["quote"] is selected[0] and selected["budget"] is selected[-1]
+    assert type(selected[:]) is tuple
     assert selected[0] is quote and selected[-1] is budget
     assert selected[:] == (quote, budget)
     with pytest.raises(IndexError):
@@ -271,4 +277,24 @@ def test_tool_rejects_untyped_context_before_execution(operations):
     quote, _, calls = operations
     with diagnostic(TypeError, "Tool context must be a Context or None"):
         quote.run({"quantity": 6}, context={"price": 1})
+    assert calls == []
+
+
+def test_named_collection_preserves_tuple_indices_slices_copy_equality_and_missing_key(operations):
+    quote, budget, calls = operations
+    selected = toolkit.skill(name='synthetic-sequence', tools=(quote, budget)).tools
+    assert isinstance(selected, tuple)
+    assert selected[0] is selected['quote'] is quote and selected[-1] is selected['budget'] is budget
+    assert list(selected) == [quote, budget] and selected == (quote, budget)
+    assert selected[:] == (quote, budget) and type(selected[:]) is tuple
+    assert selected + (quote,) == (quote, budget, quote) and type(selected + (quote,)) is tuple
+    cloned = copy.copy(selected)
+    assert type(cloned) is type(selected) and cloned == selected and cloned['quote'] is quote
+    with pytest.raises(KeyError) as missing:
+        selected['missing-synthetic-tool']
+    assert missing.value.args == ('missing-synthetic-tool',)
+    with pytest.raises(IndexError):
+        selected[2]
+    with pytest.raises(TypeError):
+        selected[0] = budget
     assert calls == []

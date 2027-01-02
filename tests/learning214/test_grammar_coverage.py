@@ -1,5 +1,5 @@
 """User Pydantic state must not inflate toolkit grammar coverage."""
-from grammar_coverage_214 import Coverage
+from scripts.grammar_coverage_214 import Coverage
 
 def test_user_state_is_not_a_toolkit_constructor():
     coverage = Coverage()

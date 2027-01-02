@@ -13,6 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify_delivery(distributions, build, policy, version, commit):
+    if version == '2.4.0' and (policy.get('publication_authorized') is not True
+                               or policy.get('artifact_scope') != 'sdk-only'
+                               or policy.get('mode') != 'offline-verified-feature-release'):
+        raise ValueError('Candidate review does not authorize release sealing')
+    if policy.get('publication_authorized') is False:
+        raise ValueError('Candidate review does not authorize release sealing')
     if (policy['release'] != version or policy['mode'] not in {'offline-verified-maintenance-release', 'offline-verified-feature-release'}
             or policy['new_live_inference'] is not False):
         raise ValueError('Release policy does not authorize this version/mode')
@@ -67,7 +73,14 @@ def seal(quality, mutation, policy_path, output):
     for name, expected in build['source_sha256'].items():
         if sha256(ROOT / name) != expected:
             raise ValueError('Quality source changed: ' + name)
-    if version == '2.2.1':
+    if version == '2.4.0':
+        # The legacy aggregate has no binding to this MCP catalogue or its test profile.
+        from verify_mutations_240 import verify_delivery as verify_mcp_delivery
+
+        report = verify_mcp_delivery(mutation, commit, policy)
+        if report.get('mutation_certified') is not True or report.get('unresolved') != 0:
+            raise ValueError('Independent 2.4.0 mutation verification is pending')
+    elif version == '2.2.1':
         from verify_isolated_221 import verify_delivery as verify_isolated_delivery
 
         report = verify_isolated_delivery(mutation, commit, policy)

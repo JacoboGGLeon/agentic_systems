@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 import pytest
 
 import agentic_systems as toolkit
+from agentic_systems import _tools as native
 
 
 @contextmanager
@@ -93,6 +94,7 @@ def test_loaded_module_is_registered_for_self_import_and_owned_relative_imports(
     )
     loaded = toolkit.load_skill(tmp_path)
     operation = loaded.tools[0]
+    assert operation is loaded.tools["quote"]
     module_name = operation._function.__module__
     package = module_name.rsplit(".", 1)[0]
     try:
@@ -309,3 +311,44 @@ def test_skill_at_filesystem_root_keeps_absolute_package_search_path(monkeypatch
     monkeypatch.setattr(_tools, "importlib", SimpleNamespace(util=virtual))
     loaded = toolkit.load_skill(root)
     assert loaded.inspect()["metadata"]["locations"] == [root]
+
+
+def test_generic_transport_preserves_native_context_single_event_and_consumes_receipts():
+    calls, consumed = [], []
+    receipts = [{'synthetic_transport': {'id': 'synthetic-call-1'}}, None]
+
+    def quote(payload: Quantity, *, context: toolkit.Context) -> dict:
+        """UNTRUSTED_FUNCTION_DETAIL_NOT_THE_AUTHORIZED_DESCRIPTOR."""
+        calls.append(payload.quantity)
+        return {'total_cents': payload.quantity * context.data.get('price', 1)}
+
+    def receipt():
+        consumed.append(True)
+        return receipts.pop(0)
+
+    operation = native.transport_tool(quote, name='quote', input_schema=Quantity,
+                                      output_schema=Total, receipt=receipt)
+    assert operation.description == 'Explicitly authorized remote Tool quote'
+    assert operation.inspect()['metadata'] == {'retryable': False}
+    result = operation.run({'quantity': 6}, context=toolkit.Context({'price': 4410}))
+    assert result.ok and result.data == {'total_cents': 26460} and len(result.tool_events) == 1
+    assert result.meta['synthetic_transport'] == result.tool_events[0].meta['synthetic_transport'] == {
+        'id': 'synthetic-call-1'}
+    invalid = operation.run({'quantity': False})
+    assert not invalid.ok and calls == [6] and len(consumed) == 2
+    assert 'synthetic_transport' not in invalid.meta
+    assert 'synthetic_transport' not in invalid.tool_events[0].meta
+
+
+def test_generic_transport_calls_real_engine_with_its_explicit_execution_metadata_context():
+    def quote(payload: Quantity) -> dict:
+        return {'total_cents': payload.quantity * 4410}
+
+    operation = native.transport_tool(quote, name='quote', input_schema=Quantity,
+                                      output_schema=Total, receipt=lambda: None)
+    engine = operation._to_engine()
+    selected = {'channel': 'synthetic-owned-engine-context'}
+    result = engine.run({'quantity': 6}, selected)
+    assert result.ok and result.data == {'total_cents': 26460}
+    assert result.meta['context'] == selected and len(result.tool_events) == 1
+    assert result.tool_events[0].input == {'quantity': 6}

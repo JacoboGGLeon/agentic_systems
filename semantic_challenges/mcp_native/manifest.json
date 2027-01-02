@@ -1,0 +1,38 @@
+{
+  "challenge": "native-mcp-forecast-review",
+  "version": 1,
+  "synthetic": true,
+  "protocol": "2025-11-25",
+  "sdk": "mcp==1.30.0",
+  "network": "literal IPv4 loopback with two owned ephemeral listeners",
+  "server": "stateless JSON",
+  "clients": ["json", "streamable-http"],
+  "library": {
+    "collections": "List accessible reference collections by their stable identifiers.",
+    "find_rule": "Search a selected collection and source for ranked, attributable passages.",
+    "documents": "List document metadata scoped to the selected source."
+  },
+  "warehouse": {
+    "datasets": "List accessible databases in a named catalog with a result limit.",
+    "describe_dataset": "Read one database description and parameters.",
+    "tables": "List tables with a name prefix and result limit.",
+    "describe_table": "Verify columns, partitions, table kind and a synthetic location.",
+    "submit_job": "Submit one fixed SQL fixture once to a selected work group.",
+    "progress": "Observe one asynchronous job as logical time advances.",
+    "read_page": "Read ordered rows up to the caller's limit after success.",
+    "cancel_job": "Request cancellation of a job in this isolated run.",
+    "recent_jobs": "List recent job IDs scoped to the current group."
+  },
+  "expected": {
+    "rule_page": "page-7",
+    "winners": ["pine"],
+    "metrics": {"smape": 7, "rmse": 2},
+    "deviation": 5,
+    "percent": 5.0,
+    "tools": ["find_rule", "describe_table", "submit_job", "progress", "progress", "read_page"]
+  },
+  "exclusions": [
+    "Real data, SQL execution, models, provider credentials and external connectivity",
+    "Stateful SSE behavior and conformance beyond this bounded reference challenge"
+  ]
+}

@@ -1408,3 +1408,12 @@ Review [validation scope](https://github.com/JacoboGGLeon/agentic_systems/blob/m
 ## Contact
 
 [Report a reproducible issue](https://github.com/JacoboGGLeon/agentic_systems/issues) · [Project repository](https://github.com/JacoboGGLeon/agentic_systems) · [Author](https://www.linkedin.com/in/jacoboggleon/)
+
+## Optional native MCP · local 2.4 candidate
+
+The approved Tokyo walkthrough above targets published 2.2.0. The isolated
+2.4.0 candidate adds optional native MCP Tools and explicitly selected JSON
+resources, with no model or actor framework required. Native Skills also support
+`pricing.tools[0]` and `pricing.tools['quote']`. See the [local MCP guide](https://github.com/JacoboGGLeon/agentic_systems/blob/main/docs/MCP_240.md)
+for the two-process synthetic Tokyo example and the initial loopback-only profile.
+This candidate has not been published or certified as a release.

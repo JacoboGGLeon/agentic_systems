@@ -18,6 +18,25 @@ def module():
     return result
 
 
+def test_candidate_review_is_not_a_release_authorization(tmp_path):
+    seal = module()
+    policy = json.loads((seal.ROOT / 'release/policy-2.4.0.json').read_bytes())
+    assert policy['artifact_scope'] == 'sdk-only' and policy['publication_authorized'] is False
+    policy['mode'] = 'offline-verified-feature-release'
+    with pytest.raises(ValueError, match='does not authorize release sealing'):
+        seal.verify_delivery(tmp_path, {}, policy, '2.4.0', 'a' * 40)
+
+
+@pytest.mark.parametrize('key,value', [('publication_authorized', None), ('publication_authorized', 1),
+                                       ('mode', 'offline-verified-maintenance-release'),
+                                       ('artifact_scope', 'combined')])
+def test_m25_240_requires_positive_feature_authorization(tmp_path, key, value):
+    policy = dict(publication_authorized=True, mode='offline-verified-feature-release', artifact_scope='sdk-only')
+    policy[key] = value
+    with pytest.raises(ValueError, match='does not authorize release sealing'):
+        module().verify_delivery(tmp_path, {}, policy, '2.4.0', 'a' * 40)
+
+
 @pytest.mark.parametrize('change', ['none', 'bytes', 'logic', 'version', 'commit', 'scope', 'mode', 'live'])
 def test_maintenance_delivery_rejects_unapproved_payload(tmp_path, change):
     seal = module()

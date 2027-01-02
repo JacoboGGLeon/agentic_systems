@@ -10,6 +10,19 @@ checks = runpy.run_path(str(Path(__file__).parents[2] / "scripts/check_learning_
 check_page = checks["check_page_version"]
 
 
+def test_mcp_appendix_is_reviewed_separately_from_frozen_walkthrough(monkeypatch):
+    root = Path(__file__).resolve().parents[2]
+    read = Path.read_bytes
+
+    def altered(path):
+        data = read(path)
+        return data + b"Unexpected 2.4.0 content" if path == root / "README.md" else data
+
+    monkeypatch.setattr(Path, "read_bytes", altered)
+    with pytest.raises(ValueError, match="changed MCP appendix"):
+        checks["learning_profile"](root)
+
+
 @pytest.mark.parametrize("text", [
     "# Agentic Systems 2.1.0",
     "# Agentic Systems 2.3.0",

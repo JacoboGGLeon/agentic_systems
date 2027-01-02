@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-systems"
-version = "2.2.1"
+version = "2.4.0"
 description = "Agentic Systems: a computational grammar for building, executing, observing, and evaluating intelligent systems."
 readme = {file = "README.pypi.txt", content-type = "text/markdown"}
 requires-python = ">=3.10"
@@ -39,6 +39,7 @@ Repository = "https://github.com/JacoboGGLeon/agentic_systems"
 LinkedIn = "https://www.linkedin.com/in/jacoboggleon/"
 
 [project.optional-dependencies]
+mcp = ["mcp==1.30.0"]
 bedrock = ["boto3>=1.43.38", "botocore>=1.43.38"]
 openai = ["openai>=2.45.0,<3"]
 openai-agents = ["openai-agents>=0.18.3,<0.19"]
@@ -132,12 +133,16 @@ fail_under = 100
 exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",
-    "\\.\\.\\.",
+    "^\\s*\\.\\.\\.\\s*(?:#.*)?$",
+    "^\\s*(?:async\\s+)?def\\s+.*:\\s*\\.\\.\\.\\s*(?:#.*)?$",
 ]
+
+[tool.coverage.paths]
+source = ["src/agentic_systems", "*/site-packages/agentic_systems"]
 
 [tool.mutmut]
 debug = true
-also_copy = ["README.md", "docs", "tutorials", "examples", "scripts", "skills", "integrations/ada", "downloads", "quality"]
+also_copy = ["README.md", "docs", "tutorials", "examples", "scripts", "skills"]
 source_paths = ["src/agentic_systems"]
 only_mutate = ["src/agentic_systems/_contracts.py", "src/agentic_systems/_configuration.py", "src/agentic_systems/_results.py"]
 pytest_add_cli_args_test_selection = ["tests/v214_graph", "tests/grammar214", "tests/current"]

@@ -1,4 +1,4 @@
-# Agentic Systems documentation · 2.2.1
+# Agentic Systems documentation · 2.4.0
 
 [Install](../INSTALL.md) · [First run](ONBOARDING_FIRST_RUN.md) · [Notebook index](NOTEBOOKS.md) · [Examples by task](../examples/README.md)
 
@@ -31,6 +31,6 @@ Start with [one Tool, two Agent modes and a System](ONBOARDING_FIRST_RUN.md). Th
 
 ## Release information
 
-[SDK 2.2.1 candidate](RELEASE_NOTES_221.md) · [Validation scope](VALIDATION_221.md) · [Teaching baseline 2.2.0](RELEASE_NOTES_220.md) · [Publishing procedure](RELEASE_PUBLISHING.md) · [Roadmap](../ROADMAP.md)
+[Native MCP](MCP_240.md) · [SDK 2.4.0 candidate](RELEASE_NOTES_240.md) · [Validation scope](VALIDATION_240.md) · [Teaching baseline 2.2.0](RELEASE_NOTES_220.md) · [Publishing procedure](RELEASE_PUBLISHING.md) · [Roadmap](../ROADMAP.md)
 
 [Archive and migrations](ARCHIVE.md) groups earlier releases, recorded outputs, campaign evidence and original inventories. Some current guides keep an older filename to preserve their public URL.
