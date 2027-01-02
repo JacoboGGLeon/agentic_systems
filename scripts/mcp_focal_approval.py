@@ -6,10 +6,52 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import time
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+BASE = "134ec1493d593dc50f9d3a9b0039b35331db9510"
+PREFLIGHT = "53232085212"
+RECEIPT = "832f8a49fc6c6a4ad7e35e69056029aff0a9261589b3508e41f9e059ac731022"
+BRANCH = "tmp/mcp-240-m22-owner"
+WORKFLOW = ".github/workflows/mcp-preflight-only.yml"
+BINDING = "quality/mcp-isolation-binding.json"
+PARENTS = ("scripts/mcp_focal_approval.py", "scripts/mcp_focal_parent.py")
+
+
+def preflight_binding():
+    """Only this reviewed direct child may consume the parent preflight."""
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, timeout=10)
+
+    parent = git("rev-parse", "HEAD^").decode().strip()
+    if (
+        parent != BASE
+        or git("rev-parse", "HEAD").decode().strip() != os.environ["GITHUB_SHA"]
+        or git("show", "-s", "--format=%P", "HEAD").decode().strip() != BASE
+        or set(
+            git("diff", "--no-renames", "--name-only", BASE, "HEAD")
+            .decode()
+            .splitlines()
+        )
+        != {WORKFLOW, BINDING, *PARENTS}
+    ):
+        raise RuntimeError("unexpected pilot ancestry or changes")
+    original = git("show", BASE + ":" + BINDING)
+    expected = original
+    for path in PARENTS:
+        old = hashlib.sha256(git("show", BASE + ":" + path)).hexdigest().encode()
+        new = hashlib.sha256((ROOT / path).read_bytes()).hexdigest().encode()
+        if expected.count(old) != 1 or new == old:
+            raise RuntimeError("unexpected helper change")
+        expected = expected.replace(old, new)
+    if expected != (ROOT / BINDING).read_bytes():
+        raise RuntimeError("pilot binding delta denied")
+    return hashlib.sha256(original).hexdigest()
 
 
 def api(path):
@@ -47,7 +89,12 @@ def previous_receipt():
     receipt = json.loads(data)
     if (
         receipt["status"] != "PREFLIGHT_COMPLETE_NOT_PILOT_APPROVAL"
-        or receipt["commit"] != os.environ["GITHUB_SHA"]
+        or expected != RECEIPT
+        or receipt["commit"] != BASE
+        or receipt["attempts"] != []
+        or receipt.get("pilot_ids") != ['agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_89']
+        or receipt["selected4"] != [{'current_id': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_89', 'historical_reference_only': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_89', 'diff_sha256': 'fc46aa0bbf15cbe9a1e798e1aa0130a9d08551dba56b1f16911f85c643a2217c'}]
+        or receipt["bindings"]["binding_sha256"] != preflight_binding()
     ):
         raise RuntimeError("preflight status/commit mismatch")
     now = time.time()
@@ -81,23 +128,39 @@ def main(origin_only=False):
     ]
     if not approved:
         raise RuntimeError("actual required human approval history absent")
+    if (
+        repo != "JacoboGGLeon/agentic_systems"
+        or os.environ["GITHUB_EVENT_NAME"] != "push"
+        or os.environ["GITHUB_REF"] != "refs/heads/" + BRANCH
+        or os.environ["APPROVED_PREFLIGHT_SHA"] != RECEIPT
+        or os.environ["APPROVED_PREFLIGHT_RUN_ID"] != PREFLIGHT
+    ):
+        raise RuntimeError("unexpected pilot origin")
+    preflight_binding()
     previous_run = os.environ["APPROVED_PREFLIGHT_RUN_ID"]
     if not re.fullmatch(r"\d+", previous_run):
         raise RuntimeError("preflight run identity")
     run = api(f"/repos/{repo}/actions/runs/{previous_run}")
     if (
-        run["head_sha"] != os.environ["GITHUB_SHA"]
+        run["head_sha"] != BASE
+        or run["head_branch"] != BRANCH
+        or run["run_attempt"] != 1
         or run["status"] != "completed"
         or run["conclusion"] != "success"
-        or run["event"] != "workflow_dispatch"
-        or run["path"] != ".github/workflows/mcp-isolation-preflight.yml"
+        or run["event"] != "push"
+        or run["path"] != WORKFLOW
     ):
         raise RuntimeError("preflight run provenance rejected")
     artifacts = api(f"/repos/{repo}/actions/runs/{previous_run}/artifacts")["artifacts"]
     bound = [
         a for a in artifacts if a["name"] == "mcp-focal-preflight" and not a["expired"]
     ]
-    if len(bound) != 1:
+    if (
+        len(bound) != 1
+        or bound[0]["id"] != 18439245534
+        or bound[0]["digest"]
+        != "sha256:afbcc44c357ecfe6610b02ab7467f7e907efed91e61d9f5e2c7c51829f4bb854"
+    ):
         raise RuntimeError("preflight artifact missing/ambiguous")
     if origin_only:
         return
@@ -149,4 +212,4 @@ def confirm_uploaded_claim():
 
 
 if __name__ == "__main__":
-    raise SystemExit("preflight revision cannot issue a budget claim")
+    main(origin_only="--verify-origin" in sys.argv)
