@@ -166,6 +166,10 @@ def expected_markers(cases, before, *, links=None, final19=False):
             "clean trace",
         )
         test = (source / c["node"].split("::")[0]).read_bytes().replace(b"\r\n", b"\n")
+        if c["node"].split("::")[0] == "tests/mcp240/test_boundary_gaps.py":
+            from verify_mutations_240 import archived_boundary
+            check("test_abandoned_waiter_is_skipped" not in c["node"], "changed test")
+            test = archived_boundary(test)
         check(sha(test) == c["test_sha256"], "test drift")
         digest, lines, start, end, indent = functions[c["module"], c["original"]]
         check(

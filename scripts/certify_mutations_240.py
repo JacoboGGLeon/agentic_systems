@@ -394,7 +394,12 @@ def plan(files):
                 if path not in cache:
                     raw = p.read_bytes()
                     text = raw.replace(b'\r\n', b'\n')
+                    if path == 'tests/mcp240/test_boundary_gaps.py':
+                        from verify_mutations_240 import archived_boundary
+                        raw = text = archived_boundary(text)
                     cache[path] = (sha(raw), sha(text), text)
+                if path == 'tests/mcp240/test_boundary_gaps.py':
+                    require('test_abandoned_waiter_is_skipped' not in item[node], 'Changed waiter reference')
                 exact, lf, text = cache[path]
                 if item[digest] in (exact, lf):
                     refs[i] = (item[node], item[digest], 'MATCH')

@@ -446,7 +446,7 @@ def test_server_reports_failed_native_tool_without_remote_exception_text():
 def test_abandoned_waiter_is_skipped_after_owner_dequeue(endpoint):
     dequeued = threading.Event()
     resume = threading.Event()
-    client = toolkit.mcp_client(url=URL, timeout_s=0.05)
+    client = toolkit.mcp_client(url=URL, timeout_s=2.0)
 
     class ScheduledQueue(queue.Queue):
         def get_nowait(self):
@@ -460,7 +460,9 @@ def test_abandoned_waiter_is_skipped_after_owner_dequeue(endpoint):
     endpoint.clients.append(client)
     client.__enter__()
     try:
-        with ThreadPoolExecutor(max_workers=1) as worker:
+        # Limit the queued operation independently of session setup and shutdown.
+        from unittest.mock import patch
+        with patch.object(client, "timeout_s", 0.05), ThreadPoolExecutor(max_workers=1) as worker:
             waiting = worker.submit(client.discover)
             assert dequeued.wait(1)
             with pytest.raises(bridge._ProtocolError, match='queue or deadline'):
