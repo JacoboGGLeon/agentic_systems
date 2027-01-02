@@ -16,7 +16,7 @@ import time
 ROOT = Path(__file__).resolve().parent
 BASE = "python:3.14.8-slim-bookworm@sha256:ddec44f5ab04dd68aaee83d7dc9831c964a4bb9e950c89960e60760373fbf54f"
 LOCK = "a384f03bac8ec3e85cd132d628c1639cf150dacb4f0e1f8bcf0b4de248963f72"
-ENTRY = ["/opt/venv/bin/python", "-I", "-B", "/opt/project/worker.py"]
+ENTRY = ["/opt/venv/bin/python", "-I", "-B", "/opt/project/trial.py"]
 TMP = "rw,noexec,nosuid,nodev,size=128m,mode=1777"
 
 
@@ -119,10 +119,14 @@ def reject(value):
     raise ValueError("nonfinite JSON")
 
 
+class WorkerDeadline(TimeoutError):
+    pass
+
+
 def start(name):
     data = bytearray()
     diagnostics = 0
-    deadline = time.monotonic() + 42 * 60
+    deadline = time.monotonic() + 90
     with subprocess.Popen(["docker", "start", "-a", name], stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
         try:
@@ -130,7 +134,8 @@ def start(name):
                 for stream in (proc.stdout, proc.stderr):
                     sel.register(stream, selectors.EVENT_READ)
                 while sel.get_map():
-                    require(time.monotonic() < deadline, "worker timeout")
+                    if time.monotonic() >= deadline:
+                        raise WorkerDeadline("worker timeout")
                     for key, _ in sel.select(0.25):
                         block = os.read(key.fd, 16384)
                         if not block:
@@ -141,7 +146,10 @@ def start(name):
                         else:
                             data.extend(block)
                             require(len(data) <= 12_000_000, "result limit")
-            code = proc.wait(timeout=max(0, deadline - time.monotonic()))
+            try:
+                code = proc.wait(timeout=max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired as exc:
+                raise WorkerDeadline("worker timeout") from exc
         finally:
             if proc.poll() is None:
                 proc.kill()
