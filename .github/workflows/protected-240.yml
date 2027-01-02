@@ -1,0 +1,83 @@
+name: SDK 2.4 protected owner 45
+on:
+  push:
+    branches: ['tmp/mcp-240-owner-45']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mcp-focal-isolation-repository-global
+  cancel-in-progress: false
+
+jobs:
+  reserve:
+    if: github.repository == 'JacoboGGLeon/agentic_systems' && github.run_attempt == '1' && github.event.before == '90d8da5d7cf8bc13a6d5f4e64c1720e43effae29'
+    environment: mcp-focal-pilot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      artifact_id: ${{ steps.claim.outputs.artifact-id }}
+      digest: ${{ steps.claim.outputs.artifact-digest }}
+      created: ${{ steps.check.outputs.created }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.8'
+          check-latest: false
+      - name: Verify human review, clean evidence and unused selection
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B approval.py
+          echo "created=$(date +%s)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        id: claim
+        with:
+          name: claim-240-4b169844d577f56b601d3ce30768bdde8bb8183ef4f19be8b9ddd99feabdefea
+          path: ${{ runner.temp }}/reservation.json
+          retention-days: 90
+          if-no-files-found: error
+  partition:
+    needs: reserve
+    if: github.run_attempt == '1' && needs.reserve.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        part: [0]
+    env:
+      RESERVATION_ID: ${{ needs.reserve.outputs.artifact_id }}
+      RESERVATION_DIGEST: ${{ needs.reserve.outputs.digest }}
+      RESERVED_AT: ${{ needs.reserve.outputs.created }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.8'
+          check-latest: false
+      - name: Require verified one-use reservation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I -B approval.py
+      - name: Run serially with one control pair and fresh isolated containers
+        run: python -I -B campaign.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: sdk240-owner45-${{ matrix.part }}
+          path: ${{ runner.temp }}/results/
+          retention-days: 90
+          if-no-files-found: error
