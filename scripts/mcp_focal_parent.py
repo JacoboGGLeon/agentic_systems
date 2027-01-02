@@ -64,10 +64,10 @@ def dispatch_proof(row, marker, origins, generated_sha):
         raise RuntimeError("invalid origin array")
     item = origins[0]
     hits = item.get("hits")
-    if (hits != 1 or type(item.get("reached")) is not bool
-            or item.get("scenario") != node.split("[")[-1][:-1]
-            or item.get("operation") not in ("","call","discover","discover_resources","read_resource")):
-        raise RuntimeError("unexpected owner route")
+    if (type(hits) is not int or hits not in (1,)
+            or item.get("reached") is not True or item.get("scenario") != '_owner'
+            or item.get("operation") != '_owner'):
+        raise RuntimeError("unexpected M21 dispatch")
     expected.update({k:item[k] for k in ("operation","scenario","reached")})
     if type(hits) is not int or hits < 1 or origins != [dict(expected,hits=hits)]:
         raise RuntimeError("active dispatch provenance mismatch")
@@ -161,7 +161,7 @@ def claim(path, identity):
     if (
         identity not in PILOT_IDS
         or identity in prior
-        or len(prior) >= 3
+        or len(prior) >= 1
         or prior + [identity] != list(PILOT_IDS[:len(prior) + 1])
     ):
         raise RuntimeError("retry/cap")
@@ -305,7 +305,7 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
         if result["status"]!="GENERATION_ONLY" or result["SDK_imports"]!=0:
             raise RuntimeError("generation proof")
         data=base64.b64decode(result["generated_base64"],validate=True)
-        if len(data)>16*1048576 or sha(data)!=result["generated_sha256"]:
+        if sha(data)!='e9a08a4178079abcf285055b7a9e8f17ed9ef5ba4b6a5c2ae96387067f133f7e' or len(data)>16*1048576 or sha(data)!=result["generated_sha256"]:
             raise RuntimeError("generation bytes")
         selected=match_four(result["candidate_rows"],refs,cfg["source107"][SOURCE],mod)
         if selected!=result["selected4"] or selected!=json_rows(selected,mod):
@@ -349,5 +349,5 @@ def sequence(context, base, cfg, label, pilot=False, previous=None):
             (root/"partial-receipt.json").write_text(json.dumps(receipt))
         if [a["id"] for a in receipt["attempts"]]!=list(PILOT_IDS):
             raise RuntimeError("incomplete cohort")
-        receipt["status"]="OWNER3_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
+        receipt["status"]="M21_RAW_RESULTS_NEED_REVIEW_NOT_RELEASE"
     return receipt
