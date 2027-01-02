@@ -53,6 +53,10 @@ def test_separate_passes_and_exceptions(campaign, monkeypatch):
 def test_interrupted_prefix_cannot_grant_credit(campaign):
     cases = json.loads((campaign.D / 'cases.json').read_bytes())
     previous = [{**r, 'decision': 'PREFLIGHT_CANDIDATE'} for r in cases]
+    if sys.version_info < (3, 13):
+        with pytest.raises(ValueError, match="Incompatible AST format"):
+            campaign.inputs(previous)
+        return
     data = campaign.inputs(previous)
     rows = campaign.audit(2, *data)
     assert [r['index'] for r in rows] == list(range(2, 413, 5))
@@ -101,6 +105,10 @@ def test_deadline_needs_matching_cleanup(campaign):
 def test_continuation_prefix_preserves_worker_error(campaign):
     cases = json.loads((campaign.D / 'cases.json').read_bytes())
     previous = [{**r, 'decision': 'PREFLIGHT_CANDIDATE'} for r in cases]
+    if sys.version_info < (3, 13):
+        with pytest.raises(ValueError, match="Incompatible AST format"):
+            campaign.inputs(previous)
+        return
     data = campaign.inputs(previous)
     used = [{'index': i} for i in range(len(cases)) if i % 5 < 2 or (i % 5 == 2 and i <= 412)]
     _, continuation = campaign.remaining(data, used)

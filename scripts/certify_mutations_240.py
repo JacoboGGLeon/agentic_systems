@@ -371,6 +371,9 @@ def unchanged_case(files, path, node, digest, text):
 
 
 def plan(files):
+    # Pre-3.13 ast.dump includes empty fields absent from the archived fingerprints.
+    if sys.version_info < (3, 13):
+        raise ValueError("Incompatible AST format for 2.4 receipts")
     catalogue, statuses, failures, decisions = admit(files)
     refs, cache = {}, {}
     for key, node, digest in [('m17-specific', 'proposed_node', 'test_sha256'),

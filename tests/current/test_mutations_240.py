@@ -1,6 +1,7 @@
 """Regression checks for the 2.4 diagnostic verifier. Never launch a mutant."""
 import base64
 import importlib.util
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -747,6 +748,10 @@ def test_m28_checks_pin_before_parsing(monkeypatch, tmp_path):
 def test_m29_uses_controls_and_references_without_credit(m27_snapshot):
     from collections import Counter
 
+    if sys.version_info < (3, 13):
+        with pytest.raises(ValueError, match="M29 owner AST"):
+            verifier._audit_m29(m27_snapshot)
+        return
     rows, references = verifier._audit_m29(m27_snapshot)
     assert len(rows) == len({r['failure_xml'] for r in rows}) == 63
     assert Counter(r['missing_argument'] for r in rows) == {

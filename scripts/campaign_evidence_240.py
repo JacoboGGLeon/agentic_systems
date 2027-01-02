@@ -1,5 +1,6 @@
 """Verify one partition against locally pinned inputs. Never run downloaded code."""
 
+import sys
 import base64
 import io
 from collections import Counter
@@ -207,6 +208,9 @@ SELECTION = "615f6e442019de460ccf480e023f809a9111a22583877325e956464b5bc3e987"
 
 
 def inputs(rows):
+    # Pre-3.13 ast.dump includes empty fields absent from the archived fingerprints.
+    if sys.version_info < (3, 13):
+        raise ValueError("Incompatible AST format for 2.4 receipts")
 
     raw = (D / "cases.json").read_bytes()
     pin = sha(raw)
