@@ -1,10 +1,10 @@
 import ast, hashlib
 def digest(node):
     return hashlib.sha256(ast.dump(node,include_attributes=False).encode()).hexdigest()
-PILOT_IDS = ('agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_93', 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_140', 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_244')
-NODE_BY_ID = {'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_93': 'tests/current/native221/test_owner_attempts.py::test_attempts_before_validation[expired]', 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_140': 'tests/current/native221/test_owner_attempts.py::test_attempts_before_validation[resources_cycle]', 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_244': 'tests/current/native221/test_owner_attempts.py::test_attempts_before_validation[tools_cycle]'}
-EXPECTED = [{'current_id': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_93', 'historical_reference_only': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_93', 'diff_sha256': 'bd8e0f90a96ba635a661f22b0cc53d33985314690b52e70251745271f5092f9a'}, {'current_id': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_140', 'historical_reference_only': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_140', 'diff_sha256': '9e1b192bc900302c86a2ce3c8a31ecddfbf195bd2fcedcd17732862ae4bb10d8'}, {'current_id': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_244', 'historical_reference_only': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_244', 'diff_sha256': 'cd1d3494403d91e66638c4371e1137c684bc1d55fea3e06aff134a694a6de225'}]
-REF_SHA = '737afb7fa5218798ede6e32f2c3beab5419b1fc342187782a40cb60325b878f9'
+PILOT_IDS = ('agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_89',)
+NODE_BY_ID = {'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_89': 'tests/mcp240/test_owner_completion_240.py::test_owner_finishes_both_before_return'}
+EXPECTED = [{'current_id': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_89', 'historical_reference_only': 'agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_89', 'diff_sha256': 'fc46aa0bbf15cbe9a1e798e1aa0130a9d08551dba56b1f16911f85c643a2217c'}]
+REF_SHA = 'b4bc036af76832829d8c41caf8fe14249cc5755c2f1c53e4375d633bb769a79c'
 def ids_for(module):
     if module not in ('_mcp',):
         raise RuntimeError('module scope')

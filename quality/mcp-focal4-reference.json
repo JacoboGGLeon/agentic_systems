@@ -2,25 +2,13 @@
   "_mcp": {
     "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a",
     "nodes": [
-      "tests/current/native221/test_owner_attempts.py::test_attempts_before_validation[expired]",
-      "tests/current/native221/test_owner_attempts.py::test_attempts_before_validation[resources_cycle]",
-      "tests/current/native221/test_owner_attempts.py::test_attempts_before_validation[tools_cycle]"
+      "tests/mcp240/test_owner_completion_240.py::test_owner_finishes_both_before_return"
     ],
     "forced": "x\u01c1_Client\u01c1_owner__mutmut_orig",
     "rows": [
       {
-        "id": "agentic_systems._mcp.x\u01c1_Client\u01c1_owner__mutmut_93",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -42,7 +42,7 @@\n                     before = len(guard.records)\n                     try:\n                         remaining = deadline - time.perf_counter()\n-                        if remaining <= 0:\n+                        if remaining < 0:\n                             raise TimeoutError\n                         with anyio.fail_after(remaining):\n                             if operation == \"discover_resources\":",
-        "original_function_AST_sha256": "5b75f306457f8c05a98f984b6148b5e10b64028e0bd803fc5647f8979884d795"
-      },
-      {
-        "id": "agentic_systems._mcp.x\u01c1_Client\u01c1_owner__mutmut_140",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -63,7 +63,7 @@\n                                         break\n                                     if resource_cursor in resource_cursors:\n                                         raise _ProtocolError(\"MCP cyclic resource pagination\")\n-                                    resource_cursors.add(resource_cursor)\n+                                    resource_cursors.add(None)\n                                 else:\n                                     raise _ProtocolError(\"MCP resource pagination limit exceeded\")\n                                 result = resources",
-        "original_function_AST_sha256": "5b75f306457f8c05a98f984b6148b5e10b64028e0bd803fc5647f8979884d795"
-      },
-      {
-        "id": "agentic_systems._mcp.x\u01c1_Client\u01c1_owner__mutmut_244",
-        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -101,7 +101,7 @@\n                                         break\n                                     if cursor in cursors:\n                                         raise _ProtocolError(\"MCP cyclic pagination\")\n-                                    cursors.add(cursor)\n+                                    cursors.add(None)\n                                 else:\n                                     raise _ProtocolError(\"MCP pagination limit exceeded\")\n                                 result = found",
+        "id": "agentic_systems._mcp.x\u01c1_Client\u01c1_owner__mutmut_89",
+        "diff": "--- src/agentic_systems/_mcp.py\n+++ src/agentic_systems/_mcp.py\n@@ -38,7 +38,7 @@\n                     if self._state != \"OPEN\":\n                         if not future.done():\n                             future.set_result((_ProtocolError(\"MCP client is closing\"), None))\n-                        continue\n+                        break\n                     before = len(guard.records)\n                     try:\n                         remaining = deadline - time.perf_counter()",
         "original_function_AST_sha256": "5b75f306457f8c05a98f984b6148b5e10b64028e0bd803fc5647f8979884d795"
       }
     ]
