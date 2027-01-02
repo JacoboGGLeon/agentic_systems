@@ -1,7 +1,7 @@
 name: 2.4 isolated clean trace
 on:
   push:
-    branches: ['tmp/mcp-240-clean-2475']
+    branches: ['tmp/mcp-240-clean-538']
 permissions:
   contents: read
 concurrency:
@@ -23,7 +23,7 @@ jobs:
           check-latest: false
       - name: Verify frozen selection and run clean tests in isolation
         run: |
-          echo 'c28f7af17112ca5ca50389c6afc3a95ea48de5215ba6bc5217abe4b0f5d1b2d7  selection.json' | sha256sum -c -
+          echo 'a56a90272f9882b65da8ca81b8dac52f4425caa9b9ab807697882b03c06c1f5b  selection.json' | sha256sum -c -
           python -I -B prepare.py "$RUNNER_TEMP/clean.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always() && !cancelled()
