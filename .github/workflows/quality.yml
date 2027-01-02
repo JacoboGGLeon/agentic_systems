@@ -254,7 +254,7 @@ jobs:
         run: python -m pyright
       - run: lint-imports
       - name: Verify thread tracing under contention
-        if: matrix.python-version == '3.11'
+        if: matrix.python-version == '3.10' || matrix.python-version == '3.11'
         run: python scripts/check_thread_trace.py
       - name: Measure SDK and engine separately on the canonical source suite
         env:
