@@ -24,13 +24,51 @@ jobs:
         with:
           python-version: '3.14.8'
           check-latest: false
+      - name: Read the checked out release version
+        id: version
+        run: |
+          version="$(python -I -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          [[ "$version" == 2.2.1 || "$version" == 2.4.0 ]]
+          echo "release=$version" >> "$GITHUB_OUTPUT"
       - name: Reject malformed and unbound evidence
+        if: steps.version.outputs.release == '2.2.1'
         run: python -I -B scripts/test_isolated_221.py
       - name: Verify 37 receipts without running mutations
+        if: steps.version.outputs.release == '2.2.1'
         run: python -I -B scripts/verify_isolated_221.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: steps.version.outputs.release == '2.2.1'
         with:
-          name: mutation-results
+          name: mutation-results-221
           path: ${{ runner.temp }}/verified-221/
           retention-days: 90
           if-no-files-found: error
+      - name: Recompute per-variant admission from isolated evidence
+        if: steps.version.outputs.release == '2.4.0'
+        id: admission
+        run: |
+          python -I -B scripts/certify_mutations_240.py --profile reviewed --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/admission-240.json"
+          python -I -B - "$RUNNER_TEMP/admission-240.json" <<'PY'
+          import json, os, sys
+          with open(sys.argv[1], encoding="utf8") as f:
+              data = json.load(f)
+          sys.path.insert(0, "scripts")
+          from certify_mutations_240 import accepts_reviewed
+          ready = accepts_reviewed(data)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("artifact=" + ("mutation-certified-240" if ready else "mutation-review-240"), file=f)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              print(f"2.4 reviewed profile only, 84 scoped equivalences, {data['unresolved']} unresolved.", file=f)
+          PY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: steps.admission.outcome == 'success'
+        with:
+          name: ${{ steps.admission.outputs.artifact }}
+          path: ${{ runner.temp }}/admission-240.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Block delivery for an incomplete ledger
+        if: steps.version.outputs.release == '2.4.0' && steps.admission.outputs.artifact != 'mutation-certified-240'
+        run: |
+          echo "::error::Open mutation ledger. Review admission-240.json."
+          exit 2

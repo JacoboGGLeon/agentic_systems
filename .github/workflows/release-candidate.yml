@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       quality_run_id:
-        description: Successful quality run for this exact main commit (all five Python jobs)
+        description: Successful quality run for this exact main commit (complete matrix)
+        required: true
+        type: string
+      mutation_run_id:
+        description: Successful version-specific certification run for this exact main commit
         required: true
         type: string
       acceptance_policy_sha256:
@@ -23,6 +27,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       QUALITY_RUN_ID: ${{ inputs.quality_run_id }}
+      MUTATION_RUN_ID: ${{ inputs.mutation_run_id }}
       POLICY_SHA256: ${{ inputs.acceptance_policy_sha256 }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -30,25 +35,14 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m pip install 'pydantic>=2.7,<3' twine
-      - name: Require complete quality for the exact main commit
-        run: |
-          [[ "$QUALITY_RUN_ID" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALITY_RUN_ID" > run.json
-          jq -e --arg commit "$GITHUB_SHA" '.conclusion == "success" and .head_sha == $commit and .head_branch == "main" and .path == ".github/workflows/quality.yml"' run.json
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$QUALITY_RUN_ID/jobs?per_page=100" --jq '.jobs[] | {name,conclusion}' | jq -s -e '([.[] | select(.name | startswith("offline ("))] | length == 5) and all(.[]; .conclusion == "success")'
-      - name: Require successful mutation gate for the exact main commit
+      - name: Require successful quality and certification for the exact main commit
         id: mutation
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/mutation.yml/runs?head_sha=$GITHUB_SHA&status=success" > mutation-runs.json
-          run_id="$(jq -r --arg commit "$GITHUB_SHA" '[.workflow_runs[] | select(.head_sha == $commit and .head_branch == "main" and .conclusion == "success")][0].id // empty' mutation-runs.json)"
-          [[ "$run_id" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" | jq -e '(.jobs | length > 0) and all(.jobs[]; .conclusion == "success")'
-          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+        run: python -I -B scripts/check_release_runs.py
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: mutation-results
+          name: ${{ steps.mutation.outputs.artifact }}
           path: mutation-bytes
-          run-id: ${{ steps.mutation.outputs.run_id }}
+          run-id: ${{ inputs.mutation_run_id }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:

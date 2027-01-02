@@ -19,3 +19,12 @@ scripts/** -text
 *.zip binary
 quality/isolated-221/index.json -text
 release/policy-2.2.1.json -text
+
+# Preserve canonical 2.4 evidence and test hashes on Windows.
+quality/campaign-240/*.json text eol=lf
+release/scope*.json text eol=lf
+release/equivalents-2.4.0.json text eol=lf
+release/mcp-240-reviewed.json text eol=lf
+release/mutation-review-240.sha256 text eol=lf
+tests/mcp240/** text eol=lf
+tests/current/native221/test_mcp_owner_observer.py text eol=lf

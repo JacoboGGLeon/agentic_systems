@@ -1,0 +1,683 @@
+{
+  "lock": "a384f03bac8ec3e85cd132d628c1639cf150dacb4f0e1f8bcf0b4de248963f72",
+  "profile": {
+    "anyio": "4.16.0",
+    "backend": "asyncio",
+    "httpx": "0.29.0",
+    "mcp": "1.30.0",
+    "python": "CPython 3.14.8"
+  },
+  "rows": [
+    {
+      "diff_sha256": "2d5ce39fcb9e57b3308531e00dd18b796e66112f493a59c736ab96cd67bab524",
+      "id": "agentic_systems._doctor.x__requirements__mutmut_28",
+      "limit": "Un interceptor de encoding distingue las grafías.",
+      "module": "src/agentic_systems/_doctor.py",
+      "mutant_ast": "38f2d94e99cddd8a871b9ecf4337d615ddbd007a7184a2314aa392153ad6f817",
+      "reason": "Path.read_text con el códec estándar normaliza UTF-8 y utf-8 al mismo lector estricto.",
+      "rule": "CODEC_NAME",
+      "source": "12d6d070e70779c7b7f01fb5eebd45c7a4341a93e28c1582ddbf681324d1e6bd"
+    },
+    {
+      "diff_sha256": "04eeb5da380f5f8486038eb225779aa2bf9282961ba671fd2932396461fcfb1e",
+      "id": "agentic_systems._mcp.x__decode__mutmut_15",
+      "limit": "Excluye redefinición de decode y registros de códec alternativos.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "52d742d19561b54f15f4bc866a0018c665bde8b298a627d15cfcc2ee52cee4f6",
+      "reason": "El mensaje ordinario de bytes se decodifica en UTF-8 estricto bajo ambas grafías.",
+      "rule": "CODEC_NAME",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "a52834a7606e14818d1a9ebc5ebacd24965b04ed436fabc21465ca8954733874",
+      "id": "agentic_systems._mcp.x__dependencies__mutmut_3",
+      "limit": "Un buscador alternativo en sys.meta_path que compare context.name literalmente puede distinguir ambas llamadas. El pase histórico no resuelve proveedores externos.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "280458163d7f4d607710fa080a9d23cded91582c998af001665db11fc7a2585a",
+      "reason": "En los cinco MetadataPathFinder estándar Prepared.normalize y legacy_normalize convierten MCP y mcp a mcp antes de buscar la misma distribución.",
+      "rule": "METADATA",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "6dee1822d95cc462cf2306b8f66e1625b7e61da9a9cc95a21fe81bd5377b8c17",
+      "id": "agentic_systems._mcp.x__json_bytes__mutmut_63",
+      "limit": "No cubre interceptores ni una subclase con encode redefinido.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "5ac3e15c24bdc6cae8b65d6c4f20e172e87b429df83d08c09ee669a5cbf3a8fe",
+      "reason": "json.dumps estándar devuelve str, cuyo encode asigna ambas grafías al mismo UTF-8 estricto.",
+      "rule": "CODEC_NAME",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "f08f3d3d44200ed258c7158203fb662429c1ce0cf9e40be04c692fb10f3f9369",
+      "id": "agentic_systems._mcp.x__object__mutmut_6",
+      "limit": "Comportamiento público Python >=3.10. Sin instrumentación, sustitución de símbolos, agotamiento de recursos ni comprobación de tipos estática.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "13976923693174187c0f9807d418c621b012f851e7960b7f3d08ae139b119ce8",
+      "reason": "typing.cast devuelve el segundo argumento sin alterarlo. dict[str, Any] solo evalúa nombres vinculados y un alias incorporado. Se conserva la comprobación de dict y la identidad de value.",
+      "rule": "CAST",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "184437d954718c47b62ce498467846203d00fb265ec089646c76b5963aeb4108",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_120",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "7814b26ba4d16acf153d8a23a8aa661c1b0b706d3664900f1a9446a8439fabe5",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "e3425423c4f055d88ae1c878e8d590bcd86954421dc50c14c7f7c9c9f0156f6a",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_121",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "28fa550b1f73ffd1634012e1768ba17890c81772312fa293ef37261e7e9f3b41",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "c89397d6c91b4a34318a621addcf0e73134c76c9852de16d1de73277d7f08218",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_122",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "339f659d2a13ea83730c92c57aa9684134009282a599ea227610f771f7321c77",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "ad0aae3653d241a1f57a10d283424e67be8c22952cf55503ed070d4d4b3f0ed2",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_123",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "0dcf05b653af73f7e74f518b484dac437e4b56586b1e7df54a29c3a389b71328",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "ceb0fd7ddcf7cb852f073b37b06d622da395b477110c8e0d8c007eeb157b2a5c",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_136",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "db9f368d3ac60564cd8d2a291febaf92cb344dd2e3c22a70b91d517ccd31e135",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "f141ab8eec00c8fde4e205f01f426e8b25c5bd9e6e3e90364216d615ab5f5673",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_137",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "c1642671537b5fa2c3faf0cba92402fe51a75d050157c60357cabc9901a0c221",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "2a54665964379555c3d7b39983b1f17165b8c1704d2a555f16b8adee5b192b9a",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_138",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "457f9cf44c8919b2ce555b3de4dc370e1fa2fe4517fd3601fea46787b31738e4",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "ba778953381d9bb386677f01cd0569bf78d9c31bd65f12d93f3e924d5e600e86",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_139",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "4cc706a23074c92555392a5e28bf067bb46c5236632245893d3888efbaefdd38",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "721f4d33bf962636b5c6273f8724ccfea89e4e4325592b7861583966ceed8e4b",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_141",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "945b0879ef54649da01daf253fd4c140a75b7d5a8e1c76c3b370690ede03d369",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "a46db6e86bce8f932911b5acdc42dd9cc03dffed10082bf5ce442a61e6814afc",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_142",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "42f7d5d46ed6c87675a07b20a7b9dfef6d5dfe36a4df133189ce6a3192d2c520",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "3e49566b72406056ddd91eac6c8a006cdc4dcc02be7b1ef54f763104370ab0af",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_143",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "0865862a8a0c83bb0485c520c21617a9e8d78cd90588d5e00d581f22070bcc67",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "d37951a6ac981ca9a30a50a0a9cb263a52dee9abbb53ffce859f89f4727e269d",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_144",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "2c74c59172d7df787fe1ba4b60334ce661ae4d1d5595e5991f1842029ca09302",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "951a590bb4292aef2c1fa226827cdabc5040ad8bb0701867e155e747054a7780",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_155",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "713ae689c8a8416846a41909d6fe54d6f6b80aee83a65c674c91840ee77b8f9c",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "8d11704ddd6f8e7c60c5203e56707b8d8300fa3dcc17414ae2b19eef597ff8ab",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_156",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "66542f6281e840eea5e763458706757c101bef26e655a9345b38be2151b8ee83",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "a392b6c18beb127978510ae41675296117c5d7b7cf9ba8306fbd77d40b327466",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_157",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "cbb5ae7046e037c1e59d8441ef6816e8c4e528126eb3dd6f5684179b6354cff1",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "929294097a70060b29bb5261de48a0b4fb3c99b58f65ae062aec171479d3256b",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_158",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "dbf5f2d3d3c9a0955a7fed0bdc6c55075b0061ac68747cbe82a4c6dd78f52600",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "3620a0d713418505696e1c5c302c9672ae618561c1c24e3d8cae5713ffe33f1c",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_169",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "172c5592c431ed7acb3ecf785b841161b1bc8f6ef6dc593512c0430d3c5dd089",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "b02932ea80e5c35bd7d043f8b377ecf0fc81e8328fc4660dde5083466f9f415b",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_170",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "4e01ccf05a6fa33d9ea234705ee6cacac8539ec34b95785c3a2cefb594a96031",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "b636da8a1babb97dd4dc39e908dbfc5992558813826fb170ddaf67177d33e342",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_171",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "5ff1866eb3049e8e5510c5579680dc93e9ef6bc7bfa2c8b8ce4eb97c96f005af",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "9a7ed3cb9516e9f178e653f209528cf523238b4057bc7841471be3e176660eb9",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_172",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "90a3e2b4a91dc4a81ba88afac5e1e79b150e158151003afc678a02cea1827d5a",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "149f6da1df018af57728a8f374169db1aab79e60e4e9bba9c3326a9e78724a39",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_178",
+      "limit": "CPython, registro estándar y valores str del recurso validado.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "eec87edfc6f6d050e6d0c9dcf8afb462a7bee58dc1dbd02a0f7b0ba27a22161d",
+      "reason": "str.encode resuelve UTF-8 y utf-8 al mismo códec con errores estrictos.",
+      "rule": "CODEC_NAME",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "fbb26cbf77b4cf09915cbc746b59f1b4f65b06f4b82c010d0f04ba323564f48e",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_198",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "fd7819928ad1b09f70e2808fafacf26db07fa7865a39a26d50bdd95b696ece85",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "f867a384b35ce023dec258b04720c779b5b65709725c87fd615f17c2b3e6e0d0",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_199",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "61a3ad26bd25b7d49b91d9f1e14c735473a5dc3e32ea574e2006ae9e64ada678",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "6f1138dfb3b726a38ed7f65422c044d9e7ea7a5f91893de7a1395d1f33184b3a",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_200",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "b0afd70b7890ca9563e4630e077f749d621565fa0420f7c97480a4f39818b1d4",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "f6dfad2b5b2ac2e72f44d9ebcafefb16e27796e20d9e53c2988dafdf7c1451e2",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_201",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "0784fd1d5d47bf7774b6bbb9a1a8398f82418cb26a1d4aaa7dc1dca2a9be5ec9",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "8cafc8b27e841fed3828147d5c18ca4c100442716cf8d92e38ebd36571607069",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_240",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "ddf37d1467b2967aa9596f126457dff693f91c6d4e98f6d6f9148b84e100215e",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "860fb313733036f81dc0de0764d17db701441d328f5feb7a9f30dd64e2488e93",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_241",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "14ba734bb81011161c8867f6fbe914858fa3dd603045d5d9dec572ed43bd807c",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "b9a01ff5a055fa3ba73bf0cc3ede19a8f1eacadbc5b7db918b0c827d0208767f",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_242",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "a1d87614b5fc2958c73f25955be093c2174ee05b824da9c38e7f5e0a1d376998",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "a82b23a9df037a2bf20f0bdbd0a2811e9e3e7e07c20259bc813cd38808624f65",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_243",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "97f59a244dd2a042d88d18f3268bbafcdc0aef2bbe30cc7bb82689db770d14ea",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "99e67dd8d24397bfd39ad1374081b7cf8c82208c09a51d5d3a1742049e52f254",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_245",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "af612cda02ab220e08461827dfd5e5a9c8f56a7bc149c9959715f398b2825ebb",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "9e8cb09bcdee3eb6280696284aed8e6f665d068e9f7ff2e4ec9774ddc06d6a44",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_246",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "713c61a31247fb70cb084d65bc48f1b1fde4643933172995d93c421de92548a1",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "a179c68b4b20fafa8c9ccd4f95203432b9332f542baa4b84c8e1c6b6fb567ee0",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_247",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "1e1014f51c1f05442a0fef0d7ffeb0f91cd2697403533b0492b84a41ebbd719d",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "024bb42f95e6517f93ae8efdcb4308ec23b993d04fe7aa3672bc46a1e4d63ce5",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_248",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "7a252a2408d41f08c949c6296483d4bbae09b98307480401659b7b452d2cbddf",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "354414c98193ac01cfa9f6780933c2c92e910d293c2c97c53b2bfb57f44b085e",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_266",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "3f46951a6c821cc58faca2349a87361f20406e892ed663903776804ec9d7877d",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "c2a7bbb9a149cc0c74a469b9ea7360decfbff9f1caaf21f1559cf9f58585f704",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_267",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "05fc58d592675e0383afd6d9810ec2223878c09c3132e35d2d21a9c1dac33f47",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "9fc9aad98bb06d4e2e5774e71b9b118254552cd27c4c65d07e0840995c5ff297",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_268",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "40a1baaa4b44af5bd57c86908acf042e8d6af581058999717110d5336adff08c",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "aebdba5da0abc38293dea77b03bdf2e75f4fa6e30bc3bb11fbfdf0c4e1bfabbc",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_269",
+      "limit": "Mismo estado de sesión, reloj, planificación, recibos y futuro. Sin trazadores, inspección privada ni cambios de backend. No demuestra que se alcance la rama.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "dea4746ca53aabde105c8d02361cdf1e12c3ec8363a24766d62c06bdf7c1648f",
+      "reason": "La diferencia queda en el argumento del error local. El manejador no lo enlaza ni lo copia. El resultado se construye aparte con texto fijo y recibo.",
+      "rule": "OWNER",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "02c3c7666029296a408216e4e6f5193d45d4b74859dae3fead83057e6003f5a8",
+      "id": "agentic_systems._mcp.xǁ_Clientǁ_owner__mutmut_30",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "c11c5a504b97b3d324e114fe7c085674a644de650961cbc9b9a8b85a235fa32a",
+      "reason": "AsyncClient declara follow_redirects=False por defecto. Omitir el argumento conserva la política del cliente fijado.",
+      "rule": "HTTP_DEFAULT",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "a47243936b47086aefba59c5c0ac805e28109879c96c8b2c1cfbc53df731f40d",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_207",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "9ce60d6e15d942c402f148cc78671918a10c93e139f3bc20664ac7443d9b47b4",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. mcp-session-id y MCP-SESSION-ID consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "667f74fd7acd44cdd37e2899f2d173fee19c365faef802c134d60574cab8c9f9",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_218",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "bd9f04daefc8d72614af97cb781ad98d4213cbdccba14463205c55f04089bc1d",
+      "reason": "Headers.get normaliza la clave ASCII antes de comparar. content-encoding y CONTENT-ENCODING consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "d01f027da6c145bfb388534ae58444f228e66b35baa38bb3c0bbcec45a9a5c59",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_254",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "788b817f87daf9e1080b1f21e616cc8601f1ecc7e7ac2b36ea28601a9b4df4ea",
+      "reason": "Headers.get normaliza la clave ASCII antes de comparar. content-type y CONTENT-TYPE consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "a7f9fbeff225054a5df41d47883d291e86892b900ddb9a0e06863544bc89c272",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_255",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "67576516c1a5aed12c168fe4b7baae7c77e0056cf8cc0746da6bcb6731cb1020",
+      "reason": "En ausencia de Content-Type, tanto la cadena vacía como XXXX siguen siendo distintas de application/json tras split(\";\")[0]. Con cabecera presente no se consulta el valor predeterminado.",
+      "rule": "CONTENT_DEFAULT",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "9e9b90bd47e772f46f318394e544735c7a666f037bd1b593ad90578163b98fec",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_33",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "7827926089fc8b200ff60cd3c5cfb848546df875cd22ab4da2ca32727efcb524",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. authorization y AUTHORIZATION consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "502b4a23d363de995b3133b99fd31c950e15cdf781068bea55d750e12df3e87f",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_35",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "b0725ea01ae717721cf812d3b4f6745a999543ad3bc8198148429c5f260b6d4f",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. proxy-authorization y PROXY-AUTHORIZATION consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "e2097f777db2abaf3bf84fc6a9d93e9dd5a5d5df6637fa2e511c21113b57d850",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_37",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "49524e7f4b8eeb5c7ed9117392f02987511c5b86e46bbba38686175c343a504a",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. cookie y COOKIE consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "7352e94977680367c83620cbb3fc1fe0b194d80e76c912ebc7832e0400fa32a8",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_39",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "0d079521a36639c8ac1cd2cf607480eaffba4187f93ce974d45812a4518e8da5",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. last-event-id y LAST-EVENT-ID consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "02ccef86c115e352301854e63ff1ee744a299c411548921820894e93832a20ee",
+      "id": "agentic_systems._mcp.xǁ_GuardTransportǁhandle_async_request__mutmut_41",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "77af43a3077cc50745141c2ca759ce921e9da73a0111f28d2f6bd0a39310c39d",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. mcp-session-id y MCP-SESSION-ID consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "828757c1fb1fd5c0e4c8a946c61813c0b15135a90a1f8a04b97c90456b0d16f1",
+      "id": "agentic_systems._mcp.xǁ_Serverǁ_app__mutmut_12",
+      "limit": "La inspección previa de kwargs distingue la presencia explícita. La prueba de settings solo aporta alcance de línea.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "a2db5c5518222a6dc74a13f03c7104900f2cfeb9763b8d94586e703e103a5adc",
+      "reason": "En mcp==1.30.0 el constructor stateless enlaza event_store a None al omitirlo.",
+      "rule": "EVENT_STORE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "7f506fe44a303f454162d6a97f95e30b9d31d46964cd2e0fc3400049e5a843dc",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁ_sse__mutmut_57",
+      "limit": "CPython, registro estándar y líneas bytes del flujo SSE.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "e31df9a113256db740834537a1708df656c0964bb72f31035475a410f9790220",
+      "reason": "bytes.decode sin encoding usa UTF-8. La opción strict se mantiene.",
+      "rule": "DECODE_DEFAULT_ENCODING",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "e03b814ab2685c730cb62273ae807eae52d302bb69f332835697524b5da1f137",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁ_sse__mutmut_58",
+      "limit": "CPython, registro estándar y líneas bytes del flujo SSE.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "9c829b97abb3897fe07586da49f10ff852ce8cc7f2ed3bf6afa829e4d0e33eae",
+      "reason": "bytes.decode sin errors aplica strict. La codificación sigue siendo utf-8.",
+      "rule": "DECODE_DEFAULT_ERRORS",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "ab1aa798b8edd238a7cc6c6a00ad1af4803c6f73833705318a4a3c7bb48c05b5",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁ_sse__mutmut_60",
+      "limit": "CPython, registro estándar y líneas bytes del flujo SSE.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "92cd3bba61bf7eb8515462bee9beabb60d76e2efd0660df38f280f3b1ce573bc",
+      "reason": "bytes.decode resuelve UTF-8 y utf-8 al mismo códec. Los errores siguen siendo estrictos.",
+      "rule": "CODEC_NAME",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "77bd6205e98ec6519424412a88b11206b9d814c1fbc96d4523a9119f6430c880",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁaclose__mutmut_29",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "e8be456dde0359ac0bb1a868d46694ce161442e3913fc879d1d78f8578e0b9bf",
+      "reason": "Request.__init__ normaliza el método con upper(). Tanto delete como DELETE producen DELETE antes del despacho.",
+      "rule": "METHOD_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "0bc258f2825d92400feb69a69d6963ebaa25233282ca5ef83b482eeaf72a8208",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_140",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "c98bb5d9396b14bc093c3273ff4e1265b91a4b756b16be165c7352798669fe5e",
+      "reason": "Headers.get normaliza la clave ASCII antes de comparar. content-type y CONTENT-TYPE consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "c34aa01712fda0d99bcce235f2135e96adb96d96e3cc1e2a1348339300bfffa7",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_16",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "b1d0e7f11d6ef150f9cb3283d57c2d1b50348b77c06bf148ab464d5856cb746f",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. mcp-session-id y MCP-SESSION-ID consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "6438466b03225c8d0efe24e3e35b8577c3f88604699e98c7e57934372e4f49cb",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_18",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "ec87349330cab8b053d3741cc5224584e62cd581149b11e244d64490464a3252",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. last-event-id y LAST-EVENT-ID consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "7b1ffc00956e974b5b3947667a811c960364d6fade9dee920349f15db6cb4a2b",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_20",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "447f703f851ccb576823ed113f9a04a0830a53e3e7e73079c52e94f6324eb58e",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. authorization y AUTHORIZATION consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "99018574e1b407719f3de019c907fcea4f61854ae9bbf166b33c710187130005",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_22",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "a22156472a94ba9b92e787cc7b3a0e82907af7375a3730cac127c3b2594964d2",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. cookie y COOKIE consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "da649923f879a1eac2c57bb01a63353b6b3bd0114cd35926db5fcff40b463785",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_24",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "46ae875455331894af6f109cc3feeaa62f89423492f82fe50bdc36504dece6a0",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. proxy-authorization y PROXY-AUTHORIZATION consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "f7de1e872b2afec7fec2f23995681e2f8a9261a40524cb95cad7707090737f34",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_64",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "ae1eb6cf37a786da2ad2a04bb51a23b832e5113410009774dfe926866e523baa",
+      "reason": "Request.__init__ normaliza el método con upper(). Tanto post como POST producen POST antes del despacho.",
+      "rule": "METHOD_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "0e5a42994e0da5f18b584c7401fecae6744adf605e586af72e248fd09568eb37",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_77",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "5683b2e5f0e298a4b88fbec1711cc6ce2d3512fcccbba32ae97ae31438130b64",
+      "reason": "Headers.__contains__ normaliza la clave ASCII antes de comparar. set-cookie y SET-COOKIE consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "5e16251fb33a2a667f75e2e1b371afbc5cc6c6aa7b7916be7d6d19d7982c8d65",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_84",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "51361f16ebe4f1f95e58bb7b6bcf63fa372ae2f964f46f9df98be1abd230aef4",
+      "reason": "Headers.get normaliza la clave ASCII antes de comparar. content-encoding y CONTENT-ENCODING consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    },
+    {
+      "diff_sha256": "56652588ebd2221d611df88b5b35fb2c8b38042ce77ef83dd0e26a2c1ab035c3",
+      "id": "agentic_systems._mcp.xǁ_SessionTransportǁhandle_async_request__mutmut_97",
+      "limit": "HTTPX 0.29.0 con Headers y Request estándar. MCP 1.30.0 permite otras versiones de HTTPX desde 0.27.1 hasta antes de 1.0.0 que no quedan acreditadas por este examen.",
+      "module": "src/agentic_systems/_mcp.py",
+      "mutant_ast": "5a55b02a5b6b242dfbdbf164457cd788711a8c4b3bbc59df186f65cc751e1a7e",
+      "reason": "Headers.get_list normaliza la clave ASCII antes de comparar. mcp-session-id y MCP-SESSION-ID consultan la misma entrada, sin modificar el almacenamiento.",
+      "rule": "HEADER_CASE",
+      "source": "4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a"
+    }
+  ],
+  "scope": "Standard providers and public results. Excludes internal tracing, byte-level diagnostics and timing races."
+}
