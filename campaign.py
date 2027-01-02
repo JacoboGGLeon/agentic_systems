@@ -1,0 +1,127 @@
+"""Single-use host coordinator. No test imports, network tokens or writable mounts."""
+import base64
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import secrets
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import approval  # noqa: E402
+import prepare  # noqa: E402
+from patch240 import reconstruct, sha, require  # noqa: E402
+
+
+def validate(case, mode, result, expected):
+    require(result['id'] == case['id'] and result['node'] == case['node'] and result['mode'] == mode
+            and result['marker'] == expected, 'identity')
+    if not result['xml_base64'] or not result['observations']:
+        return 'INCONCLUSIVE'
+    raw = base64.b64decode(result['xml_base64'], validate=True)
+    require(sha(raw) == result['xml_sha256'] and b'<!DOCTYPE' not in raw and b'<!ENTITY' not in raw, 'xml')
+    suite, = ET.fromstring(raw).iter('testsuite')
+    nodes = list(suite.iter('testcase'))
+    if len(nodes) != 1 or suite.get('tests') != '1':
+        return 'INCONCLUSIVE'
+    test, = nodes
+    origin, = result['observations']
+    if suite.get('errors') != '0' or suite.get('skipped') != '0' or test.find('error') is not None:
+        return 'INCONCLUSIVE'
+    require(test.get('classname').replace('.', '/') + '.py::' + test.get('name') == case['node']
+            and origin['node'] == case['node'], 'unexpected node')
+    if not origin['intact'] or not origin['hits'] or result['loaded'] != [expected]:
+        return 'NO_DISPATCH'
+    failure = test.find('failure')
+    if result['raw_exit'] == 0 and suite.get('failures') == '0' and failure is None:
+        return 'PASS'
+    if result['raw_exit'] == 1 and suite.get('failures') == '1' and failure is not None:
+        if mode == 'forced':
+            return 'FORCED' if ('FORCED_DISPATCH_240_' + case['mutant_ast']).encode() in raw else 'INCONCLUSIVE'
+        return 'FAILURE_OBSERVED'
+    return 'INCONCLUSIVE'
+
+
+def attempt(project, image, case, mode, index, log):
+    def persist(event, **fields):
+        print(json.dumps(dict(index=index, id=case['id'], mode=mode, event=event, **fields),
+                         sort_keys=True, separators=(',', ':')), file=log, flush=True)
+        os.fsync(log.fileno())
+
+    raw = (project / case['module']).read_bytes()
+    changed, _, _ = reconstruct(case, raw)
+    expected = sha(changed.encode() if mode == 'variant' else raw)
+    require(sha((project / case['node'].split('::')[0]).read_bytes()) == case['test_sha256'], 'test drift')
+    request = json.dumps(dict(case=case, mode=mode), sort_keys=True).encode()
+    (project / 'attempt.json').write_bytes(request)
+    name = 'case240-' + secrets.token_hex(16)
+    prepare.command("docker", "create", "--name", name, "--pull=never", "--network=none",
+                    "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--read-only",
+                    "--user=65532:65532", "--cpus=1", "--memory=1536m", "--memory-swap=1536m",
+                    "--pids-limit=32", "--ulimit=fsize=12582912:12582912", "--log-driver=none",
+                    "--tmpfs=/tmp:" + prepare.TMP, "--env=HOME=/tmp", "--env=PYTHONUTF8=1",
+                    "--mount", f"type=bind,src={project},dst=/opt/project,readonly", image)
+    try:
+        prepare.validate(prepare.inspect_container(name), project)
+        persist('START', request=sha(request), expected=expected)
+        try:
+            data, code = prepare.start(name)
+            result = json.loads(data)
+            require(code == 0, 'worker failed')
+            outcome = validate(case, mode, result, expected)
+            persist('RESULT', outcome=outcome, result=result)
+            return outcome
+        except Exception as exc:
+            persist('ERROR', error=type(exc).__name__)
+            raise
+    finally:
+        prepare.command('docker', 'rm', '-f', name, timeout=20)
+
+
+def main():
+    os.umask(0o022)
+    part = int(os.environ['PART'])
+    require(0 <= part < 5 and os.environ['GITHUB_RUN_ATTEMPT'] == '1' and 'GH_TOKEN' not in os.environ,
+            'partition')
+    cases = approval.manifest()
+    indexes = list(range(part, len(cases), 5))
+    folder = Path(os.environ['RUNNER_TEMP']) / 'results'
+    folder.mkdir()
+    image = 'sdk240-' + secrets.token_hex(16) + ':local'
+    deadline = time.monotonic() + 108 * 60
+    counts = Counter()
+    with tempfile.TemporaryDirectory() as tmp, (folder / 'attempts.jsonl').open('x') as log:
+        project, context = Path(tmp) / 'project', Path(tmp) / 'context'
+        context.mkdir()
+        prepare.stage(project, context)
+        for path in ('patch240.py', 'trial.py'):
+            (project / path).write_bytes((ROOT / path).read_bytes())
+        prepare.build(context, image)
+        try:
+            receipt = dict(part=part, indexes=indexes, run=os.environ['GITHUB_RUN_ID'],
+                           commit=os.environ['GITHUB_SHA'], claim=os.environ['RESERVATION_ID'],
+                           manifest=approval.MANIFEST, image=prepare.BASE, lock=prepare.LOCK,
+                           built=prepare.command('docker', 'image', 'inspect', '--format={{.Id}}', image).decode().strip())
+            (folder / 'receipt.json').write_text(json.dumps(receipt, sort_keys=True))
+            for i in (0, 148, 1263, 2056, 2068):
+                for mode, outcome in [('clean', 'PASS'), ('forced', 'FORCED')]:
+                    require(attempt(project, image, cases[i], mode, i, log) == outcome, f'{mode} control {i}')
+            print('Five module control pairs verified', flush=True)
+            for num, i in enumerate(indexes, 1):
+                require(time.monotonic() < deadline, 'time budget exhausted')
+                outcome = attempt(project, image, cases[i], 'variant', i, log)
+                counts[outcome] += 1
+                if num % 40 == 0:
+                    print(num, dict(counts), flush=True)
+            print('Finished', len(indexes), dict(counts))
+            (folder / 'counts.json').write_text(json.dumps(counts, sort_keys=True))
+        finally:
+            prepare.command('docker', 'image', 'rm', image, timeout=30)
+
+
+if __name__ == '__main__':
+    main()
