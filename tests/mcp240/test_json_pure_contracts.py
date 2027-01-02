@@ -15,7 +15,9 @@ SYNTHETIC = 'PUBLIC_SYNTHETIC_JSON_VALUE'
 
 @pytest.fixture(autouse=True)
 def original_json_source_only():
-    assert hashlib.sha256(Path(bridge.__file__).read_bytes()).hexdigest() == SOURCE_SHA
+    assert hashlib.sha256(Path("/opt/project/src/agentic_systems/_mcp.py").read_bytes()).hexdigest() == SOURCE_SHA
+    assert Path(bridge.__file__) == Path("/opt/project/mutants/src/agentic_systems/_mcp.py")
+    assert hashlib.sha256(Path(bridge.__file__).read_bytes()).hexdigest() == 'e9a08a4178079abcf285055b7a9e8f17ed9ef5ba4b6a5c2ae96387067f133f7e'
 
 
 def test_canonical_bytes_sort_keys_without_ascii_escape_or_unicode_normalization():

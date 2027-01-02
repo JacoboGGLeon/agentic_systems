@@ -1,7 +1,7 @@
 name: MCP isolated preflight only
 on:
   push:
-    branches: ['tmp/mcp-owner3-240']
+    branches: ['tmp/mcp-240-m21-json']
 permissions:
   contents: read
   actions: read
@@ -37,7 +37,7 @@ jobs:
               raise SystemExit("Unexpected generator base")
           refs = json.loads(Path("quality/mcp-focal4-reference.json").read_bytes())
           total = set()
-          for module,count in (("_mcp",3),):
+          for module,count in (("_mcp",4),):
               ref = refs[module]
               source = Path("src/agentic_systems/"+module+".py").read_bytes()
               if hashlib.sha256(source).hexdigest()!=ref["source"] or len(ref["rows"])!=count:
@@ -52,9 +52,9 @@ jobs:
                   if hashlib.sha256(ast.dump(funcs[name]).encode()).hexdigest()!=row["original_function_AST_sha256"]:
                       raise SystemExit("Declaration drift")
                   total.add(row["id"])
-          if len(total)!=3:
+          if len(total)!=4:
               raise SystemExit("Unexpected cohort")
-          print("3 exact owner declarations checked")
+          print("4 exact _json_bytes declarations checked")
           PY
       - name: Check committed candidate and dependency bindings before wheel download
         run: python3 scripts/mcp_isolation_prepare.py --check

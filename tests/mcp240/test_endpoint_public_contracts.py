@@ -17,7 +17,9 @@ SOURCE_SHA = '4c9a2beb645be996c4463a5923d7b804c6f3adca232357959ebc67a4856f769a'
 
 @pytest.fixture(autouse=True)
 def constructor_has_no_external_activity(monkeypatch):
-    assert hashlib.sha256(Path(bridge.__file__).read_bytes()).hexdigest() == SOURCE_SHA
+    assert hashlib.sha256(Path("/opt/project/src/agentic_systems/_mcp.py").read_bytes()).hexdigest() == SOURCE_SHA
+    assert Path(bridge.__file__) == Path("/opt/project/mutants/src/agentic_systems/_mcp.py")
+    assert hashlib.sha256(Path(bridge.__file__).read_bytes()).hexdigest() == 'e9a08a4178079abcf285055b7a9e8f17ed9ef5ba4b6a5c2ae96387067f133f7e'
     attempts = []
 
     def denied(*args, **kwargs):
