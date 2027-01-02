@@ -13,51 +13,27 @@ import sys
 
 POLICY = Path("/opt/policy")
 PROJECT = Path("/opt/project")
-TESTS = PROJECT / "mutants/tests/current/native221"
-PREFIX = "tests/current/native221/test_owner_attempts.py::test_attempts_before_validation"
-# Exact ordinal order, scenario and original _mcp.py line from owner_selection.json.
-# SHA-256 989562273d757fde85f00385cadda6f1309bcc39832d31ec09201e6a2ec90a41
-SELECTION = {93: ('expired', 705), 140: ('resources_cycle', 726), 244: ('tools_cycle', 764)}
-ORDINALS = tuple(SELECTION)
-NODES = tuple(dict.fromkeys(PREFIX + "[" + s + "]" for s, _ in SELECTION.values()))
-MODULE_PROFILES = {
-    "_mcp": (3, 3, "xǁ_Clientǁ_owner__mutmut", "test_owner_attempts.py::test_attempts_before_validation[expired]"),
-}
-OWNER_START = 661
-# A line event anywhere in a multiline statement establishes only statement
-# reachability. Only include lines still present when a mutation collapses it.
-SPANS = ((674, 675), (677, 678), (714, 715), (737, 739), (770, 771))
-
-
-def expected_node(n):
-    return PREFIX + "[" + SELECTION[n][0] + "]"
+TESTS = PROJECT / "mutants/tests/mcp240"
+ASYNC = False
+GENERATED = 'e9a08a4178079abcf285055b7a9e8f17ed9ef5ba4b6a5c2ae96387067f133f7e'
+OFFSET = 16
+NODES = ('tests/mcp240/test_json_pure_contracts.py::test_canonical_bytes_sort_keys_without_ascii_escape_or_unicode_normalization',)
+FORCED = 'x__json_bytes__mutmut'
+PROFILE_KEY = "_mcp"
+MODULE = "agentic_systems._mcp"
+SOURCE = 'src/agentic_systems/_mcp.py'
+ORIGIN = PROJECT / "mutants" / SOURCE
+METHODS = {FORCED: ("_Client" if ASYNC else "", '_json_bytes')}
 
 
 def configure():
     from mcp_focal_catalogue import NODE_BY_ID, ids_for
-
-    global PROFILE_KEY, MODULE, SOURCE, ORIGIN, PILOT_IDS, METHODS, FORCED, CONFIG
+    global CONFIG, PILOT_IDS
     CONFIG = json.loads((POLICY / "selected4.json").read_text())
-    PROFILE_KEY = CONFIG["module"]
-    count, total_nodes, FORCED, first = MODULE_PROFILES[PROFILE_KEY]
-    MODULE = "agentic_systems." + PROFILE_KEY
-    SOURCE = "src/agentic_systems/" + PROFILE_KEY + ".py"
-    ORIGIN = PROJECT / "mutants" / SOURCE
     PILOT_IDS = ids_for(PROFILE_KEY)
-    METHODS = {FORCED: ("_Client", "_owner")}
-    exact = {MODULE + "." + FORCED + "_" + str(n): expected_node(n) for n in ORDINALS}
-    nodes = CONFIG["tests"]
-    if (
-        PROFILE_KEY != "_mcp"
-        or len(PILOT_IDS) != count
-        or tuple(PILOT_IDS) != tuple(exact)
-        or NODE_BY_ID != exact
-        or len(nodes) != total_nodes
-        or nodes != list(NODES)
-        or nodes[0] != "tests/current/native221/" + first
-        or FORCED != "xǁ_Clientǁ_owner__mutmut"
-    ):
-        raise RuntimeError("owner module or node policy mismatch")
+    if (CONFIG["module"] != PROFILE_KEY or CONFIG["tests"] != list(NODES)
+            or PILOT_IDS != ('agentic_systems._mcp.x__json_bytes__mutmut_50', 'agentic_systems._mcp.x__json_bytes__mutmut_55', 'agentic_systems._mcp.x__json_bytes__mutmut_57', 'agentic_systems._mcp.x__json_bytes__mutmut_59') or NODE_BY_ID != {'agentic_systems._mcp.x__json_bytes__mutmut_50': 'tests/mcp240/test_json_pure_contracts.py::test_canonical_bytes_sort_keys_without_ascii_escape_or_unicode_normalization', 'agentic_systems._mcp.x__json_bytes__mutmut_55': 'tests/mcp240/test_json_pure_contracts.py::test_canonical_bytes_sort_keys_without_ascii_escape_or_unicode_normalization', 'agentic_systems._mcp.x__json_bytes__mutmut_57': 'tests/mcp240/test_json_pure_contracts.py::test_canonical_bytes_sort_keys_without_ascii_escape_or_unicode_normalization', 'agentic_systems._mcp.x__json_bytes__mutmut_59': 'tests/mcp240/test_json_pure_contracts.py::test_canonical_bytes_sort_keys_without_ascii_escape_or_unicode_normalization'}):
+        raise RuntimeError("M21 binding mismatch")
 
 
 def digest(data):
@@ -123,10 +99,10 @@ def generate():
         )
         family = identity.rpartition(".")[2].rpartition("_")[0]
         original_ast = ast.parse(a).body[0]
-        if not isinstance(original_ast, ast.AsyncFunctionDef) or not isinstance(
-            ast.parse(b).body[0], ast.AsyncFunctionDef
+        if not isinstance(original_ast, ast.FunctionDef) or not isinstance(
+            ast.parse(b).body[0], ast.FunctionDef
         ):
-            raise RuntimeError("owner must be an asynchronous method")
+            raise RuntimeError("expected sync JSON helper")
         original_ast.name = (
             METHODS[family][1]  # ONLY normalize pinned tool mangling, no body/signature edits.
         )
@@ -175,283 +151,157 @@ class BoundedText(io.StringIO):
         return super().write(value)
 
 
-def public_caller(test, item, sdk):
-    from types import CodeType
-
-    outer = item.obj.__code__
-    checks = [
-        code for code in outer.co_consts
-        if isinstance(code, CodeType) and code.co_name == "check"
-    ]
-    scenario = item.callspec.params["scenario"]
-    return (
-        item.nodeid in NODES and item.nodeid == PREFIX + "[" + scenario + "]"
-        and type(scenario) is str and test.f_locals["scenario"] == scenario
-        and len(checks) == 1 and test.f_code is checks[0]
-        and test.f_code.co_qualname == outer.co_qualname + ".<locals>.check"
-        and test.f_globals is item.obj.__globals__
-        and Path(test.f_code.co_filename) == Path(outer.co_filename)
-        == Path(item.path) == TESTS / "test_owner_attempts.py"
-        and test.f_globals["bridge"] is sdk
-        and sys.modules["agentic_systems"]._mcp is sdk
-        and sdk.__name__ == MODULE
-    )
-
-
 def owner_method(sdk, stem):
     if stem != FORCED:
-        raise RuntimeError("unexpected owner stem")
-    return sdk._Client, "_owner"
+        raise RuntimeError("incorrect family")
+    return (sdk._Client, "_owner") if ASYNC else (sdk, "_json_bytes")
 
 
-def owner_arguments(test, state, sdk):
+def confirm_dispatch(frame, item, identity):
+    from mcp_focal_posix_guard import VerifiedSourceLoader
     from concurrent.futures import Future
-
+    sdk = sys.modules[MODULE]
+    trampoline = sys.modules["mutmut.mutation.trampoline"]
+    holder, method = owner_method(sdk, FORCED)
+    wrapper = frame.f_back
+    caller = wrapper.f_back
+    state = frame.f_locals
+    original = getattr(holder, FORCED + "_orig")
+    loader = sdk.__spec__.loader
     args = state["call_args"]
-    return (
-        len(args) == 2 and not state["kwargs"]
-        and type(args[0]) is sdk._Client and args[0] is test.f_locals["client"]
-        and args[1] is test.f_locals["ready"] and type(args[1]) is Future
-    )
-
-
-class DispatchOrigin:
-    """Join the trampoline return to the actual first await of its coroutine."""
-
-    def __init__(self, identity, node):
-        self.identity, self.node = identity, node
-        self.name = identity.rpartition(".")[2]
-        self.ordinal = int(self.name.rpartition("_")[2])
-        self.scenario, line = SELECTION[self.ordinal]
-        start, end = next(((a, b) for a, b in SPANS if a <= line <= b), (line, line))
-        # These exact catalogue deltas join two source lines into one.
-        if self.ordinal in (29, 56, 106, 161, 162, 256, 261):
-            end -= 1
-        self.offsets = range(start - OWNER_START, end - OWNER_START + 1)
-        self.records = []
-        self.invalid = False
-        self.hits = 0
-        self.owner_frame = self.wrapper = self.caller = self.task = None
-        self.thread = None
-        self.operation = ""
-        self.reached = False
-
-    def capture(self, dispatch, result, item):
-        from asyncio import current_task
-        from threading import get_ident
-        from types import CoroutineType
-        from mcp_focal_posix_guard import VerifiedSourceLoader
-
-        sdk = sys.modules[MODULE]
-        trampoline = sys.modules["mutmut.mutation.trampoline"]
-        stem = self.name.rpartition("_")[0]
-        table = getattr(sdk, "mutants_" + stem)
-        owner, method = owner_method(sdk, stem)
-        target = getattr(owner, self.name)
-        original = getattr(owner, stem + "_orig")
-        wrapper = dispatch.f_back
-        test = wrapper.f_back
-        state = dispatch.f_locals
-        loader = sdk.__spec__.loader
-        outer = test.f_back
-        while outer is not None and outer.f_code is not item.obj.__code__:
-            outer = outer.f_back
-        if not (
-            not self.records and self.owner_frame is None
-            and item.nodeid == self.node == expected_node(self.ordinal)
-            and self.identity in PILOT_IDS
-            and public_caller(test, item, sdk)
-            and outer is not None and outer.f_globals is item.obj.__globals__
-            and outer.f_locals["check"].__code__ is test.f_code
-            and owner_arguments(test, state, sdk)
-            and original.__name__ == stem + "_orig"
-            and original.__globals__ is vars(sdk)
-            and original.__code__.co_filename == str(ORIGIN)
-            and wrapper.f_code is getattr(owner, method).__code__
-            and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
-            and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
-            and dispatch.f_code.co_name == "trampoline"
-            and state["mutant_under_test"] == trampoline.get_mutant_under_test() == self.identity
-            and state["module"] == sdk.__name__ == MODULE
-            and state["mutant_name"] == self.name
-            and state["mutants_dict"] is table
-            and state["orig_func"] is table["_mutmut_orig"] is original
-            and state["mutated_func"] is table[self.name] is target
-            and target is not original
-            and type(result) is CoroutineType and not result.cr_running
-            and result.cr_frame is not None
-            and result.cr_frame.f_code is result.cr_code is target.__code__
-            and result.cr_code.co_name == target.__name__ == self.name
-            and result.cr_frame.f_globals is target.__globals__ is vars(sdk)
-            and result.cr_code.co_filename == sdk.__file__ == str(ORIGIN)
-            and type(loader) is VerifiedSourceLoader
-            and loader.digest == digest(ORIGIN.read_bytes())
-        ):
-            raise RuntimeError("unverified asynchronous dispatch")
-        self.task, self.thread = current_task(), get_ident()
-        if self.task is None:
-            raise RuntimeError("unbound owner task")
-        self.owner_frame = result.cr_frame
-        self.wrapper, self.caller = wrapper, test
-        self.records.append({
-            "node": item.nodeid,
-            "marker": self.identity,
-            "target": target.__name__,
-            "original": original.__name__,
-            "source": str(ORIGIN),
-            "sha256": loader.digest,
-            "trampoline_sha256": digest(Path(trampoline.__file__).read_bytes()),
-            "scenario": self.scenario,
-        })
-
-    def enter(self, frame, item):
-        from asyncio import current_task
-        from threading import get_ident
-
-        sdk = sys.modules[MODULE]
-        trampoline = sys.modules["mutmut.mutation.trampoline"]
-        if not (
-            frame is self.owner_frame and len(self.records) == 1
-            and frame.f_back is self.wrapper and self.wrapper.f_back is self.caller
-            and frame.f_code is getattr(sdk._Client, self.name).__code__
-            and frame.f_globals is vars(sdk)
-            and frame.f_locals["self"] is self.caller.f_locals["client"]
-            and frame.f_locals["ready"] is self.caller.f_locals["ready"]
-            and public_caller(self.caller, item, sdk)
-            and self.task is current_task() and self.thread == get_ident()
-            and trampoline.get_mutant_under_test() == self.identity
-        ):
-            raise RuntimeError("unexpected owner entry or resume")
-        # The exact same frame can resume after any await.
-        self.hits = 1
-
-    @contextlib.contextmanager
-    def observe(self, item):
-        if (
-            sys.getprofile() is not None
-            or sys.gettrace() is not None
-            or item.nodeid != self.node
-        ):
-            raise RuntimeError("unexpected profiler or node")
-
-        protected = False
-
-        def protect(event, args):
-            if protected and event in {"sys.setprofile", "sys.settrace"}:
-                self.invalid = True
-                raise PermissionError("active observer replacement denied")
-
-        def on_call(frame, event, arg):
-            if self.invalid or event not in ("call", "return"):
-                return
-            try:
-                if event == "return" and frame.f_code.co_name == "trampoline":
-                    if getattr(frame.f_locals.get("orig_func"), "__name__", "") == FORCED + "_orig":
-                        self.capture(frame, arg, item)
-                elif event == "call" and frame.f_code.co_name == self.name:
-                    self.enter(frame, item)
-            except Exception:
-                # Observer failures are never used as test failures.
-                self.invalid = True
-
-        def on_line(frame, event, arg):
-            if self.invalid or frame is not self.owner_frame:
-                return None
-            try:
-                if (
-                    event == "line" and not self.reached
-                    and frame.f_lineno - frame.f_code.co_firstlineno in self.offsets
-                ):
-                    self.reached = True
-                    operation = frame.f_locals.get("operation")
-                    self.operation = operation if type(operation) is str else ""
-            except Exception:
-                self.invalid = True
-            return on_line
-
-        sys.addaudithook(protect)
-        sys.setprofile(on_call)
-        try:
-            sys.settrace(on_line)
-            protected = True
-            yield
-        finally:
-            protected = False
-            installed = sys.getprofile() is on_call and sys.gettrace() is on_line
-            sys.settrace(None)
-            sys.setprofile(None)
-            if not installed or self.hits != 1 or len(self.records) != 1:
-                self.invalid = True
-            if self.invalid:
-                self.hits = 0
-            else:
-                self.records[0].update(operation=self.operation, reached=self.reached)
-            self.owner_frame = self.wrapper = self.caller = self.task = None
+    if not (
+        item.nodeid == NODES[0]
+        and wrapper.f_code is getattr(holder, method).__code__
+        and wrapper.f_locals["trampoline"].__code__ is frame.f_code
+        and wrapper.f_globals is frame.f_globals is vars(trampoline)
+        and frame.f_code.co_name == "trampoline"
+        and state["mutant_under_test"] == trampoline.get_mutant_under_test() == identity
+        and state["mutants_dict"] is getattr(sdk, "mutants_" + FORCED)
+        and state["orig_func"] is state["mutants_dict"]["_mutmut_orig"] is original
+        and original.__name__ == FORCED + "_orig"
+        and original.__globals__ is vars(sdk)
+        and original.__code__.co_filename == sdk.__file__ == str(ORIGIN)
+        and type(loader) is VerifiedSourceLoader
+        and loader.digest == digest(ORIGIN.read_bytes()) == GENERATED
+        and caller.f_globals is item.obj.__globals__ and not state["kwargs"]
+    ):
+        raise RuntimeError("unverified trampoline")
+    if identity != "fail":
+        name = identity.rpartition(".")[2]
+        target = getattr(holder, name)
+        if not (state["module"] == sdk.__name__ == MODULE and state["mutant_name"] == name
+                and state["mutated_func"] is state["mutants_dict"][name] is target and target is not original):
+            raise RuntimeError("unverified target")
+    if ASYNC and identity != "fail":
+        if not (caller.f_code.co_name == "observed_owner" and caller.f_code in item.obj.__code__.co_consts
+                and len(args) == 2 and args[0] is caller.f_locals["owner"].__self__
+                and type(args[0]) is sdk._Client and args[1] is caller.f_locals["ready"]
+                and type(args[1]) is Future):
+            raise RuntimeError("unverified owner caller")
+    elif caller.f_code is not item.obj.__code__:
+        raise RuntimeError("unverified direct caller")
+    elif ASYNC:
+        if len(args) != 2 or args[0] is not caller.f_locals["probe"] or args[1] is not caller.f_locals["ready"]:
+            raise RuntimeError("unverified forced owner")
+    elif len(args) != 1 or type(args[0]) is not dict or set(args[0]) != {"a", "z"}:
+        raise RuntimeError("unverified JSON argument")
+    return dict(node=item.nodeid, original=original.__name__, source=str(ORIGIN),
+                sha256=loader.digest, trampoline_sha256=digest(Path(trampoline.__file__).read_bytes()))
 
 
 class ForcedOrigin:
-    """Observe the actual call exception before pytest formats or clears its frames."""
-
     def __init__(self, node):
-        self.node = node
         self.records = []
 
     def pytest_runtest_makereport(self, item, call):
         if call.when != "call" or call.excinfo is None:
             return
         from mutmut.core import MutmutProgrammaticFailException
-        from mcp_focal_posix_guard import VerifiedSourceLoader
-
-        exc = call.excinfo.value
-        if type(exc) is not MutmutProgrammaticFailException:
-            return
-        frames = []
-        tb = exc.__traceback__
-        while tb is not None:
-            frames.append(tb.tb_frame)
+        if type(call.excinfo.value) is not MutmutProgrammaticFailException or self.records:
+            raise RuntimeError("unexpected control")
+        tb = call.excinfo.value.__traceback__
+        while tb.tb_next:
             tb = tb.tb_next
-        test, wrapper, dispatch = frames[-3:]
+        self.records.append(confirm_dispatch(tb.tb_frame, item, "fail"))
+
+
+class DispatchOrigin:
+    def __init__(self, identity, node):
+        self.identity = identity
+        self.name = identity.rpartition(".")[2]
+        self.node = node
+        self.records = []
+        self.hits = 0
+        self.invalid = False
+
+    @contextlib.contextmanager
+    def observe(self, item):
+        from types import CoroutineType
         sdk = sys.modules[MODULE]
+        holder, method = owner_method(sdk, FORCED)
+        target = getattr(holder, self.name)
         trampoline = sys.modules["mutmut.mutation.trampoline"]
-        origin = ORIGIN
-        owner, method = owner_method(sdk, FORCED)
-        original = dispatch.f_locals["orig_func"]
-        loader = sdk.__spec__.loader
-        if not (
-            not self.records
-            and item.nodeid == self.node == NODES[0]
-            and public_caller(test, item, sdk)
-            and any(
-                f.f_code is item.obj.__code__
-                and f.f_globals is item.obj.__globals__
-                and f.f_locals["check"].__code__ is test.f_code
-                for f in frames[:-3]
-            )
-            and owner_arguments(test, dispatch.f_locals, sdk)
-            and wrapper.f_code is getattr(owner, method).__code__
-            and wrapper.f_locals["trampoline"].__code__ is dispatch.f_code
-            and wrapper.f_globals is dispatch.f_globals is vars(trampoline)
-            and dispatch.f_code.co_name == "trampoline"
-            and dispatch.f_locals["mutant_under_test"] == trampoline.get_mutant_under_test() == "fail"
-            and dispatch.f_locals["mutants_dict"]["_mutmut_orig"] is original
-            and dispatch.f_locals["mutants_dict"] is getattr(sdk, "mutants_" + FORCED)
-            and original is getattr(owner, FORCED + "_orig")
-            and original.__name__ == FORCED + "_orig"
-            and original.__globals__ is vars(sdk)
-            and original.__code__.co_filename == sdk.__file__ == str(origin)
-            and type(loader) is VerifiedSourceLoader
-            and loader.digest == digest(origin.read_bytes())
-        ):
-            raise RuntimeError("unverified forced dispatch")
-        self.records.append(
-            {
-                "node": item.nodeid,
-                "original": original.__name__,
-                "source": str(origin),
-                "sha256": loader.digest,
-                "trampoline_sha256": digest(Path(trampoline.__file__).read_bytes()),
-            }
-        )
+        if item.nodeid != self.node or sys.gettrace() or sys.getprofile() or threading.gettrace() or threading.getprofile():
+            raise RuntimeError("observer conflict")
+        frames = {}
+        reached = set()
+        protected = False
+
+        def protect(event, args):
+            if protected and event in ("sys.settrace", "sys.setprofile") and threading.current_thread() is threading.main_thread():
+                self.invalid = True
+                raise RuntimeError("observer replaced")
+
+        def trace(frame, event, value):
+            if self.invalid:
+                return None
+            try:
+                if (ASYNC and event == "return" and frame.f_code.co_name == "trampoline"
+                        and frame.f_globals is vars(trampoline) and frame.f_locals.get("mutant_name") == self.name
+                        and frame.f_locals.get("mutants_dict") is getattr(sdk, "mutants_" + FORCED)):
+                    proof = confirm_dispatch(frame, item, self.identity)
+                    if not (type(value) is CoroutineType and not value.cr_running and value.cr_frame is not None
+                            and value.cr_code is target.__code__ and not frames):
+                        raise RuntimeError("wrong coroutine")
+                    frames[value.cr_frame] = (proof, frame.f_back, threading.get_ident())
+                if frame.f_code is not target.__code__:
+                    return trace if ASYNC and frame.f_code.co_name == "trampoline" else None
+                if event == "call":
+                    if not ASYNC:
+                        frames[frame] = (confirm_dispatch(frame.f_back, item, self.identity), frame.f_back, threading.get_ident())
+                    proof, caller, tid = frames[frame]
+                    if not (frame.f_back is caller and tid == threading.get_ident()
+                            and frame.f_globals is target.__globals__ is vars(sdk)
+                            and frame.f_code.co_filename == str(ORIGIN)
+                            and frame.f_code.co_name == self.name and getattr(sdk, "mutants_" + FORCED)[self.name] is target
+                            and trampoline.get_mutant_under_test() == self.identity):
+                        raise RuntimeError("target mismatch")
+                elif event == "line" and frame in frames and frame.f_lineno - frame.f_code.co_firstlineno == OFFSET:
+                    reached.add(frame)
+            except Exception:
+                self.invalid = True
+            return trace
+
+        sys.addaudithook(protect)
+        threading.settrace(trace)
+        sys.settrace(trace)
+        protected = True
+        try:
+            yield
+        finally:
+            protected = False
+            if sys.gettrace() is not trace or threading.gettrace() is not trace:
+                self.invalid = True
+            sys.settrace(None)
+            threading.settrace(None)
+            self.hits = len(frames)
+            if not reached or self.hits not in ((1,) if ASYNC else (1, 2)) or not reached <= frames.keys():
+                self.invalid = True
+            if not self.invalid:
+                self.records.append(dict(next(iter(frames.values()))[0], marker=self.identity,
+                                         target=self.name, reached=True, scenario=method, operation=method))
+            frames.clear()
+            reached.clear()
 
 
 def tests(request):
