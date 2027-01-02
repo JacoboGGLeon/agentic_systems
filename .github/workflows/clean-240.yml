@@ -1,0 +1,34 @@
+name: 2.4 isolated clean trace
+on:
+  push:
+    branches: ['tmp/mcp-240-clean-2475']
+permissions:
+  contents: read
+concurrency:
+  group: mcp-focal-isolation-repository-global
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.repository == 'JacoboGGLeon/agentic_systems' && github.run_attempt == '1' && github.event.created && github.event.before == '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.8'
+          check-latest: false
+      - name: Verify frozen selection and run clean tests in isolation
+        run: |
+          echo 'c28f7af17112ca5ca50389c6afc3a95ea48de5215ba6bc5217abe4b0f5d1b2d7  selection.json' | sha256sum -c -
+          python -I -B prepare.py "$RUNNER_TEMP/clean.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always() && !cancelled()
+        with:
+          name: clean-240
+          path: ${{ runner.temp }}/clean.json
+          retention-days: 30
+          if-no-files-found: error
