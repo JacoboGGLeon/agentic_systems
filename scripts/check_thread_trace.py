@@ -34,11 +34,18 @@ def check():
         with ThreadPoolExecutor(2) as pool:
             list(pool.map(install, (False, True)))
         assert entered.is_set()
-        cov = Coverage(config_file=False, data_file=None)
-        with cov.collect():
+
+    # Match coverage run, where the collector already owns the worker hook.
+    cov = Coverage(config_file=False, data_file=None)
+    with cov.collect():
+        hook = threading.gettrace()
+        assert hook is not None
+        with coverage_guard(enabled=True):
+            assert threading.gettrace() is not hook
             with ThreadPoolExecutor(4) as pool:
                 assert all(pool.map(lambda _: worker(), range(32)))
-        assert worker.__code__.co_firstlineno + 1 in cov.get_data().lines(str(Path(__file__).resolve()))
+        assert threading.gettrace() is hook
+    assert worker.__code__.co_firstlineno + 1 in cov.get_data().lines(str(Path(__file__).resolve()))
     assert sys.settrace is original
 
 

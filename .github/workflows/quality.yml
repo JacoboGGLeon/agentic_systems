@@ -255,10 +255,7 @@ jobs:
       - run: lint-imports
       - name: Verify thread tracing under contention
         if: matrix.python-version == '3.10' || matrix.python-version == '3.11'
-        run: |
-          python scripts/check_thread_trace.py
-          # Select PyTracer before coverage starts, so worker installs use the guarded sys.settrace.
-          echo "COVERAGE_CORE=pytrace" >> "$GITHUB_ENV"
+        run: python scripts/check_thread_trace.py
       - name: Measure SDK and engine separately on the canonical source suite
         env:
           COVERAGE_FILE: .tmp/current-evidence/source.coverage
