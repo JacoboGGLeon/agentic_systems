@@ -75,12 +75,13 @@ def test_deadline_stops_backoff():
         calls.append(1)
         raise ValueError("retry")
 
+    # Allow the first call to start under coverage. The retry must outlast the run budget.
     r = make(
         work,
         RetryPolicy(
-            max_attempts=3, initial_interval=1, jitter=False, retry_on=ValueError
+            max_attempts=3, initial_interval=3, jitter=False, retry_on=ValueError
         ),
-    ).run({"x": 1}, timeout_s=0.05)
+    ).run({"x": 1}, timeout_s=1.0)
     assert not r.ok and calls == [1]
     assert any("deadline" in e["message"].lower() for e in r.errors)
 
